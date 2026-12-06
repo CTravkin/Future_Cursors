@@ -1,0 +1,128 @@
+import errno
+import os
+import tempfile
+import unittest
+from configparser import ConfigParser
+from pathlib import Path
+from unittest.mock import patch
+
+from PIL import Image
+
+from Linux.build import build_variant
+
+
+UPSTREAM = Path(__file__).resolve().parents[1] / "Upstream"
+ORIGINAL_CURSORS = UPSTREAM / "dist" / "cursors"
+PIXEL_SIZES = [32, 40, 48, 64]
+NOMINAL_SIZES = [24, 30, 36, 48]
+PNG_DIRECTORIES = {32: "x1", 40: "x1_25", 48: "x1_5", 64: "x2"}
+
+
+def author_theme():
+    cursors = {}
+    for config in (UPSTREAM / "src" / "config").glob("*.cursor"):
+        by_size = {size: [] for size in NOMINAL_SIZES}
+        for line in config.read_text(encoding="utf-8").splitlines():
+            nominal, x, y, png, *delay = line.split()
+            by_size[int(nominal)].append((int(x), int(y), png, delay))
+        first_size = by_size[NOMINAL_SIZES[0]]
+        cursors[config.stem] = {
+            "frames": [Path(png).with_suffix(".svg").name for _, _, png, _ in first_size],
+            "hotspots": [list(by_size[size][0][:2]) for size in NOMINAL_SIZES],
+            "delays": [int(delay[0]) if delay else 0 for _, _, _, delay in first_size],
+        }
+    aliases = {}
+    for file in ORIGINAL_CURSORS.iterdir():
+        if file.is_symlink():
+            aliases[file.name] = os.readlink(file)
+        elif file.name not in cursors:
+            # Git for Windows checks out symlinks as text holding the target.
+            aliases[file.name] = file.read_text(encoding="utf-8")
+    return {
+        "pixel_sizes": PIXEL_SIZES,
+        "nominal_sizes": NOMINAL_SIZES,
+        "cursors": cursors,
+        "aliases": aliases,
+    }
+
+
+def author_raster(svg, pixel_size):
+    png = svg.parent / PNG_DIRECTORIES[pixel_size] / svg.with_suffix(".png").name
+    with Image.open(png) as image:
+        return image.convert("RGBA")
+
+
+class LinuxBuildTests(unittest.TestCase):
+    def setUp(self):
+        staging = tempfile.TemporaryDirectory()
+        self.addCleanup(staging.cleanup)
+        self.staging = Path(staging.name)
+
+    def test_author_rasters_reproduce_all_original_cursor_files(self):
+        theme = author_theme()
+        self.assertEqual(len(theme["cursors"]), 47)
+        self.assertEqual(len(theme["aliases"]), 64)
+        variant = {"id": "future", "name": "Future", "artwork": "svg"}
+        archive_aliases = build_variant(theme, variant, UPSTREAM / "src", self.staging, author_raster)
+        build_theme = self.staging / "Future"
+        index = ConfigParser()
+        index.read(build_theme / "index.theme", encoding="utf-8")
+        self.assertEqual(index["Icon Theme"]["Name"], "Future")
+
+        cursors = build_theme / "cursors"
+        self.assertEqual(
+            {path.name for path in cursors.iterdir()},
+            {path.name for path in ORIGINAL_CURSORS.iterdir()},
+        )
+        for name in theme["cursors"]:
+            with self.subTest(cursor=name):
+                self.assertEqual((cursors / name).read_bytes(), (ORIGINAL_CURSORS / name).read_bytes())
+
+        self.assertEqual(archive_aliases, {
+            f"Future/cursors/{alias}": target for alias, target in theme["aliases"].items()
+        })
+        for alias, target in theme["aliases"].items():
+            with self.subTest(alias=alias):
+                self.assertEqual((cursors / alias).read_bytes(), (cursors / target).read_bytes())
+                if os.name != "nt":
+                    self.assertEqual(os.readlink(cursors / alias), target)
+
+    def test_aliases_work_when_symlink_creation_is_denied(self):
+        theme = {
+            "pixel_sizes": [32],
+            "nominal_sizes": [24],
+            "cursors": {"default": {"frames": ["default.svg"], "hotspots": [[6, 4]], "delays": [0]}},
+            "aliases": {"arrow": "left_ptr", "left_ptr": "default"},
+        }
+        variant = {"id": "future-cyan", "name": "Future Cyan", "artwork": "svg-cyan"}
+        with patch.object(Path, "symlink_to", side_effect=PermissionError(errno.EPERM, "no symlink privilege")):
+            aliases = build_variant(theme, variant, UPSTREAM / "src", self.staging, author_raster)
+
+        build_theme = self.staging / "Future-Cyan"
+        index = ConfigParser()
+        index.read(build_theme / "index.theme", encoding="utf-8")
+        self.assertEqual(index["Icon Theme"]["Name"], "Future Cyan")
+        self.assertEqual(aliases, {
+            "Future-Cyan/cursors/arrow": "left_ptr",
+            "Future-Cyan/cursors/left_ptr": "default",
+        })
+        target_bytes = (build_theme / "cursors" / "default").read_bytes()
+        self.assertTrue(target_bytes.startswith(b"Xcur"))
+        for alias in theme["aliases"]:
+            self.assertEqual((build_theme / "cursors" / alias).read_bytes(), target_bytes)
+
+    def test_renderer_returning_wrong_dimensions_fails(self):
+        theme = {
+            "pixel_sizes": [32],
+            "nominal_sizes": [24],
+            "cursors": {"default": {"frames": ["default.svg"], "hotspots": [[6, 4]], "delays": [0]}},
+            "aliases": {},
+        }
+        variant = {"id": "future", "name": "Future", "artwork": "svg"}
+
+        def wrong_size(_svg, pixel_size):
+            return Image.new("RGBA", (pixel_size - 1, pixel_size))
+
+        with self.assertRaisesRegex(ValueError, "default.svg.*32"):
+            build_variant(theme, variant, UPSTREAM / "src", self.staging, wrong_size)
+        self.assertFalse((self.staging / "Future" / "cursors" / "default").exists())

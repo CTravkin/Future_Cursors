@@ -1,0 +1,401 @@
+# Shared editable metadata. Hotspots are indexed by pixel_sizes.
+# Each frame filename is relative to its variant in Artwork.
+nominal_sizes = [24, 30, 36, 48]
+pixel_sizes = [32, 40, 48, 64]
+
+[[variants]]
+id = "amber"
+name = "Future"
+artwork = "Amber"
+
+[[variants]]
+id = "cyan"
+name = "Future Cyan"
+artwork = "Cyan"
+
+[[variants]]
+id = "dark"
+name = "Future Dark"
+artwork = "Dark"
+
+[[variants]]
+id = "black"
+name = "Future Black"
+artwork = "Black"
+
+[cursors."alias"]
+frames = ["alias.svg"]
+hotspots = [[6, 4], [8, 5], [9, 6], [12, 8]]
+delays = [0]
+
+[cursors."all-scroll"]
+frames = ["all-scroll.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."bottom_left_corner"]
+frames = ["bottom_left_corner.svg"]
+hotspots = [[5, 27], [7, 33], [8, 40], [10, 53]]
+delays = [0]
+
+[cursors."bottom_right_corner"]
+frames = ["bottom_right_corner.svg"]
+hotspots = [[29, 27], [36, 33], [43, 40], [58, 53]]
+delays = [0]
+
+[cursors."bottom_side"]
+frames = ["bottom_side.svg"]
+hotspots = [[16, 28], [20, 35], [24, 42], [32, 56]]
+delays = [0]
+
+[cursors."cell"]
+frames = ["cell.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."center_ptr"]
+frames = ["center_ptr.svg"]
+hotspots = [[15, 7], [18, 9], [22, 11], [30, 14]]
+delays = [0]
+
+[cursors."col-resize"]
+frames = ["col-resize.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."color-picker"]
+frames = ["color-picker.svg"]
+hotspots = [[4, 29], [5, 36], [6, 43], [8, 58]]
+delays = [0]
+
+[cursors."context-menu"]
+frames = ["context-menu.svg"]
+hotspots = [[6, 4], [8, 5], [9, 6], [12, 8]]
+delays = [0]
+
+[cursors."copy"]
+frames = ["copy.svg"]
+hotspots = [[6, 4], [8, 5], [9, 6], [12, 8]]
+delays = [0]
+
+[cursors."crosshair"]
+frames = ["crosshair.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."default"]
+frames = ["default.svg"]
+hotspots = [[6, 4], [8, 5], [9, 6], [12, 8]]
+delays = [0]
+
+[cursors."dnd-move"]
+frames = ["dnd-move.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."dnd-no-drop"]
+frames = ["dnd-no-drop.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."down-arrow"]
+frames = ["down-arrow.svg"]
+hotspots = [[16, 28], [20, 35], [24, 42], [32, 56]]
+delays = [0]
+
+[cursors."draft"]
+frames = ["draft.svg"]
+hotspots = [[4, 29], [5, 36], [6, 43], [8, 58]]
+delays = [0]
+
+[cursors."fleur"]
+frames = ["fleur.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."help"]
+frames = ["help.svg"]
+hotspots = [[4, 4], [5, 5], [6, 6], [8, 8]]
+delays = [0]
+
+[cursors."left-arrow"]
+frames = ["left-arrow.svg"]
+hotspots = [[4, 16], [5, 20], [6, 24], [8, 32]]
+delays = [0]
+
+[cursors."left_side"]
+frames = ["left_side.svg"]
+hotspots = [[4, 16], [5, 20], [6, 24], [8, 32]]
+delays = [0]
+
+[cursors."no-drop"]
+frames = ["no-drop.svg"]
+hotspots = [[6, 4], [8, 5], [9, 6], [12, 8]]
+delays = [0]
+
+[cursors."not-allowed"]
+frames = ["not-allowed.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."openhand"]
+frames = ["openhand.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."pencil"]
+frames = ["pencil.svg"]
+hotspots = [[4, 29], [5, 36], [6, 43], [8, 58]]
+delays = [0]
+
+[cursors."pirate"]
+frames = ["pirate.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."pointer"]
+frames = ["pointer.svg"]
+hotspots = [[13, 7], [16, 9], [20, 11], [27, 14]]
+delays = [0]
+
+[cursors."progress"]
+frames = ["progress-01.svg", "progress-02.svg", "progress-03.svg", "progress-04.svg", "progress-05.svg", "progress-06.svg", "progress-07.svg", "progress-08.svg", "progress-09.svg", "progress-10.svg", "progress-11.svg", "progress-12.svg", "progress-13.svg", "progress-14.svg", "progress-15.svg", "progress-16.svg", "progress-17.svg", "progress-18.svg", "progress-19.svg", "progress-20.svg", "progress-21.svg", "progress-22.svg", "progress-23.svg"]
+hotspots = [[6, 4], [8, 5], [9, 6], [12, 8]]
+delays = [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
+
+[cursors."right-arrow"]
+frames = ["right-arrow.svg"]
+hotspots = [[28, 16], [35, 20], [42, 24], [56, 32]]
+delays = [0]
+
+[cursors."right_ptr"]
+frames = ["right_ptr.svg"]
+hotspots = [[28, 4], [35, 5], [42, 6], [56, 8]]
+delays = [0]
+
+[cursors."right_side"]
+frames = ["right_side.svg"]
+hotspots = [[28, 16], [35, 20], [42, 24], [56, 32]]
+delays = [0]
+
+[cursors."row-resize"]
+frames = ["row-resize.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."size_bdiag"]
+frames = ["size_bdiag.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."size_fdiag"]
+frames = ["size_fdiag.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."size_hor"]
+frames = ["size_hor.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."size_ver"]
+frames = ["size_ver.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."text"]
+frames = ["text.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."top_left_corner"]
+frames = ["top_left_corner.svg"]
+hotspots = [[9, 9], [11, 11], [14, 14], [18, 18]]
+delays = [0]
+
+[cursors."top_right_corner"]
+frames = ["top_right_corner.svg"]
+hotspots = [[21, 9], [26, 11], [31, 14], [42, 18]]
+delays = [0]
+
+[cursors."top_side"]
+frames = ["top_side.svg"]
+hotspots = [[16, 4], [20, 5], [24, 6], [32, 8]]
+delays = [0]
+
+[cursors."up-arrow"]
+frames = ["up-arrow.svg"]
+hotspots = [[16, 4], [20, 5], [24, 6], [32, 8]]
+delays = [0]
+
+[cursors."vertical-text"]
+frames = ["vertical-text.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."wait"]
+frames = ["wait-01.svg", "wait-02.svg", "wait-03.svg", "wait-04.svg", "wait-05.svg", "wait-06.svg", "wait-07.svg", "wait-08.svg", "wait-09.svg", "wait-10.svg", "wait-11.svg", "wait-12.svg", "wait-13.svg", "wait-14.svg", "wait-15.svg", "wait-16.svg", "wait-17.svg", "wait-18.svg", "wait-19.svg", "wait-20.svg", "wait-21.svg", "wait-22.svg", "wait-23.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
+
+[cursors."wayland-cursor"]
+frames = ["wayland-cursor.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."x-cursor"]
+frames = ["x-cursor.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."zoom-in"]
+frames = ["zoom-in.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[cursors."zoom-out"]
+frames = ["zoom-out.svg"]
+hotspots = [[16, 16], [20, 20], [24, 24], [32, 32]]
+delays = [0]
+
+[aliases]
+"00000000000000020006000e7e9ffc3f" = "progress"
+"00008160000006810000408080010102" = "size_ver"
+"03b6e0fcb3499374a867c041f52298f0" = "circle"
+"08e8e1c95fe2fc01f976f1e063a24ccd" = "progress"
+"1081e37283d90000800003c07f3ef6bf" = "copy"
+"3085a0e285430894940527032f8b26df" = "alias"
+"3ecb610c1bf2410f44200f48c40d3599" = "progress"
+"4498f0e0c1937ffe01fd06f973665830" = "dnd-move"
+"5c6cd98b3f3ebcb1f9c7f1c204630408" = "help"
+"6407b0e94181790501fd1e167b474872" = "copy"
+"640fb0e74195791501fd1ed57b41487f" = "alias"
+"9081237383d90e509aa00f00170e968f" = "dnd-move"
+"9d800788f1b08800ae810202380a0822" = "pointer"
+"a2a266d0498c3104214a47bd64ab0fc8" = "alias"
+"arrow" = "default"
+"b66166c04f8c3109214a4fbd64a50fc8" = "copy"
+"circle" = "not-allowed"
+"closedhand" = "dnd-move"
+"cross" = "crosshair"
+"crossed_circle" = "not-allowed"
+"d9ce0ab605698f320427677b458ad60b" = "help"
+"dnd-copy" = "copy"
+"dnd-none" = "dnd-move"
+"e-resize" = "size_hor"
+"e29285e634086352946a0e7090d73106" = "pointer"
+"fcf21c00b30f7e3f83fe0dfd12e71cff" = "dnd-move"
+"forbidden" = "no-drop"
+"grab" = "openhand"
+"grabbing" = "dnd-move"
+"h_double_arrow" = "size_hor"
+"half-busy" = "progress"
+"hand1" = "pointer"
+"hand2" = "pointer"
+"ibeam" = "text"
+"left_ptr" = "default"
+"left_ptr_help" = "help"
+"left_ptr_watch" = "progress"
+"link" = "alias"
+"ll_angle" = "bottom_left_corner"
+"lr_angle" = "bottom_right_corner"
+"move" = "dnd-move"
+"n-resize" = "size_ver"
+"ne-resize" = "top_right_corner"
+"nesw-resize" = "size_bdiag"
+"nw-resize" = "top_left_corner"
+"nwse-resize" = "size_fdiag"
+"plus" = "cell"
+"pointing_hand" = "pointer"
+"question_arrow" = "help"
+"s-resize" = "size_ver"
+"sb_h_double_arrow" = "size_hor"
+"sb_v_double_arrow" = "size_ver"
+"se-resize" = "bottom_right_corner"
+"size_all" = "fleur"
+"split_h" = "col-resize"
+"split_v" = "row-resize"
+"sw-resize" = "bottom_left_corner"
+"ul_angle" = "top_left_corner"
+"ur_angle" = "top_right_corner"
+"v_double_arrow" = "size_ver"
+"w-resize" = "size_hor"
+"watch" = "wait"
+"whats_this" = "help"
+"xterm" = "text"
+
+[windows]
+static_sizes = [32, 48, 64, 72, 80, 96, 112, 120, 128, 144, 160, 168, 176, 192, 200, 208, 216, 224, 240, 256]
+animation_sizes = [32, 48, 64, 72, 80, 96, 120, 128, 144]
+
+[windows.hotspots]
+help = [6, 4]
+"up-arrow" = [16, 8]
+
+[windows.roles]
+arrow = "default"
+helpsel = "help"
+working = "progress"
+busy = "wait"
+cross = "crosshair"
+beam = "text"
+pen = "pencil"
+unavail = "not-allowed"
+ns = "size_ver"
+ew = "size_hor"
+nwse = "size_fdiag"
+nesw = "size_bdiag"
+move = "fleur"
+up = "up-arrow"
+link = "pointer"
+pin = "pointer"
+person = "pointer"
+
+[macos]
+pixel_sizes = [32, 64]
+
+[macos.roles]
+"com.apple.coregraphics.Arrow" = "default"
+"com.apple.coregraphics.ArrowS" = "default"
+"com.apple.coregraphics.ArrowCtx" = "context-menu"
+"com.apple.coregraphics.IBeam" = "text"
+"com.apple.coregraphics.IBeamS" = "text"
+"com.apple.coregraphics.IBeamXOR" = "text"
+"com.apple.coregraphics.Alias" = "alias"
+"com.apple.coregraphics.Copy" = "copy"
+"com.apple.coregraphics.Move" = "fleur"
+"com.apple.coregraphics.Wait" = "wait"
+"com.apple.cursor.2" = "alias"
+"com.apple.cursor.3" = "not-allowed"
+"com.apple.cursor.4" = "progress"
+"com.apple.cursor.5" = "copy"
+"com.apple.cursor.7" = "crosshair"
+"com.apple.cursor.8" = "crosshair"
+"com.apple.cursor.11" = "dnd-move"
+"com.apple.cursor.12" = "openhand"
+"com.apple.cursor.13" = "pointer"
+"com.apple.cursor.17" = "left-arrow"
+"com.apple.cursor.18" = "right-arrow"
+"com.apple.cursor.19" = "col-resize"
+"com.apple.cursor.20" = "crosshair"
+"com.apple.cursor.21" = "up-arrow"
+"com.apple.cursor.22" = "down-arrow"
+"com.apple.cursor.23" = "row-resize"
+"com.apple.cursor.24" = "context-menu"
+"com.apple.cursor.26" = "vertical-text"
+"com.apple.cursor.27" = "right_side"
+"com.apple.cursor.28" = "size_hor"
+"com.apple.cursor.29" = "top_right_corner"
+"com.apple.cursor.30" = "size_bdiag"
+"com.apple.cursor.31" = "top_side"
+"com.apple.cursor.32" = "size_ver"
+"com.apple.cursor.33" = "top_left_corner"
+"com.apple.cursor.34" = "size_fdiag"
+"com.apple.cursor.35" = "bottom_right_corner"
+"com.apple.cursor.36" = "bottom_side"
+"com.apple.cursor.37" = "bottom_left_corner"
+"com.apple.cursor.38" = "left_side"
+"com.apple.cursor.40" = "help"
+"com.apple.cursor.41" = "cell"
+"com.apple.cursor.42" = "zoom-in"
+"com.apple.cursor.43" = "zoom-out"

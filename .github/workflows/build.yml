@@ -1,0 +1,125 @@
+name: Build Future Cursors
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=0.0.0" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install build and headless test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y inkscape libxcursor1 xauth xvfb
+          python -m pip install -r requirements.txt
+      - name: Verify the upstream snapshot
+        run: |
+          test "$(git rev-parse HEAD:Upstream)" = "$(git rev-parse '587c14d2f5bd2dc34095a4efbb1a729eb72a1d36^{tree}')"
+      - name: Unit tests and packages
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          python -m unittest discover -s Tests -v
+          python -m unittest Linux.test_build -v
+          python -m unittest discover -s macOS -v
+          python build.py --version "$VERSION" --output Builds
+      - name: Load the Xcursor themes on an X11 server
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          mkdir "$RUNNER_TEMP/xcursor"
+          tar -xzf "Builds/Future_Linux_${VERSION}.tar.gz" -C "$RUNNER_TEMP/xcursor"
+          xvfb-run -a python Linux/smoke_test.py "$RUNNER_TEMP/xcursor"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: future-packages
+          path: Builds/Future_*
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-2025
+    needs: build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: future-packages
+          path: Builds
+      - name: Check the INF and load all packaged Windows cursors
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest Windows.test_windows -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $path = Join-Path $env:RUNNER_TEMP 'future-windows'
+          Expand-Archive -LiteralPath "Builds/Future_Windows_$env:VERSION.zip" -DestinationPath $path
+          python -m Windows.check_package $path
+
+  macos:
+    runs-on: macos-26
+    needs: build
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: future-packages
+          path: Builds
+      - name: Check the Mousecape property lists
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          unzip -q "Builds/Future_macOS_${VERSION}.zip" -d "$RUNNER_TEMP/capes"
+          plutil -lint -- "$RUNNER_TEMP"/capes/*.cape
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    needs: [build, windows, macos]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: future-packages
+          path: Builds
+      - name: Attach the three packages to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --draft --title "Future Cursors $VERSION" --generate-notes
+          fi
+          test "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
+            "Builds/Future_Windows_${VERSION}.zip#Future for Windows" \
+            "Builds/Future_Linux_${VERSION}.tar.gz#Future for Linux" \
+            "Builds/Future_macOS_${VERSION}.zip#Future for macOS"

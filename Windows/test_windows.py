@@ -1,0 +1,170 @@
+from io import BytesIO
+from pathlib import Path
+import os
+import struct
+import sys
+import tempfile
+import unittest
+
+from PIL import Image
+
+from Windows.build import build_variant
+from Windows.check_package import ROLE_ORDER, check_scheme, load_native_cursor, read_native_inf
+
+
+def make_theme():
+    static = {"frames": ["arrow.svg"], "hotspots": [[6, 4], [8, 5], [10, 7], [12, 8]], "delays": [0]}
+    animation = {**static, "frames": [f"progress-{n}.svg" for n in range(1, 24)]}
+    return {
+        "pixel_sizes": [32, 40, 48, 64],
+        "nominal_sizes": [24, 30, 36, 48],
+        "cursors": {
+            "default": static,
+            "help": {**static, "frames": ["help.svg"], "hotspots": [[7, 4]] * 4},
+            "up-arrow": {**static, "frames": ["up.svg"], "hotspots": [[15, 7]] * 4},
+            "progress": {**animation, "delays": [30] * 22 + [50]},
+            "wait": {**animation, "delays": [30] * 23},
+        },
+        "windows": {
+            "static_sizes": [32, 48, 64, 256],
+            "animation_sizes": [32, 48, 64, 72],
+            "roles": {
+                **dict.fromkeys(reversed(ROLE_ORDER), "default"),
+                "helpsel": "help",
+                "up": "up-arrow",
+                "working": "progress",
+                "busy": "wait",
+            },
+            "hotspots": {"help": [6, 4], "up-arrow": [16, 8]},
+        },
+    }
+
+
+def draw_fixture(source, size):
+    image = Image.new("RGBA", (size, size))
+    rgb = int(source.stem.split("-")[1]) if source.stem.startswith("progress-") else 240
+    image.putpixel((size // 2, size // 2), (rgb, 100, 20, 160))
+    return image
+
+
+def read_cur(data):
+    reserved, resource_type, count = struct.unpack_from("<3H", data)
+    if reserved or resource_type != 2:
+        raise ValueError("Expected a CUR header")
+    entries = {}
+    next_offset = 6 + 16 * count
+    for index in range(count):
+        width, height, colors, reserved, x, y, length, offset = struct.unpack_from(
+            "<4B2H2I", data, 6 + 16 * index
+        )
+        if colors or reserved or offset != next_offset or not length:
+            raise ValueError("Invalid CUR directory entry")
+        size = (width or 256, height or 256)
+        with Image.open(BytesIO(data[offset:offset + length])) as image:
+            if image.size != size or image.mode != "RGBA":
+                raise ValueError("PNG does not match its CUR directory entry")
+            entries[size] = ((x, y), image.copy())
+        next_offset = offset + length
+    if next_offset != len(data):
+        raise ValueError("Unexpected bytes at the end of the CUR")
+    return entries
+
+
+def read_chunks(data):
+    offset = 0
+    while offset < len(data):
+        name, length = struct.unpack_from("<4sI", data, offset)
+        start = offset + 8
+        end = start + length
+        offset = end + length % 2
+        if offset > len(data):
+            raise ValueError("RIFF chunk extends past its parent")
+        if length % 2 and data[end] != 0:
+            raise ValueError("RIFF pad byte must be zero")
+        yield name, data[start:end]
+
+
+class WindowsBuildTests(unittest.TestCase):
+    def setUp(self):
+        temp = self.enterContext(tempfile.TemporaryDirectory())
+        self.destination = Path(temp)
+        variant = {"id": "cyan", "name": "Future Cyan", "artwork": Path("art")}
+        self.output = self.destination / "Future Cyan"
+        build_variant(make_theme(), variant, variant["artwork"], self.destination, draw_fixture)
+
+    def test_cur_preserves_rgba_and_authored_hotspots_at_native_sizes(self):
+        entries = read_cur((self.output / "future_arrow.cur").read_bytes())
+        self.assertEqual(set(entries), {(32, 32), (48, 48), (64, 64), (256, 256)})
+        self.assertEqual(entries[(48, 48)][0], (10, 7))
+        self.assertEqual(entries[(256, 256)][0], (48, 32))
+        self.assertEqual(entries[(32, 32)][1].getpixel((16, 16)), (240, 100, 20, 160))
+        self.assertEqual(entries[(32, 32)][1].getpixel((0, 0)), (0, 0, 0, 0))
+
+    def test_windows_hotspots_override_upstream_coordinates(self):
+        help_cursor = read_cur((self.output / "future_helpsel.cur").read_bytes())
+        up_cursor = read_cur((self.output / "future_up.cur").read_bytes())
+        self.assertEqual(help_cursor[(32, 32)][0], (6, 4))
+        self.assertEqual(help_cursor[(64, 64)][0], (12, 8))
+        self.assertEqual(up_cursor[(32, 32)][0], (16, 8))
+        self.assertEqual(up_cursor[(64, 64)][0], (32, 16))
+
+    def test_ani_keeps_all_23_ordered_frames_alongside_per_frame_rates(self):
+        data = (self.output / "future_working.ani").read_bytes()
+        [riff] = list(read_chunks(data))
+        self.assertEqual(riff[0], b"RIFF")
+        self.assertEqual(riff[1][:4], b"ACON")
+        chunks = dict(read_chunks(riff[1][4:]))
+        header = struct.unpack("<9I", chunks[b"anih"])
+        self.assertEqual(header, (36, 23, 23, 0, 0, 0, 0, 2, 1))
+        self.assertEqual(struct.unpack("<23I", chunks[b"rate"]), (2, 2, 1, 2, 2) * 4 + (2, 2, 3))
+        self.assertEqual(chunks[b"LIST"][:4], b"fram")
+        frames = list(read_chunks(chunks[b"LIST"][4:]))
+        self.assertEqual(len(frames), 23)
+        for index, (kind, frame) in enumerate(frames, 1):
+            self.assertEqual(kind, b"icon")
+            entries = read_cur(frame)
+            self.assertEqual(set(entries), {(32, 32), (48, 48), (64, 64), (72, 72)})
+            self.assertEqual(entries[(32, 32)][1].getpixel((16, 16)), (index, 100, 20, 160))
+
+    def test_ani_quantizes_a_690_ms_cycle_to_41_ticks(self):
+        [(_, riff)] = list(read_chunks((self.output / "future_busy.ani").read_bytes()))
+        chunks = dict(read_chunks(riff[4:]))
+        rates = struct.unpack("<23I", chunks[b"rate"])
+        self.assertEqual(sum(rates), 41)
+        self.assertEqual(rates, (2, 2, 1, 2, 2) * 4 + (2, 2, 1))
+        frames = list(read_chunks(chunks[b"LIST"][4:]))
+        for index, (_, frame) in enumerate(frames, 1):
+            self.assertEqual(read_cur(frame)[(32, 32)][1].getpixel((16, 16))[0], index)
+
+    @unittest.skipUnless(sys.platform == "win32", "requires Win32 SetupAPI")
+    def test_setupapi_resolves_the_scheme_and_all_17_files(self):
+        registry, target, count = read_native_inf(self.output / "install.inf")
+        self.assertEqual(target, Path(os.environ["SystemRoot"]) / "Cursors" / "Future Cyan")
+        self.assertEqual(count, 17)
+        self.assertEqual(registry[:4], ["HKCU", "Control Panel\\Cursors\\Schemes", "Future Cyan", "0x00020000"])
+        names = [
+            f"future_{role}.{'ani' if role in ('working', 'busy') else 'cur'}"
+            for role in ROLE_ORDER
+        ]
+        self.assertEqual(sorted(path.name for path in self.output.iterdir()), sorted(names + ["install.inf"]))
+        self.assertEqual([Path(path) for path in registry[4].split(",")], [target / name for name in names])
+
+    @unittest.skipUnless(sys.platform == "win32", "requires Win32 cursor loader")
+    def test_user32_loads_static_and_animated_cursors_with_expected_hotspot(self):
+        for filename, size, hotspot in (
+            ("future_arrow.cur", 256, (48, 32)),
+            ("future_helpsel.cur", 32, (6, 4)),
+            ("future_up.cur", 64, (32, 16)),
+            ("future_working.ani", 48, (10, 7)),
+            ("future_busy.ani", 72, (14, 9)),
+        ):
+            with self.subTest(filename=filename, size=size):
+                self.assertEqual(load_native_cursor(self.output / filename, size), (False, hotspot))
+
+    @unittest.skipUnless(sys.platform == "win32", "requires Win32 cursor loader")
+    def test_smoke_check_rejects_failed_win32_cursor_load(self):
+        check_scheme(self.output)
+        cursor = self.output / "future_arrow.cur"
+        cursor.write_bytes(b"not a cursor")
+        with self.assertRaisesRegex(OSError, "future_arrow.cur"):
+            check_scheme(self.output)

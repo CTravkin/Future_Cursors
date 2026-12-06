@@ -1,0 +1,203 @@
+"""Build the three Future cursor distributions from the editable SVG artwork."""
+
+import argparse
+import gzip
+import importlib
+import os
+import re
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import tomllib
+import zipfile
+from pathlib import Path
+
+from PIL import Image
+
+
+ROOT = Path(__file__).resolve().parent
+PLATFORMS = ("Windows", "Linux", "macOS")
+
+
+def load_theme():
+    with (ROOT / "Source" / "theme.toml").open("rb") as source:
+        return tomllib.load(source)
+
+
+def archive_names(version):
+    if not re.fullmatch(r"(?:(?:0|[1-9][0-9]*)\.){2}(?:0|[1-9][0-9]*)", version):
+        raise ValueError("Expected a version such as 0.1.0")
+    return {
+        platform: f"Future_{platform}_{version}." + ("tar.gz" if platform == "Linux" else "zip")
+        for platform in PLATFORMS
+    }
+
+
+def render_plan(theme, platforms):
+    cursors = theme["cursors"]
+    plan = {}
+    for platform in platforms:
+        if platform == "Linux":
+            sources = cursors
+            static_sizes = animation_sizes = theme["pixel_sizes"]
+        elif platform == "Windows":
+            sources = set(theme["windows"]["roles"].values())
+            static_sizes = theme["windows"]["static_sizes"]
+            animation_sizes = theme["windows"]["animation_sizes"]
+        else:
+            sources = set(theme["macos"]["roles"].values())
+            static_sizes = animation_sizes = theme["macos"]["pixel_sizes"]
+
+        for name in sources:
+            frames = cursors[name]["frames"]
+            sizes = animation_sizes if len(frames) > 1 else static_sizes
+            for filename in frames:
+                plan.setdefault(filename, set()).update(sizes)
+    return plan
+
+
+class InkscapeFrames:
+    def __init__(self, executable, artwork, working, plan):
+        working.mkdir()
+        profile = working / "profile"
+        profile.mkdir()
+        self.outputs = {}
+        commands = []
+        for index, (filename, sizes) in enumerate(sorted(plan.items())):
+            source_id = f"art-{index}"
+            svg_name = f"{source_id}.svg"
+            shutil.copyfile(artwork / filename, working / svg_name)
+            actions = [f"file-open:{svg_name}"]
+            for size in sorted(sizes):
+                png_name = f"{source_id}-{size}.png"
+                self.outputs[(filename, size)] = working / png_name
+                actions.extend((
+                    f"export-width:{size}",
+                    f"export-height:{size}",
+                    f"export-filename:{png_name}",
+                    "export-do",
+                ))
+            actions.append("file-close")
+            commands.append(";".join(actions))
+
+        completed = subprocess.run(
+            [executable, "--shell"],
+            input="\n".join(commands) + "\n",
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            cwd=working,
+            env={
+                **os.environ,
+                "INKSCAPE_PROFILE_DIR": str(profile),
+                "XDG_CONFIG_HOME": str(profile),
+                "XDG_DATA_HOME": str(profile),
+            },
+            timeout=420,
+        )
+        missing = [f"{name} @ {size}px" for (name, size), path in self.outputs.items() if not path.is_file()]
+        if completed.returncode or missing:
+            summary = ", ".join(missing[:8])
+            raise RuntimeError(f"Inkscape rendering failed ({completed.returncode}); missing: {summary}\n"
+                               f"{completed.stderr[-3000:]}")
+
+    def __call__(self, svg, size):
+        with Image.open(self.outputs[(svg.name, size)]) as frame:
+            if frame.size != (size, size):
+                raise ValueError(f"{svg.name}: expected {size} × {size}, got {frame.size}")
+            return frame.convert("RGBA")
+
+
+def pack(archive, stage, aliases):
+    paths = sorted(stage.rglob("*"))
+    if archive.suffix == ".zip":
+        if aliases:
+            raise ValueError("Only the Linux archive can contain cursor aliases")
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as stream:
+            for path in paths:
+                if path.is_file():
+                    member = zipfile.ZipInfo(path.relative_to(stage).as_posix())
+                    member.compress_type = zipfile.ZIP_DEFLATED
+                    member.external_attr = 0o100644 << 16
+                    stream.writestr(member, path.read_bytes())
+        return
+
+    with archive.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w") as stream:
+            for path in paths:
+                name = path.relative_to(stage).as_posix()
+                if name in aliases:
+                    member = tarfile.TarInfo(name)
+                    member.type = tarfile.SYMTYPE
+                    member.mode = 0o777
+                    member.linkname = aliases[name]
+                    stream.addfile(member)
+                elif path.is_file():
+                    member = tarfile.TarInfo(name)
+                    member.mode = 0o644
+                    member.size = path.stat().st_size
+                    with path.open("rb") as file:
+                        stream.addfile(member, file)
+
+
+def build_distributions(version, output, platforms, inkscape):
+    names = archive_names(version)
+    renderer = shutil.which(inkscape)
+    if renderer is None:
+        raise FileNotFoundError("Inkscape CLI is required; put it on PATH or set --inkscape")
+    renderer = str(Path(renderer).resolve())
+    theme = load_theme()
+    plan = render_plan(theme, platforms)
+    adapters = {platform: importlib.import_module(f"{platform}.build") for platform in platforms}
+    output = output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix=".future-", dir=output) as directory:
+        working = Path(directory)
+        stages = {platform: working / platform for platform in platforms}
+        aliases = {platform: {} for platform in platforms}
+        for stage in stages.values():
+            stage.mkdir()
+            shutil.copyfile(ROOT / "LICENSE", stage / "LICENSE")
+            (stage / "Credits.txt").write_text(
+                "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
+                "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
+                "Original revision: 587c14d2f5bd2dc34095a4efbb1a729eb72a1d36\n"
+                "Build source: https://github.com/CTravkin/Future_Cursors\n",
+                encoding="utf-8",
+            )
+
+        for variant in theme["variants"]:
+            print(f"Rendering {variant['name']}", flush=True)
+            artwork = ROOT / "Source" / "Artwork" / variant["artwork"]
+            render = InkscapeFrames(renderer, artwork, working / variant["id"], plan)
+            for platform, adapter in adapters.items():
+                links = adapter.build_variant(theme, variant, artwork, stages[platform], render)
+                if links:
+                    aliases[platform].update(links)
+
+        for platform, stage in stages.items():
+            pack(working / names[platform], stage, aliases[platform])
+        for platform in stages:
+            print((working / names[platform]).replace(output / names[platform]), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", required=True, metavar="X.Y.Z")
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--platform", choices=PLATFORMS, action="append", help="Default: all three platforms")
+    parser.add_argument("--inkscape", default=os.environ.get("INKSCAPE", "inkscape"))
+    args = parser.parse_args()
+    platforms = tuple(dict.fromkeys(args.platform)) if args.platform else PLATFORMS
+    try:
+        build_distributions(args.version, args.output, platforms, args.inkscape)
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
+        parser.exit(1, f"{exc}\n")
+
+
+if __name__ == "__main__":
+    main()

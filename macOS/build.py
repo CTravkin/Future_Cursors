@@ -1,0 +1,94 @@
+import plistlib
+from collections.abc import Callable
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image
+
+
+def _sprite(
+    frames: list[Path],
+    size: int,
+    render: Callable[[Path, int], Image.Image],
+) -> bytes:
+    # Mousecape takes one PNG per density and reads its frames from top to bottom.
+    with Image.new("RGBA", (size, size * len(frames))) as strip, BytesIO() as png:
+        for index, path in enumerate(frames):
+            frame = render(path, size)
+            if frame.mode != "RGBA" or frame.size != (size, size):
+                raise ValueError(f"{path}: expected a {size}×{size} RGBA cursor frame")
+            strip.paste(frame, (0, index * size))
+        strip.save(png, format="PNG")
+        return png.getvalue()
+
+
+def _cursor_data(
+    source: str,
+    cursor: dict,
+    pixel_sizes: list[int],
+    base_index: int,
+    artwork: Path,
+    render: Callable[[Path, int], Image.Image],
+) -> dict:
+    frames = [artwork / frame for frame in cursor["frames"]]
+    frame_count = len(frames)
+    if not 1 <= frame_count <= 24:
+        raise ValueError(f"{source}: Mousecape accepts 1 to 24 frames")
+
+    delays = cursor["delays"]
+    if len(delays) != frame_count:
+        raise ValueError(f"{source}: each cursor frame needs one frame delay")
+
+    if frame_count == 1:
+        duration = 1.0  # Mousecape's default for a static cursor.
+    else:
+        if delays[0] <= 0 or len(set(delays)) != 1:
+            raise ValueError(f"{source}: Mousecape requires one positive frame delay for all frames")
+        duration = delays[0] / 1000
+
+    # The 1x hotspot is in points. Mousecape scales it for the 2x representation.
+    hotspot_x, hotspot_y = cursor["hotspots"][base_index]
+    return {
+        "FrameCount": frame_count,
+        "FrameDuration": duration,
+        "HotSpotX": float(hotspot_x),
+        "HotSpotY": float(hotspot_y),
+        "PointsWide": float(pixel_sizes[0]),
+        "PointsHigh": float(pixel_sizes[0]),
+        "Representations": [_sprite(frames, size, render) for size in pixel_sizes],
+    }
+
+
+def build_variant(
+    theme: dict,
+    variant: dict,
+    artwork: Path,
+    destination: Path,
+    render: Callable[[Path, int], Image.Image],
+) -> None:
+    """Write a Mousecape v2 cape from the variant's original artwork."""
+    macos = theme["macos"]
+    pixel_sizes = macos["pixel_sizes"]
+    if len(pixel_sizes) != 2 or pixel_sizes[0] <= 0 or pixel_sizes[1] != pixel_sizes[0] * 2:
+        raise ValueError("Mousecape requires 1x and 2x cursor pixel sizes")
+    base_index = theme["pixel_sizes"].index(pixel_sizes[0])
+
+    roles = macos["roles"]
+    definitions = {
+        source: _cursor_data(source, theme["cursors"][source], pixel_sizes, base_index, artwork, render)
+        for source in dict.fromkeys(roles.values())
+    }
+    cape = {
+        "Author": "yeyushengfan258",
+        "CapeName": variant["name"],
+        "CapeVersion": 1.0,
+        "Cloud": False,
+        "Cursors": {identifier: definitions[source] for identifier, source in roles.items()},
+        "HiDPI": True,
+        "Identifier": f"com.github.ctravkin.future-cursors.{variant['id']}",
+        "MinimumVersion": 2.0,
+        "Version": 2.0,
+    }
+    data = plistlib.dumps(cape, fmt=plistlib.FMT_BINARY)
+    destination.mkdir(parents=True, exist_ok=True)
+    (destination / f"{variant['name']}.cape").write_bytes(data)
