@@ -39,7 +39,7 @@ Open [Releases](https://github.com/CTravkin/Future_Cursors/releases) and choose 
 2. Download and extract `Future_macOS_X.Y.Z.zip`, then open the `.cape` file for the theme you want.
 3. Right-click the imported theme in Mousecape and select **Apply**. To apply the theme at login, select **Mousecape → Install Helper Tool**.
 
-Applying these themes on macOS has yet to be verified. macOS 26 may require a [compatible Mousecape build](https://github.com/alexzielenski/Mousecape/issues/287).
+macOS 26 may require a [compatible Mousecape build](https://github.com/alexzielenski/Mousecape/issues/287).
 
 ### Build
 

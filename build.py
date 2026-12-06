@@ -167,7 +167,8 @@ def build_distributions(version, output, platforms, inkscape):
         aliases = {platform: {} for platform in platforms}
         for stage in stages.values():
             stage.mkdir()
-            shutil.copyfile(ROOT / "LICENSE", stage / "LICENSE")
+            for name in ("LICENSE", "NOTICE"):
+                shutil.copyfile(ROOT / name, stage / name)
             (stage / "Credits.txt").write_text(
                 f"{identity}\n"
                 "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"

@@ -39,7 +39,7 @@
 2. Скачайте и распакуйте `Future_macOS_X.Y.Z.zip`, затем откройте файл `.cape` нужной темы.
 3. В Mousecape щелкните по импортированной теме правой кнопкой и выберите **Apply**. Для применения темы при входе в систему выберите **Mousecape → Install Helper Tool**.
 
-Применение тем на рабочем столе macOS пока не проверено. На macOS 26 может потребоваться [совместимая сборка Mousecape](https://github.com/alexzielenski/Mousecape/issues/287).
+На macOS 26 может потребоваться [совместимая сборка Mousecape](https://github.com/alexzielenski/Mousecape/issues/287).
 
 ### Сборка
 
