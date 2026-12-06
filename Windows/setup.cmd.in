@@ -67,11 +67,17 @@ function Set-ActiveCursorTheme($settings, [string]$scheme, [int]$source, [string
     }
 }
 
-function Reset-ActiveCursorTheme($settings, [string]$scheme, [string]$directory, [scriptblock]$reload) {
+function Reset-ActiveCursorTheme($settings, [string]$scheme, [string[]]$directories, [scriptblock]$reload) {
     $owned = @($settings.GetValueNames() | Where-Object {
         $path = $settings.GetValue($_)
-        $path -is [string] -and $path.Replace('/', '\').StartsWith(
-            "$directory\", [StringComparison]::OrdinalIgnoreCase)
+        if ($path -is [string]) {
+            foreach ($directory in $directories) {
+                if ($path.Replace('/', '\').StartsWith("$directory\", [StringComparison]::OrdinalIgnoreCase)) {
+                    return $true
+                }
+            }
+        }
+        return $false
     })
     if ($settings.GetValue('') -ne $scheme -and $owned.Count -eq 0) { return }
 
@@ -89,14 +95,17 @@ function Reset-ActiveCursorTheme($settings, [string]$scheme, [string]$directory,
     Set-ActiveCursorTheme $settings 'Windows Aero' 2 $defaults $owned $reload
 }
 
-$manageFiles = {
-    param([string]$action, [string]$source, [string]$directory, [string[]]$files)
+function Assert-CursorDirectory([string]$directory) {
     foreach ($folder in @($directory, [IO.Directory]::GetParent($directory).FullName)) {
         if ([IO.Directory]::Exists($folder) -and
             ([IO.File]::GetAttributes($folder) -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Cannot change cursor files through a directory link: $folder"
         }
     }
+}
+
+function Update-CursorFiles([string]$action, [string]$source, [string]$directory, [string[]]$files) {
+    Assert-CursorDirectory $directory
     if ($action -eq 'install') {
         foreach ($name in $files) {
             if (-not [IO.File]::Exists([IO.Path]::Combine($source, $name))) {
@@ -132,64 +141,46 @@ $manageFiles = {
     }
 }
 
-function Change-CursorFiles([string]$action, [string]$source, [string]$directory, [string[]]$files, [string]$windows) {
-    if ($action -eq 'uninstall' -and -not [IO.Directory]::Exists($directory)) { return }
-    $principal = [Security.Principal.WindowsPrincipal]::new(
-        [Security.Principal.WindowsIdentity]::GetCurrent())
-    if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-        & $manageFiles $action $source $directory $files
-        return
+function Invoke-CursorSetup(
+    [string]$action, [string]$scheme, [string[]]$files, [string]$source,
+    [string]$localAppData, [string]$windows, $registry, [scriptblock]$reload
+) {
+    if (-not [IO.Path]::IsPathRooted($localAppData)) {
+        throw 'The current user profile folder is unavailable.'
     }
-
-    # Only file operations need elevation. Keep HKCU changes in the caller's account.
-    $paths = (@($action, $source, $directory) | ForEach-Object { "'" + $_.Replace("'", "''") + "'" }) -join ' '
-    $fileArguments = ($files | ForEach-Object { "'$_'" }) -join ', '
-    $command = '$ErrorActionPreference = ''Stop''; ' + "& { $manageFiles } $paths @($fileArguments)"
-    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
-    $powershell = Join-Path $windows 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $arguments = '-NoProfile', '-NonInteractive', '-EncodedCommand', $encoded
-    $process = Start-Process -FilePath $powershell -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList $arguments
-    if ($process.ExitCode -ne 0) { throw "Windows could not $action the cursor files." }
-}
-
-# Run cursor setup
-try {
-    $action = @ACTION@
-    $scheme = @SCHEME@
-    $files = @FILES@
-    $windows = [Environment]::GetFolderPath('Windows')
-    $directory = [IO.Path]::Combine($windows, 'Cursors', $scheme)
-    $source = [IO.Path]::GetDirectoryName($env:FUTURE_CURSOR_SCRIPT)
+    $directory = [IO.Path]::Combine($localAppData, 'Future Cursors', $scheme)
     $key = 'Control Panel\Cursors'
     if ($action -eq 'install') {
-        Change-CursorFiles $action $source $directory $files $windows
+        Update-CursorFiles $action $source $directory $files
         $paths = @($files | ForEach-Object { [IO.Path]::Combine($directory, $_) })
-        $schemes = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey("$key\Schemes")
+        $schemes = $registry.CreateSubKey("$key\Schemes")
         try {
             $schemes.SetValue($scheme, ($paths -join ','), 'ExpandString')
         } finally {
             $schemes.Dispose()
         }
-        $settings = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($key, $true)
+        $settings = $registry.OpenSubKey($key, $true)
         try {
-            Set-ActiveCursorTheme $settings $scheme 1 $paths @() { Reload-Cursors }
+            Set-ActiveCursorTheme $settings $scheme 1 $paths @() $reload
         } finally {
             $settings.Dispose()
         }
-        exit 0
+        return
     }
 
-    $settings = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($key, $true)
+    Assert-CursorDirectory $directory
+    # 1.0.1 stored files shared by all accounts. Only the registry is removed for that layout.
+    $legacy = [IO.Path]::Combine($windows, 'Cursors', $scheme)
+    $settings = $registry.OpenSubKey($key, $true)
     if ($settings) {
         try {
-            Reset-ActiveCursorTheme $settings $scheme $directory { Reload-Cursors }
+            Reset-ActiveCursorTheme $settings $scheme @($directory, $legacy) $reload
         } finally {
             $settings.Dispose()
         }
     }
 
-    Change-CursorFiles $action $source $directory $files $windows
-    $schemes = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("$key\Schemes", $true)
+    $schemes = $registry.OpenSubKey("$key\Schemes", $true)
     if ($schemes) {
         try {
             $schemes.DeleteValue($scheme, $false)
@@ -197,6 +188,19 @@ try {
             $schemes.Dispose()
         }
     }
+    Update-CursorFiles $action $source $directory $files
+}
+
+# Run cursor setup
+try {
+    $action = @ACTION@
+    $scheme = @SCHEME@
+    $files = @FILES@
+    $source = [IO.Path]::GetDirectoryName($env:FUTURE_CURSOR_SCRIPT)
+    $localAppData = [Environment]::GetFolderPath('LocalApplicationData')
+    $windows = [Environment]::GetFolderPath('Windows')
+    $registry = [Microsoft.Win32.Registry]::CurrentUser
+    Invoke-CursorSetup $action $scheme $files $source $localAppData $windows $registry { Reload-Cursors }
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
     exit 1

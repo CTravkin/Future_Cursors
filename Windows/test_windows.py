@@ -145,6 +145,7 @@ class WindowsBuildTests(unittest.TestCase):
             **os.environ,
             "FUTURE_TEST_SETUP": str(installer),
             "FUTURE_TEST_RUNNER": str(Path(__file__).with_name("test_setup.ps1")),
+            "FUTURE_TEST_PROFILES": str(self.destination / "profiles"),
         }
         result = subprocess.run(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",

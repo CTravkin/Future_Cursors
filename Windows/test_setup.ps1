@@ -24,11 +24,28 @@ class TestCursorSettings {
         $this.Values.Remove($name)
         $this.Kinds.Remove($name)
     }
+    [void] Dispose() {}
+}
+
+class TestCursorRegistry {
+    [TestCursorSettings]$Settings = [TestCursorSettings]::new()
+    [TestCursorSettings]$Schemes = [TestCursorSettings]::new()
+
+    [TestCursorSettings] OpenSubKey([string]$key, [bool]$writable) {
+        return $this.CreateSubKey($key)
+    }
+    [TestCursorSettings] CreateSubKey([string]$key) {
+        if ($key -eq 'Control Panel\Cursors') { return $this.Settings }
+        if ($key -eq 'Control Panel\Cursors\Schemes') { return $this.Schemes }
+        throw "Unexpected registry key: $key"
+    }
 }
 
 function Assert-True([bool]$condition, [string]$message) {
     if (-not $condition) { throw $message }
 }
+
+Assert-True ($body -notmatch '(?i)-Verb\s+RunAs') 'Cursor setup should run without requesting elevation'
 
 $id = [Guid]::NewGuid().ToString('N')
 $directory = Join-Path ([IO.Path]::GetTempPath()) "Future cursors test $id"
@@ -75,19 +92,19 @@ $owned = Join-Path $directory 'future_arrow.cur'
 $other = Join-Path $directory 'another.cur'
 try {
     [IO.File]::WriteAllText($unpacked, 'owned')
-    & $manageFiles 'install' $source $directory @('future_arrow.cur')
+    Update-CursorFiles 'install' $source $directory @('future_arrow.cur')
     Assert-True ([IO.File]::ReadAllText($owned) -eq 'owned') 'The cursor file was not installed'
     [IO.File]::WriteAllText($other, 'keep')
     [IO.File]::WriteAllText($unpacked, 'updated')
-    & $manageFiles 'install' $source $directory @('future_arrow.cur')
+    Update-CursorFiles 'install' $source $directory @('future_arrow.cur')
     Assert-True ([IO.File]::ReadAllText($owned) -eq 'updated') 'Reinstall should replace the cursor file'
-    & $manageFiles 'uninstall' '' $directory @('future_arrow.cur', 'future_working.ani')
+    Update-CursorFiles 'uninstall' '' $directory @('future_arrow.cur', 'future_working.ani')
     Assert-True (-not [IO.File]::Exists($owned)) 'The packaged cursor file was not removed'
     Assert-True ([IO.File]::ReadAllText($other) -eq 'keep') 'An unrelated file was touched'
     [IO.File]::Delete($other)
-    & $manageFiles 'uninstall' '' $directory @('future_arrow.cur')
+    Update-CursorFiles 'uninstall' '' $directory @('future_arrow.cur')
     Assert-True (-not [IO.Directory]::Exists($directory)) 'The empty theme directory was not removed'
-    & $manageFiles 'uninstall' '' $directory @('future_arrow.cur')
+    Update-CursorFiles 'uninstall' '' $directory @('future_arrow.cur')
 } finally {
     [IO.File]::Delete($unpacked)
     [IO.Directory]::Delete($source)
@@ -97,3 +114,48 @@ try {
         [IO.Directory]::Delete($directory)
     }
 }
+
+$profiles = $env:FUTURE_TEST_PROFILES
+$profileA = Join-Path $profiles 'profile A'
+$profileB = Join-Path $profiles 'profile B'
+$windows = Join-Path $profiles 'Windows'
+$source = Join-Path $profiles 'extracted'
+$legacy = Join-Path $windows 'Cursors\Future Cyan'
+foreach ($folder in @($profileA, $profileB, $source, $legacy)) {
+    [void][IO.Directory]::CreateDirectory($folder)
+}
+$cursorFile = 'future_arrow.cur'
+$legacyPath = Join-Path $legacy $cursorFile
+[IO.File]::WriteAllText($legacyPath, 'shared legacy cursor')
+[IO.File]::WriteAllText((Join-Path $source $cursorFile), 'new cursor')
+
+$accountA = [TestCursorRegistry]::new()
+$accountB = [TestCursorRegistry]::new()
+foreach ($account in @($accountA, $accountB)) {
+    $account.Settings.SetValue('', 'Future Cyan')
+    $account.Settings.SetValue('Arrow', $legacyPath)
+    $account.Schemes.SetValue('Future Cyan', $legacyPath)
+}
+
+# Removing a legacy theme changes only the invoking user's registry.
+$accountB.Settings.SetValue('', 'Custom legacy pointers')
+Invoke-CursorSetup 'uninstall' 'Future Cyan' @($cursorFile) $source $profileB $windows $accountB {}
+Assert-True ($accountB.Settings.GetValue('') -eq 'Windows Aero') 'The active legacy theme was not switched'
+Assert-True ($null -eq $accountB.Schemes.GetValue('Future Cyan')) 'The legacy scheme remained registered'
+Assert-True ($accountA.Schemes.GetValue('Future Cyan') -eq $legacyPath) 'Another user lost their legacy registration'
+Assert-True ([IO.File]::ReadAllText($legacyPath) -eq 'shared legacy cursor') 'Shared legacy files were touched'
+
+# Updates from 1.0.1 and fresh installations both write to a private profile path.
+Invoke-CursorSetup 'install' 'Future Cyan' @($cursorFile) $source $profileA $windows $accountA {}
+Invoke-CursorSetup 'install' 'Future Cyan' @($cursorFile) $source $profileB $windows $accountB {}
+$installedA = Join-Path $profileA 'Future Cursors\Future Cyan\future_arrow.cur'
+$installedB = Join-Path $profileB 'Future Cursors\Future Cyan\future_arrow.cur'
+Assert-True ($accountA.Settings.GetValue('Arrow') -eq $installedA) 'The update still uses shared files'
+Assert-True ($accountA.Schemes.GetValue('Future Cyan') -eq $installedA) 'The saved legacy registration was not migrated'
+Assert-True ($accountB.Schemes.GetValue('Future Cyan') -eq $installedB) 'The other scheme is outside its profile'
+
+Invoke-CursorSetup 'uninstall' 'Future Cyan' @($cursorFile) $source $profileA $windows $accountA {}
+Assert-True (-not [IO.File]::Exists($installedA)) 'Uninstall did not remove the current profile files'
+Assert-True ([IO.File]::ReadAllText($installedB) -eq 'new cursor') 'Uninstall touched the other profile files'
+Assert-True ($accountB.Settings.GetValue('Arrow') -eq $installedB) 'Uninstall changed the other profile settings'
+Assert-True ([IO.File]::Exists($legacyPath)) 'Uninstall removed a legacy shared file'
