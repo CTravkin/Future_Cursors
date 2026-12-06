@@ -6,14 +6,23 @@ Cursor themes for Linux, Windows, and macOS.
 
 This edition is based on [yeyushengfan258's original repository](https://github.com/yeyushengfan258/Future-cursors).
 
-![Future Amber, Cyan, Dark, and Black cursors](Assets/Previews/Future_Cursors.png)
+![Full Future Amber preview, followed by the white-pointer themes Cyan, Scarlet, Violet, and Dark, then the black-pointer themes Black Amber, Black Cyan, Black Scarlet, Black Violet, and Black](Assets/Previews/Future_Cursors.png)
 
 ## Features
 
-- **Ten themes.** Amber, Cyan, Scarlet, and Violet each come with a white or black pointer. Future Dark and Future Black use neutral accents.
-- **Platform formats.** Xcursor at the original sizes for Linux, HiDPI `.cur` and `.ani` for Windows, and `.cape` with 1× and 2× images for macOS.
+- **Ten themes.** Each platform archive includes Amber, Cyan, Scarlet, and Violet with white and black pointers, plus the neutral Future Dark and Future Black themes.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
 - **Build scripts and previews.** Scripts for [Linux](Linux/), [Windows](Windows/), and [macOS](macOS/), plus individual theme previews in [`Assets/Previews/`](Assets/Previews/).
+
+## Platforms
+
+| Platform | Format | Per theme | Cursor sizes |
+| --- | --- | --- | --- |
+| Linux | Xcursor | 47 cursors, 66 aliases | Nominal sizes 24, 30, 36, 48 with frames at 32, 40, 48, 64 px, respectively |
+| Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px and 9 animated sizes from 32 to 144 px |
+| macOS | Mousecape `.cape` | 44 role mappings for 36 cursors | 32 px (1×) and 64 px (2×) |
+
+The busy cursor and the pointer with a busy indicator each use 23 frames. The [theme configuration](Source/theme.toml) lists the exact sizes and role mappings.
 
 ## Operations
 

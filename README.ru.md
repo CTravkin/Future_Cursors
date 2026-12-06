@@ -6,14 +6,23 @@
 
 Эта версия основана на [оригинальном репозитории yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
 
-![Курсоры Future Amber, Cyan, Dark и Black](Assets/Previews/Future_Cursors.png)
+![Большое превью Future Amber, затем темы с белым указателем Cyan, Scarlet, Violet и Dark, ниже темы с черным указателем Black Amber, Black Cyan, Black Scarlet, Black Violet и Black](Assets/Previews/Future_Cursors.png)
 
 ## Функции
 
-- **Десять тем.** Amber, Cyan, Scarlet и Violet доступны с белым и черным указателем. У Future Dark и Future Black нейтральные акценты.
-- **Форматы.** Xcursor с исходными размерами для Linux, `.cur` и `.ani` с поддержкой HiDPI для Windows, `.cape` с изображениями 1× и 2× для macOS.
+- **Десять тем.** В каждом архиве есть Amber, Cyan, Scarlet и Violet с белым и черным указателем, а также нейтральные Future Dark и Future Black.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
 - **Сборщики и превью.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/), отдельные изображения тем в [`Assets/Previews/`](Assets/Previews/).
+
+## Платформы
+
+| Платформа | Формат | В каждой теме | Размеры курсоров |
+| --- | --- | --- | --- |
+| Linux | Xcursor | 47 курсоров, 66 имен совместимости | Номинальные размеры 24, 30, 36, 48 соответствуют кадрам 32, 40, 48, 64 px |
+| Windows | `.cur`, `.ani` | 17 курсоров (15 статичных, 2 анимированных) | 20 размеров от 32 до 256 px для статичных и 9 размеров от 32 до 144 px для анимированных |
+| macOS | Mousecape `.cape` | 44 привязки для 36 курсоров | 32 px (1×) и 64 px (2×) |
+
+Курсор ожидания и указатель с индикатором фоновой работы содержат по 23 кадра. Точные размеры и назначения указаны в [конфигурации тем](Source/theme.toml).
 
 ## Эксплуатация
 
