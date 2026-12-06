@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/release' || (github.event_name == 'push' && github.ref_type == 'tag')
+    if: github.ref == 'refs/heads/release' || github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.value }}
@@ -127,7 +127,7 @@ jobs:
           done
 
   release:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     needs: [build, windows, macos]
     permissions:
