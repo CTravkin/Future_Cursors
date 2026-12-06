@@ -48,6 +48,8 @@ def _cursor_data(
 
     # The 1x hotspot is in points. Mousecape scales it for the 2x representation.
     hotspot_x, hotspot_y = cursor["hotspots"][base_index]
+    if "hotspot_32" in cursor:
+        hotspot_x, hotspot_y = (coord * pixel_sizes[0] / 32 for coord in cursor["hotspot_32"])
     return {
         "FrameCount": frame_count,
         "FrameDuration": duration,

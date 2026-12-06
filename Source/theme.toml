@@ -4,8 +4,35 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.1.3"
-build = 12
+version = "1.2.0"
+build = 13
+
+# Anchors measured on the shared artwork in a 32 px frame. The resize bars and
+# corner cursors retain their contact points on the inside of the outline.
+[hotspots_32]
+alias = [6.125, 5]
+"all-scroll" = [16, 15]
+cell = [15, 15]
+"color-picker" = [3.125, 29.125]
+"context-menu" = [6.125, 4.75]
+copy = [6.125, 4.75]
+default = [6.125, 4.75]
+"down-arrow" = [16, 21.125]
+draft = [3.5, 29]
+help = [6.125, 5]
+"left-arrow" = [9.5, 15]
+"no-drop" = [6.125, 5]
+pencil = [2.625, 29.375]
+progress = [6.125, 5]
+"right-arrow" = [22.5, 15]
+right_ptr = [27.875, 5]
+"up-arrow" = [16, 8.75]
+
+[artwork_hotspots_32.Dark]
+copy = [7.25, 5]
+
+[artwork_hotspots_32.Black]
+copy = [7.25, 5]
 
 [editions.original]
 name = "Future Original"
@@ -16,6 +43,13 @@ overrides = [
     "col-resize.svg", "crosshair.svg", "fleur.svg", "pencil.svg", "row-resize.svg",
     "size_bdiag.svg", "size_fdiag.svg", "size_hor.svg", "size_ver.svg",
 ]
+
+# Reference coordinates measured on the historical artwork in a 32 px frame.
+[editions.legacy.hotspots_32]
+"col-resize" = [15.5, 16]
+fleur = [16, 15]
+pencil = [2.375, 29.375]
+"row-resize" = [16, 15.5]
 
 # Keep variant IDs stable so imports in Mousecape retain their identity.
 [[variants]]
@@ -382,10 +416,6 @@ delays = [0]
 [windows]
 static_sizes = [32, 48, 64, 72, 80, 96, 112, 120, 128, 144, 160, 168, 176, 192, 200, 208, 216, 224, 240, 256]
 animation_sizes = [32, 48, 64, 72, 80, 96, 120, 128, 144]
-
-[windows.hotspots]
-help = [6, 4]
-"up-arrow" = [16, 8]
 
 [windows.roles]
 arrow = "default"

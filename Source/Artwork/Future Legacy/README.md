@@ -10,3 +10,5 @@ This directory supplies the nine historical SVGs listed in the edition settings 
 | Black | The same historical Graphite paths with the black body, white outline, and gray accent used by Future Dark. The shadow geometry is retained. |
 
 The Amber, Cyan, and Graphite SVGs are stored as published. The accent settings also apply to Legacy, so historical cursors that were monochrome keep that appearance.
+
+Legacy hotspots for column and row resizing, moving, and the pencil are measured on their historical shapes. Shared and edition-specific anchors in `theme.toml` use coordinates in a 32 px frame and scale to each representation.

@@ -51,6 +51,25 @@ class DistributionTests(unittest.TestCase):
                     self.assertEqual(theme["cursors"][role]["frames"], [filename])
                     self.assertNotEqual(overrides[filename].read_bytes(), (base / filename).read_bytes())
 
+    def test_legacy_hotspots_follow_the_historical_shapes(self):
+        theme = self.builder.load_theme()
+        legacy = self.builder.edition_theme(theme, "legacy")["cursors"]
+        self.assertEqual(legacy["pencil"]["hotspots"], [[2, 29], [3, 37], [4, 44], [5, 59]])
+        self.assertEqual(legacy["fleur"]["hotspots"], [[16, 15], [20, 19], [24, 22], [32, 30]])
+        self.assertEqual(legacy["col-resize"]["hotspots"][-1], [31, 32])
+        self.assertEqual(legacy["row-resize"]["hotspots"][-1], [32, 31])
+
+    def test_shared_hotspots_follow_the_pointer_tips_in_both_editions(self):
+        theme = self.builder.load_theme()
+        from Windows.build import cursor_hotspots
+
+        for edition in theme["editions"]:
+            dark = self.builder.edition_theme(theme, edition, "Black")
+            light = self.builder.edition_theme(theme, edition, "Amber")
+            self.assertEqual(dark["cursors"]["copy"]["hotspots"][0], [7, 5])
+            self.assertEqual(light["cursors"]["copy"]["hotspots"][0], [6, 5])
+            self.assertEqual(cursor_hotspots(dark, "up-arrow", [32, 128, 256]), [(16, 9), (64, 35), (128, 70)])
+
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)

@@ -6,7 +6,8 @@ from ctypes import wintypes
 from pathlib import Path
 import sys
 
-from build import edition_variants, load_theme
+from build import edition_theme, edition_variants, load_theme
+from Windows.build import cursor_hotspots
 
 
 ROLE_ORDER = (
@@ -49,7 +50,7 @@ def load_native_cursor(path, size):
         user.DestroyCursor(cursor)
 
 
-def check_scheme(directory: Path) -> None:
+def check_scheme(directory: Path, theme: dict | None = None) -> None:
     scheme = directory.name
     names = [
         f"future_{role}.{'ani' if role in ('working', 'busy') else 'cur'}"
@@ -64,21 +65,20 @@ def check_scheme(directory: Path) -> None:
         if f"$action = '{action}'" not in script or f"$scheme = '{scheme}'" not in script or files_literal not in script:
             raise ValueError(f"{directory}: {action}.cmd does not match the theme files")
 
-    overridden = {"future_helpsel.cur": (6, 4), "future_up.cur": (16, 8)}
-    for name in names:
+    for role, name in zip(ROLE_ORDER, names, strict=True):
         path = directory / name
         largest = 144 if path.suffix == ".ani" else 256
-        for size in (32, 48, 64, largest):
+        sizes = [32, 48, 64, largest]
+        hotspots = cursor_hotspots(theme, theme["windows"]["roles"][role], sizes) if theme else [None] * len(sizes)
+        for size, expected_hotspot in zip(sizes, hotspots, strict=True):
             try:
                 is_icon, hotspot = load_native_cursor(path, size)
             except OSError as error:
                 raise OSError(f"{path}: LoadImageW/GetIconInfo failed at {size} px: {error}") from error
             if is_icon or not all(0 <= axis < size for axis in hotspot):
                 raise ValueError(f"{path}: invalid cursor or hotspot at {size} px")
-            if name in overridden:
-                expected_hotspot = tuple(round(axis * size / 32) for axis in overridden[name])
-                if hotspot != expected_hotspot:
-                    raise ValueError(f"{path}: expected hotspot {expected_hotspot} at {size} px, got {hotspot}")
+            if expected_hotspot is not None and hotspot != expected_hotspot:
+                raise ValueError(f"{path}: expected hotspot {expected_hotspot} at {size} px, got {hotspot}")
 
 
 def main() -> None:
@@ -91,11 +91,13 @@ def main() -> None:
         parser.error("This check requires Windows")
     try:
         root = args.directory.resolve(strict=True)
-        schemes = [variant["name"] for variant in edition_variants(theme, args.edition)]
+        variants = edition_variants(theme, args.edition)
+        schemes = [variant["name"] for variant in variants]
         if {path.name for path in root.iterdir() if path.is_dir()} != set(schemes):
             raise ValueError(f"{root}: expected scheme directories {', '.join(schemes)}")
-        for scheme in schemes:
-            check_scheme(root / scheme)
+        for variant in variants:
+            scheme = variant["name"]
+            check_scheme(root / scheme, edition_theme(theme, args.edition, variant["artwork"]))
             print(f"{scheme}: 17 cursors loaded at four sizes, setup scripts verified")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")

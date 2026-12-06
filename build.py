@@ -62,6 +62,24 @@ def edition_artwork(theme, edition, variant):
     return base, overrides
 
 
+def edition_theme(theme, edition, artwork=None):
+    hotspots = {
+        **theme.get("hotspots_32", {}),
+        **theme.get("artwork_hotspots_32", {}).get(artwork, {}),
+        **theme["editions"][edition].get("hotspots_32", {}),
+    }
+    if not hotspots:
+        return theme
+    cursors = theme["cursors"].copy()
+    for role, point in hotspots.items():
+        cursors[role] = {
+            **cursors[role],
+            "hotspot_32": point,
+            "hotspots": [[round(coord * size / 32) for coord in point] for size in theme["pixel_sizes"]],
+        }
+    return {**theme, "cursors": cursors}
+
+
 def render_plan(theme, platforms):
     cursors = theme["cursors"]
     plan = {}
@@ -234,10 +252,11 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
 
             for variant in edition_variants(theme, edition):
                 print(f"{edition_name}: rendering {variant['name']}", flush=True)
+                edition_config = edition_theme(theme, edition, variant["artwork"])
                 artwork, overrides = edition_artwork(theme, edition, variant)
                 render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides)
                 for platform, adapter in adapters.items():
-                    links = adapter.build_variant(theme, variant, artwork, stages[platform], render)
+                    links = adapter.build_variant(edition_config, variant, artwork, stages[platform], render)
                     if links:
                         aliases[platform].update({f"{edition_name}/{name}": target for name, target in links.items()})
 

@@ -72,6 +72,22 @@ def _write_setup_scripts(directory: Path, scheme: str, filenames: list[str], reu
         (directory / f"{action}.cmd").write_bytes(command.replace("\n", "\r\n").encode("ascii"))
 
 
+def cursor_hotspots(theme: dict, source: str, sizes: list[int]) -> list[tuple[int, int]]:
+    cursor = theme["cursors"][source]
+    windows = theme["windows"].get("hotspots", {})
+    base_size = theme["pixel_sizes"][0]
+    base_x, base_y = windows.get(source, cursor["hotspots"][0])
+    authored = {} if source in windows else dict(zip(theme["pixel_sizes"], cursor["hotspots"], strict=True))
+    if "hotspot_32" in cursor:
+        base_x, base_y = cursor["hotspot_32"]
+        base_size = 32
+        authored = {}
+    return [
+        tuple(authored[size]) if size in authored else (round(base_x * size / base_size), round(base_y * size / base_size))
+        for size in sizes
+    ]
+
+
 def build_variant(
     theme: dict,
     variant: dict,
@@ -80,8 +96,6 @@ def build_variant(
     render: Callable[[Path, int], Image.Image],
 ) -> None:
     settings = theme["windows"]
-    overrides = settings.get("hotspots", {})
-    base_size = theme["pixel_sizes"][0]
     scheme = variant["name"]
     directory = destination / scheme
     directory.mkdir(parents=True, exist_ok=True)
@@ -98,17 +112,7 @@ def build_variant(
 
         if source not in encoded:
             sizes = settings["animation_sizes" if animated else "static_sizes"]
-            base_x, base_y = overrides.get(source, cursor["hotspots"][0])
-            authored = {} if source in overrides else dict(
-                zip(theme["pixel_sizes"], cursor["hotspots"], strict=True)
-            )
-            hotspots = [
-                tuple(authored[size]) if size in authored else (
-                    round(base_x * size / base_size),
-                    round(base_y * size / base_size),
-                )
-                for size in sizes
-            ]
+            hotspots = cursor_hotspots(theme, source, sizes)
             frames = [
                 _encode_cur([
                     (render(artwork / frame, size), hotspot)
