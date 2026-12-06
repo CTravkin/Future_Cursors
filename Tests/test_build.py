@@ -1,8 +1,11 @@
 import importlib
+import plistlib
 import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+
+from PIL import Image
 
 
 class DistributionTests(unittest.TestCase):
@@ -40,6 +43,34 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(plan['default.svg'], {32, 40, 48, 64})
         self.assertEqual(plan['wait-23.svg'], {32, 40, 48, 64})
         self.assertNotIn(256, plan['default.svg'])
+
+    def test_amber_name_reaches_the_three_platform_packages(self):
+        theme = self.builder.load_theme()
+        amber = next(variant for variant in theme["variants"] if variant["id"] == "amber")
+        artwork = self.root / "Source" / "Artwork" / amber["artwork"]
+
+        def render(_source, size):
+            return Image.new("RGBA", (size, size))
+
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            for platform in self.builder.PLATFORMS:
+                adapter = importlib.import_module(f"{platform}.build")
+                adapter.build_variant(theme, amber, artwork, root / platform, render)
+
+            windows = root / "Windows" / "Future Amber"
+            self.assertTrue(windows.is_dir())
+            inf = (windows / "install.inf").read_text(encoding="ascii")
+            self.assertIn('CursorFiles = 10,"Cursors\\Future Amber"', inf)
+            self.assertIn('HKCU,"Control Panel\\Cursors\\Schemes","Future Amber",0x00020000,', inf)
+            self.assertIn(r'%10%\Cursors\Future Amber\future_arrow.cur', inf)
+
+            index = root / "Linux" / "Future-Amber" / "index.theme"
+            self.assertEqual(index.read_text(encoding="utf-8").splitlines(), ["[Icon Theme]", "Name=Future Amber"])
+
+            cape = plistlib.loads((root / "macOS" / "Future Amber.cape").read_bytes())
+            self.assertEqual(cape["CapeName"], "Future Amber")
+            self.assertEqual(cape["Identifier"], "com.github.ctravkin.future-cursors.amber")
 
 
 if __name__ == '__main__':

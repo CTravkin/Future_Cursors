@@ -1,6 +1,6 @@
 # Future Cursors
 
-Четыре темы указателей для Windows, Linux и macOS. В каждом платформенном архиве есть **Future** с янтарным акцентом, **Future Cyan**, **Future Dark** и **Future Black**.
+Четыре темы указателей для Windows, Linux и macOS. В каждом платформенном архиве есть **Future Amber**, **Future Cyan**, **Future Dark** и **Future Black**.
 
 Рисунки созданы [yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors) на основе [Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors) Кифера Рурка. Снимок авторского коммита [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) лежит в [Upstream](Upstream/README.md). Все платформы собираются из редактируемых SVG в [Source/Artwork](Source/Artwork) с настройками из [theme.toml](Source/theme.toml).
 
@@ -20,7 +20,7 @@ Windows-пакет содержит кадры для HiDPI. Linux-пакет с
 
 ```sh
 python -m pip install -r requirements.txt
-python build.py --version 0.1.0 --output Builds
+python build.py --version 0.1.1 --output Builds
 ```
 
 Передайте `--platform Windows`, `--platform Linux` или `--platform macOS`, чтобы собрать один архив. GitHub Actions проверяет пакеты и для тега `vX.Y.Z` прикрепляет три архива к черновику релиза.

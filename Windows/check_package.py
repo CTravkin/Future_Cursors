@@ -12,7 +12,7 @@ ROLE_ORDER = (
     "arrow", "helpsel", "working", "busy", "cross", "beam", "pen", "unavail",
     "ns", "ew", "nwse", "nesw", "move", "up", "link", "pin", "person",
 )
-SCHEME_NAMES = ("Future", "Future Cyan", "Future Dark", "Future Black")
+SCHEME_NAMES = ("Future Amber", "Future Cyan", "Future Dark", "Future Black")
 
 
 def load_native_cursor(path, size):

@@ -34,7 +34,7 @@ def main() -> None:
         if not (xcursor.XcursorSupportsARGB(display) and xcursor.XcursorSupportsAnim(display)):
             raise SystemExit("The X11 display lacks ARGB or animated cursor support")
 
-        for theme in ("Future", "Future-Cyan", "Future-Dark", "Future-Black"):
+        for theme in ("Future-Amber", "Future-Cyan", "Future-Dark", "Future-Black"):
             if not xcursor.XcursorSetTheme(display, theme.encode("ascii")):
                 raise SystemExit(f"Cannot select cursor theme {theme}")
             for size in (24, 30, 36, 48):

@@ -5,7 +5,7 @@ pixel_sizes = [32, 40, 48, 64]
 
 [[variants]]
 id = "amber"
-name = "Future"
+name = "Future Amber"
 artwork = "Amber"
 
 [[variants]]
