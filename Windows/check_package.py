@@ -6,12 +6,13 @@ from ctypes import wintypes
 from pathlib import Path
 import sys
 
+from build import load_theme
+
 
 ROLE_ORDER = (
     "arrow", "helpsel", "working", "busy", "cross", "beam", "pen", "unavail",
     "ns", "ew", "nwse", "nesw", "move", "up", "link", "pin", "person",
 )
-SCHEME_NAMES = ("Future Amber", "Future Cyan", "Future Dark", "Future Black")
 
 
 def load_native_cursor(path, size):
@@ -88,11 +89,12 @@ def main() -> None:
         parser.error("This check requires Windows")
     try:
         root = args.directory.resolve(strict=True)
-        if {path.name for path in root.iterdir() if path.is_dir()} != set(SCHEME_NAMES):
-            raise ValueError(f"{root}: expected scheme directories {', '.join(SCHEME_NAMES)}")
-        for scheme in SCHEME_NAMES:
+        schemes = [variant["name"] for variant in load_theme()["variants"]]
+        if {path.name for path in root.iterdir() if path.is_dir()} != set(schemes):
+            raise ValueError(f"{root}: expected scheme directories {', '.join(schemes)}")
+        for scheme in schemes:
             check_scheme(root / scheme)
-            print(f"{scheme}: 17 cursors loaded at four sizes, INF resolved")
+            print(f"{scheme}: 17 cursors loaded at four sizes, setup scripts verified")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

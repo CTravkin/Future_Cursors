@@ -5,12 +5,18 @@ import os
 from ctypes import CDLL, c_char_p, c_int, c_ulong, c_void_p
 from pathlib import Path
 
+from build import load_theme
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("theme_root", type=Path, help="Directory containing the four extracted themes")
+    parser.add_argument("theme_root", type=Path, help="Directory containing the extracted themes")
     args = parser.parse_args()
     os.environ["XCURSOR_PATH"] = str(args.theme_root.resolve())
+    config = load_theme()
+    themes = [variant["name"].replace(" ", "-") for variant in config["variants"]]
+    if {path.name for path in args.theme_root.iterdir() if path.is_dir()} != set(themes):
+        raise SystemExit(f"Unexpected themes in {args.theme_root}")
 
     xlib = CDLL("libX11.so.6")
     xcursor = CDLL("libXcursor.so.1")
@@ -34,10 +40,10 @@ def main() -> None:
         if not (xcursor.XcursorSupportsARGB(display) and xcursor.XcursorSupportsAnim(display)):
             raise SystemExit("The X11 display lacks ARGB or animated cursor support")
 
-        for theme in ("Future-Amber", "Future-Cyan", "Future-Dark", "Future-Black"):
+        for theme in themes:
             if not xcursor.XcursorSetTheme(display, theme.encode("ascii")):
                 raise SystemExit(f"Cannot select cursor theme {theme}")
-            for size in (24, 30, 36, 48):
+            for size in config["nominal_sizes"]:
                 if not xcursor.XcursorSetDefaultSize(display, size):
                     raise SystemExit(f"Cannot select cursor size {size}")
                 for name in (

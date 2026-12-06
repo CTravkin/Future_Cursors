@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.0.2"
-build = 8
+version = "1.1.0"
+build = 9
 
 [[variants]]
 id = "amber"
@@ -26,6 +26,43 @@ artwork = "Dark"
 id = "black"
 name = "Future Black"
 artwork = "Black"
+
+# Accent overrides share the original geometry and preserve the body and warning colors.
+[[variants]]
+id = "black-amber"
+name = "Future Black Amber"
+artwork = "Black"
+accent = "#FFBC18"
+
+[[variants]]
+id = "black-cyan"
+name = "Future Black Cyan"
+artwork = "Black"
+accent = "#2DB9D0"
+
+[[variants]]
+id = "scarlet"
+name = "Future Scarlet"
+artwork = "Amber"
+accent = "#F52C0D"
+
+[[variants]]
+id = "black-scarlet"
+name = "Future Black Scarlet"
+artwork = "Black"
+accent = "#FF361A"
+
+[[variants]]
+id = "violet"
+name = "Future Violet"
+artwork = "Amber"
+accent = "#6539F4"
+
+[[variants]]
+id = "black-violet"
+name = "Future Black Violet"
+artwork = "Black"
+accent = "#7046FA"
 
 [cursors."alias"]
 frames = ["alias.svg"]

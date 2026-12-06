@@ -10,7 +10,7 @@
 
 ## Функции
 
-- **Четыре темы.** Future Amber, Future Cyan, Future Dark и Future Black входят в каждый платформенный архив.
+- **Десять тем.** Amber, Cyan, Scarlet и Violet доступны с белым и черным указателем. У Future Dark и Future Black нейтральные акценты.
 - **Форматы.** Xcursor с исходными размерами для Linux, `.cur` и `.ani` с поддержкой HiDPI для Windows, `.cape` с изображениями 1× и 2× для macOS.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
 - **Сборщики и превью.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/), отдельные изображения тем в [`Assets/Previews/`](Assets/Previews/).

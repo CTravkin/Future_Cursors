@@ -44,6 +44,31 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(plan['wait-23.svg'], {32, 40, 48, 64})
         self.assertNotIn(256, plan['default.svg'])
 
+    def test_new_accents_reach_static_and_animated_artwork(self):
+        theme = self.builder.load_theme()
+        names = {
+            "black-amber", "black-cyan", "scarlet", "black-scarlet", "violet", "black-violet",
+        }
+        variants = {variant["id"]: variant for variant in theme["variants"] if "accent" in variant}
+        self.assertEqual(set(variants), names)
+        for name, variant in variants.items():
+            with self.subTest(variant=name):
+                artwork = self.root / "Source" / "Artwork" / variant["artwork"]
+                accent = variant["accent"].lower()
+                for filename in ("default.svg", "progress-08.svg", "wait-08.svg", "fleur.svg"):
+                    original = (artwork / filename).read_text(encoding="utf-8")
+                    themed = self.builder.apply_accent(original, variant)
+                    self.assertIn(accent, themed)
+                    self.assertNotIn("fill=\"#ffb900\"", themed)
+                stop = (artwork / "not-allowed.svg").read_text(encoding="utf-8")
+                self.assertEqual(self.builder.apply_accent(stop, variant), stop)
+
+    def test_dark_animation_uses_one_accent_without_recoloring_svg_metadata(self):
+        variant = {"artwork": "Black", "accent": "#7046FA"}
+        svg = '<g pagecolor="#c8c8c8" style="fill:#c8c8c8;stroke:#000000" fill="#646464" />'
+        themed = self.builder.apply_accent(svg, variant)
+        self.assertEqual(themed, '<g pagecolor="#c8c8c8" style="fill:#7046fa;stroke:#000000" fill="#7046fa" />')
+
     def test_amber_name_reaches_the_three_platform_packages(self):
         theme = self.builder.load_theme()
         amber = next(variant for variant in theme["variants"] if variant["id"] == "amber")

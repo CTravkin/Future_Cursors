@@ -10,7 +10,7 @@ This edition is based on [yeyushengfan258's original repository](https://github.
 
 ## Features
 
-- **Four themes.** Every platform archive includes Future Amber, Future Cyan, Future Dark, and Future Black.
+- **Ten themes.** Amber, Cyan, Scarlet, and Violet each come with a white or black pointer. Future Dark and Future Black use neutral accents.
 - **Platform formats.** Xcursor at the original sizes for Linux, HiDPI `.cur` and `.ani` for Windows, and `.cape` with 1× and 2× images for macOS.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
 - **Build scripts and previews.** Scripts for [Linux](Linux/), [Windows](Windows/), and [macOS](macOS/), plus individual theme previews in [`Assets/Previews/`](Assets/Previews/).

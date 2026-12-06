@@ -18,6 +18,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 PLATFORMS = ("Windows", "Linux", "macOS")
+SVG_FILL = re.compile(r'''(?<![\w:-])(fill(?:\s*:\s*|\s*=\s*["']))(#[\da-fA-F]{6})(?![\w-])''')
 
 
 def load_theme():
@@ -57,8 +58,22 @@ def render_plan(theme, platforms):
     return plan
 
 
+def apply_accent(svg, variant):
+    accent = variant["accent"].lower()
+    if not re.fullmatch(r"#[0-9a-f]{6}", accent):
+        raise ValueError(f"Invalid SVG accent: {accent}")
+
+    # Include the stray legacy fills in the animated artwork.
+    colors = dict.fromkeys(("#ffb900", "#ffba00", "#7bba00", "#f67400"), accent)
+    if variant["artwork"] == "Black":
+        grays = ("#646464", "#787878", "#8c8c8c", "#a0a0a0", "#b4b4b4", "#c8c8c8")
+        colors.update(dict.fromkeys(grays, accent))
+
+    return SVG_FILL.sub(lambda match: match[1] + colors.get(match[2].lower(), match[2]), svg)
+
+
 class InkscapeFrames:
-    def __init__(self, executable, artwork, working, plan):
+    def __init__(self, executable, artwork, working, plan, variant=None):
         working.mkdir()
         profile = working / "profile"
         profile.mkdir()
@@ -67,7 +82,13 @@ class InkscapeFrames:
         for index, (filename, sizes) in enumerate(sorted(plan.items())):
             source_id = f"art-{index}"
             svg_name = f"{source_id}.svg"
-            shutil.copyfile(artwork / filename, working / svg_name)
+            source = artwork / filename
+            target = working / svg_name
+            if variant and "accent" in variant:
+                svg = apply_accent(source.read_text(encoding="utf-8"), variant)
+                target.write_text(svg, encoding="utf-8")
+            else:
+                shutil.copyfile(source, target)
             actions = [f"file-open:{svg_name}"]
             for size in sorted(sizes):
                 png_name = f"{source_id}-{size}.png"
@@ -182,7 +203,7 @@ def build_distributions(version, output, platforms, inkscape):
         for variant in theme["variants"]:
             print(f"Rendering {variant['name']}", flush=True)
             artwork = ROOT / "Source" / "Artwork" / variant["artwork"]
-            render = InkscapeFrames(renderer, artwork, working / variant["id"], plan)
+            render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant)
             for platform, adapter in adapters.items():
                 links = adapter.build_variant(theme, variant, artwork, stages[platform], render)
                 if links:
