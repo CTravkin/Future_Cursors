@@ -6,7 +6,19 @@ Cursor themes for Linux, Windows, and macOS.
 
 This edition is based on [yeyushengfan258's original repository](https://github.com/yeyushengfan258/Future-cursors).
 
-![Full Future Original preview above three rows. First Cyan, Scarlet, and Violet. Then Graphite with a white pointer, Dark, and Dark Amber. Last Dark Cyan, Dark Scarlet, and Dark Violet](Assets/Previews/Future%20Original/Future_Cursors.png)
+<details open>
+<summary><strong>Future Original</strong></summary>
+
+![Full Future Original preview above nine color cards in three rows](Assets/Previews/Future%20Original/Future_Cursors.png)
+
+</details>
+
+<details>
+<summary><strong>Future Legacy</strong></summary>
+
+![Full Future Legacy preview with the historical cursor shapes above nine color cards in three rows](Assets/Previews/Future%20Legacy/Future_Cursors.png)
+
+</details>
 
 ## Features
 
@@ -15,7 +27,9 @@ This edition is based on [yeyushengfan258's original repository](https://github.
 - **Ten themes per edition.** The white pointer comes in Amber, Graphite, Cyan, Scarlet, and Violet. The black pointer comes in Gray, Amber, Cyan, Scarlet, and Violet.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
 - **Build scripts.** Scripts for [Linux](Linux/), [Windows](Windows/), and [macOS](macOS/).
-- **Previews.** Both editions have full previews and thumbnails. [Future Original](Assets/Previews/Future%20Original/) · [Future Legacy](Assets/Previews/Future%20Legacy/)
+- **Previews**
+  - **Future Original** · [Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)
+  - **Future Legacy** · [Full previews](Assets/Previews/Future%20Legacy/) · [Thumbnails](Assets/Previews/Future%20Legacy/Thumbnails/)
 
 ## Platforms
 

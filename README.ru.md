@@ -6,7 +6,19 @@
 
 Эта версия основана на [оригинальном репозитории yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
 
-![Большое превью Future Original и три ряда карточек. Сначала Cyan, Scarlet и Violet. Затем Graphite с белым указателем, Dark и Dark Amber. Внизу Dark Cyan, Dark Scarlet и Dark Violet](Assets/Previews/Future%20Original/Future_Cursors.png)
+<details open>
+<summary><strong>Future Original</strong></summary>
+
+![Большое превью Future Original и девять цветовых карточек в три ряда](Assets/Previews/Future%20Original/Future_Cursors.png)
+
+</details>
+
+<details>
+<summary><strong>Future Legacy</strong></summary>
+
+![Большое превью Future Legacy с историческими формами указателей и девять цветовых карточек в три ряда](Assets/Previews/Future%20Legacy/Future_Cursors.png)
+
+</details>
 
 ## Функции
 
@@ -15,7 +27,9 @@
 - **Десять тем в каждой серии.** Белый указатель доступен с акцентами Amber, Graphite, Cyan, Scarlet и Violet, черный — с серым, Amber, Cyan, Scarlet и Violet.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
 - **Сборщики.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/).
-- **Превью.** Для обеих серий есть полные превью и миниатюры. [Future Original](Assets/Previews/Future%20Original/) · [Future Legacy](Assets/Previews/Future%20Legacy/)
+- **Превью**
+  - **Future Original** · [Полные превью](Assets/Previews/Future%20Original/) · [Миниатюры](Assets/Previews/Future%20Original/Thumbnails/)
+  - **Future Legacy** · [Полные превью](Assets/Previews/Future%20Legacy/) · [Миниатюры](Assets/Previews/Future%20Legacy/Thumbnails/)
 
 ## Платформы
 
