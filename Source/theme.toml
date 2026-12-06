@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.1.0"
-build = 9
+version = "1.1.1"
+build = 10
 
 [[variants]]
 id = "amber"
@@ -44,25 +44,25 @@ accent = "#2DB9D0"
 id = "scarlet"
 name = "Future Scarlet"
 artwork = "Amber"
-accent = "#F52C0D"
+accent = "#EF3B21"
 
 [[variants]]
 id = "black-scarlet"
 name = "Future Black Scarlet"
 artwork = "Black"
-accent = "#FF361A"
+accent = "#F8432A"
 
 [[variants]]
 id = "violet"
 name = "Future Violet"
 artwork = "Amber"
-accent = "#6539F4"
+accent = "#6441EB"
 
 [[variants]]
 id = "black-violet"
 name = "Future Black Violet"
 artwork = "Black"
-accent = "#7046FA"
+accent = "#6F4DF1"
 
 [cursors."alias"]
 frames = ["alias.svg"]
