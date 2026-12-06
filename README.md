@@ -30,8 +30,9 @@ Open [Releases](https://github.com/CTravkin/Future_Cursors/releases) and choose 
 #### Windows
 
 1. Download and extract `Future_Windows_X.Y.Z.zip`.
-2. In the theme folder, right-click `install.inf` and select **Install**. On Windows 11, select **Show more options** first.
-3. Press **Win + R**, enter `main.cpl`, and press **Enter**. Select the scheme on the **Pointers** tab and click **Apply**.
+2. Open the folder for the theme you want and run `install.cmd`. Windows may ask for administrator approval. The script installs and applies the theme.
+
+To remove a theme, run `uninstall.cmd` from its folder. The script restores the Windows default pointers if that theme is active. Windows may ask for administrator approval.
 
 #### macOS
 

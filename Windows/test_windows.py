@@ -2,6 +2,7 @@ from io import BytesIO
 from pathlib import Path
 import os
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -9,7 +10,7 @@ import unittest
 from PIL import Image
 
 from Windows.build import build_variant
-from Windows.check_package import ROLE_ORDER, check_scheme, load_native_cursor, read_native_inf
+from Windows.check_package import ROLE_ORDER, check_scheme, load_native_cursor
 
 
 def make_theme():
@@ -136,18 +137,37 @@ class WindowsBuildTests(unittest.TestCase):
         for index, (_, frame) in enumerate(frames, 1):
             self.assertEqual(read_cur(frame)[(32, 32)][1].getpixel((16, 16))[0], index)
 
-    @unittest.skipUnless(sys.platform == "win32", "requires Win32 SetupAPI")
-    def test_setupapi_resolves_the_scheme_and_all_17_files(self):
-        registry, target, count = read_native_inf(self.output / "install.inf")
-        self.assertEqual(target, Path(os.environ["SystemRoot"]) / "Cursors" / "Future Cyan")
-        self.assertEqual(count, 17)
-        self.assertEqual(registry[:4], ["HKCU", "Control Panel\\Cursors\\Schemes", "Future Cyan", "0x00020000"])
-        names = [
-            f"future_{role}.{'ani' if role in ('working', 'busy') else 'cur'}"
-            for role in ROLE_ORDER
-        ]
-        self.assertEqual(sorted(path.name for path in self.output.iterdir()), sorted(names + ["install.inf"]))
-        self.assertEqual([Path(path) for path in registry[4].split(",")], [target / name for name in names])
+    @unittest.skipUnless(sys.platform == "win32", "requires Windows PowerShell and the registry")
+    def test_setup_switches_and_removes_the_correct_scheme(self):
+        installer = self.output / "install.cmd"
+        self.assertTrue(installer.is_file(), "The Windows theme must contain install.cmd")
+        env = {
+            **os.environ,
+            "FUTURE_TEST_SETUP": str(installer),
+            "FUTURE_TEST_RUNNER": str(Path(__file__).with_name("test_setup.ps1")),
+        }
+        result = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+             "& ([scriptblock]::Create([IO.File]::ReadAllText($env:FUTURE_TEST_RUNNER)))"],
+            env=env, capture_output=True, text=True, timeout=40,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    @unittest.skipUnless(sys.platform == "win32", "requires Windows command scripts")
+    def test_both_setup_launchers_execute_the_embedded_powershell(self):
+        for action in ("install", "uninstall"):
+            with self.subTest(action=action):
+                command = (self.output / f"{action}.cmd").read_bytes()
+                launcher, entry = command.split(b"# Run cursor setup\r\n", 1)
+                self.assertIn(f"$action = '{action}'".encode("ascii"), entry)
+                fixture = self.output / f"test {action}.cmd"
+                fixture.write_bytes(launcher + b"[Console]::WriteLine('Fixture ran')\r\nexit 0\r\n")
+                result = subprocess.run(
+                    f'cmd.exe /d /c call "{fixture}"',
+                    capture_output=True, text=True, timeout=20,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("Fixture ran", result.stdout)
 
     @unittest.skipUnless(sys.platform == "win32", "requires Win32 cursor loader")
     def test_user32_loads_static_and_animated_cursors_with_expected_hotspot(self):

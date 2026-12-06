@@ -1,0 +1,203 @@
+@echo off
+setlocal DisableDelayedExpansion
+set "FUTURE_CURSOR_SCRIPT=%~f0"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$text = [IO.File]::ReadAllText($env:FUTURE_CURSOR_SCRIPT); & ([scriptblock]::Create(($text -split '(?m)^# PowerShell\r?$', 2)[1]))"
+exit /b %ERRORLEVEL%
+# PowerShell
+$ErrorActionPreference = 'Stop'
+
+function Reload-Cursors {
+    Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class FutureCursorSettings {
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
+    public static extern bool Reload(uint action, uint parameter, IntPtr data, uint flags);
+}
+'@
+    # SPI_SETCURSORS with SPIF_SENDCHANGE.
+    if (-not [FutureCursorSettings]::Reload(0x57, 0, [IntPtr]::Zero, 2)) {
+        throw [ComponentModel.Win32Exception]::new(
+            [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+    }
+}
+
+function Set-ActiveCursorTheme($settings, [string]$scheme, [int]$source, [string[]]$paths, [string[]]$clear, [scriptblock]$reload) {
+    $roles = @(
+        'Arrow', 'Help', 'AppStarting', 'Wait', 'Crosshair', 'IBeam', 'NWPen', 'No',
+        'SizeNS', 'SizeWE', 'SizeNWSE', 'SizeNESW', 'SizeAll', 'UpArrow', 'Hand', 'Pin', 'Person'
+    )
+    $changes = @{ '' = $scheme; 'Scheme Source' = $source }
+    for ($i = 0; $i -lt $roles.Count; $i++) {
+        # Empty paths let Windows load its built-in cursor for that role.
+        $changes[$roles[$i]] = [string]$paths[$i]
+    }
+    foreach ($name in $clear) {
+        if (-not $changes.ContainsKey($name)) { $changes[$name] = '' }
+    }
+
+    $previous = @{}
+    $names = $settings.GetValueNames()
+    foreach ($name in $changes.Keys) {
+        if ($name -in $names) {
+            $previous[$name] = @{
+                Value = $settings.GetValue($name, $null, 'DoNotExpandEnvironmentNames')
+                Kind = $settings.GetValueKind($name)
+            }
+        }
+    }
+    try {
+        foreach ($name in $changes.Keys) {
+            $kind = if ($name -eq 'Scheme Source') { 'DWord' }
+                    elseif ($name -eq '') { 'String' }
+                    else { 'ExpandString' }
+            $settings.SetValue($name, $changes[$name], $kind)
+        }
+        & $reload
+    } catch {
+        foreach ($name in $changes.Keys) {
+            if ($previous.ContainsKey($name)) {
+                $settings.SetValue($name, $previous[$name].Value, $previous[$name].Kind)
+            } else {
+                $settings.DeleteValue($name, $false)
+            }
+        }
+        throw
+    }
+}
+
+function Reset-ActiveCursorTheme($settings, [string]$scheme, [string]$directory, [scriptblock]$reload) {
+    $owned = @($settings.GetValueNames() | Where-Object {
+        $path = $settings.GetValue($_)
+        $path -is [string] -and $path.Replace('/', '\').StartsWith(
+            "$directory\", [StringComparison]::OrdinalIgnoreCase)
+    })
+    if ($settings.GetValue('') -ne $scheme -and $owned.Count -eq 0) { return }
+
+    $systemSchemes = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey(
+        'SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\Cursors\Schemes')
+    $defaults = @()
+    if ($systemSchemes) {
+        try {
+            $data = $systemSchemes.GetValue('Windows Aero', '', 'DoNotExpandEnvironmentNames')
+            $defaults = $data -split ','
+        } finally {
+            $systemSchemes.Dispose()
+        }
+    }
+    Set-ActiveCursorTheme $settings 'Windows Aero' 2 $defaults $owned $reload
+}
+
+$manageFiles = {
+    param([string]$action, [string]$source, [string]$directory, [string[]]$files)
+    foreach ($folder in @($directory, [IO.Directory]::GetParent($directory).FullName)) {
+        if ([IO.Directory]::Exists($folder) -and
+            ([IO.File]::GetAttributes($folder) -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Cannot change cursor files through a directory link: $folder"
+        }
+    }
+    if ($action -eq 'install') {
+        foreach ($name in $files) {
+            if (-not [IO.File]::Exists([IO.Path]::Combine($source, $name))) {
+                throw "Cursor file is missing from the extracted theme: $name"
+            }
+        }
+        [void][IO.Directory]::CreateDirectory($directory)
+        foreach ($name in $files) {
+            $file = [IO.Path]::Combine($directory, $name)
+            $temporary = "$file.$([Guid]::NewGuid().ToString('N')).tmp"
+            try {
+                [IO.File]::Copy([IO.Path]::Combine($source, $name), $temporary)
+                if ([IO.File]::Exists($file)) {
+                    if ([IO.File]::GetAttributes($file) -band [IO.FileAttributes]::ReparsePoint) {
+                        throw "Cannot replace a cursor file link: $file"
+                    }
+                    [IO.File]::Replace($temporary, $file, [NullString]::Value)
+                } else {
+                    [IO.File]::Move($temporary, $file)
+                }
+            } finally {
+                [IO.File]::Delete($temporary)
+            }
+        }
+        return
+    }
+    if (-not [IO.Directory]::Exists($directory)) { return }
+    foreach ($name in $files) {
+        [IO.File]::Delete([IO.Path]::Combine($directory, $name))
+    }
+    if ([IO.Directory]::GetFileSystemEntries($directory).Count -eq 0) {
+        [IO.Directory]::Delete($directory)
+    }
+}
+
+function Change-CursorFiles([string]$action, [string]$source, [string]$directory, [string[]]$files, [string]$windows) {
+    if ($action -eq 'uninstall' -and -not [IO.Directory]::Exists($directory)) { return }
+    $principal = [Security.Principal.WindowsPrincipal]::new(
+        [Security.Principal.WindowsIdentity]::GetCurrent())
+    if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        & $manageFiles $action $source $directory $files
+        return
+    }
+
+    # Only file operations need elevation. Keep HKCU changes in the caller's account.
+    $paths = (@($action, $source, $directory) | ForEach-Object { "'" + $_.Replace("'", "''") + "'" }) -join ' '
+    $fileArguments = ($files | ForEach-Object { "'$_'" }) -join ', '
+    $command = '$ErrorActionPreference = ''Stop''; ' + "& { $manageFiles } $paths @($fileArguments)"
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
+    $powershell = Join-Path $windows 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $arguments = '-NoProfile', '-NonInteractive', '-EncodedCommand', $encoded
+    $process = Start-Process -FilePath $powershell -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList $arguments
+    if ($process.ExitCode -ne 0) { throw "Windows could not $action the cursor files." }
+}
+
+# Run cursor setup
+try {
+    $action = @ACTION@
+    $scheme = @SCHEME@
+    $files = @FILES@
+    $windows = [Environment]::GetFolderPath('Windows')
+    $directory = [IO.Path]::Combine($windows, 'Cursors', $scheme)
+    $source = [IO.Path]::GetDirectoryName($env:FUTURE_CURSOR_SCRIPT)
+    $key = 'Control Panel\Cursors'
+    if ($action -eq 'install') {
+        Change-CursorFiles $action $source $directory $files $windows
+        $paths = @($files | ForEach-Object { [IO.Path]::Combine($directory, $_) })
+        $schemes = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey("$key\Schemes")
+        try {
+            $schemes.SetValue($scheme, ($paths -join ','), 'ExpandString')
+        } finally {
+            $schemes.Dispose()
+        }
+        $settings = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($key, $true)
+        try {
+            Set-ActiveCursorTheme $settings $scheme 1 $paths @() { Reload-Cursors }
+        } finally {
+            $settings.Dispose()
+        }
+        exit 0
+    }
+
+    $settings = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($key, $true)
+    if ($settings) {
+        try {
+            Reset-ActiveCursorTheme $settings $scheme $directory { Reload-Cursors }
+        } finally {
+            $settings.Dispose()
+        }
+    }
+
+    Change-CursorFiles $action $source $directory $files $windows
+    $schemes = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("$key\Schemes", $true)
+    if ($schemes) {
+        try {
+            $schemes.DeleteValue($scheme, $false)
+        } finally {
+            $schemes.Dispose()
+        }
+    }
+} catch {
+    [Console]::Error.WriteLine($_.Exception.Message)
+    exit 1
+}

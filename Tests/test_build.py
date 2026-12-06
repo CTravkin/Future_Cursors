@@ -60,10 +60,12 @@ class DistributionTests(unittest.TestCase):
 
             windows = root / "Windows" / "Future Amber"
             self.assertTrue(windows.is_dir())
-            inf = (windows / "install.inf").read_text(encoding="ascii")
-            self.assertIn('CursorFiles = 10,"Cursors\\Future Amber"', inf)
-            self.assertIn('HKCU,"Control Panel\\Cursors\\Schemes","Future Amber",0x00020000,', inf)
-            self.assertIn(r'%10%\Cursors\Future Amber\future_arrow.cur', inf)
+            install = (windows / "install.cmd").read_text(encoding="ascii")
+            uninstall = (windows / "uninstall.cmd").read_text(encoding="ascii")
+            self.assertIn("$scheme = 'Future Amber'", install)
+            self.assertIn("$action = 'install'", install)
+            self.assertIn("$scheme = 'Future Amber'", uninstall)
+            self.assertIn("$action = 'uninstall'", uninstall)
 
             index = root / "Linux" / "Future-Amber" / "index.theme"
             self.assertEqual(index.read_text(encoding="utf-8").splitlines(), ["[Icon Theme]", "Name=Future Amber"])

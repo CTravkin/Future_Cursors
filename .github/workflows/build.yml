@@ -91,7 +91,7 @@ jobs:
         with:
           name: future-packages
           path: Builds
-      - name: Check the INF and load all packaged Windows cursors
+      - name: Check setup scripts and load all packaged Windows cursors
         shell: pwsh
         env:
           VERSION: ${{ needs.build.outputs.version }}

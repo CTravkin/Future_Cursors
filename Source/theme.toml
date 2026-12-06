@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.0.0"
-build = 6
+version = "1.0.1"
+build = 7
 
 [[variants]]
 id = "amber"

@@ -61,34 +61,14 @@ def _encode_ani(frames: list[bytes], delays: list[int]) -> bytes:
     return _riff_chunk(b"RIFF", b"ACON" + header + rate + frame_list)
 
 
-def _write_installer(directory: Path, scheme: str, filenames: list[str]) -> None:
-    subdirectory = f"Cursors\\{scheme}"
-    scheme_paths = ",".join(f"%10%\\{subdirectory}\\{filename}" for filename in filenames)
-    lines = [
-        "[Version]",
-        'Signature = "$Windows NT$"',
-        "",
-        "[DefaultInstall]",
-        "CopyFiles = CursorFiles",
-        "AddReg = CursorScheme",
-        "",
-        "[DestinationDirs]",
-        f'CursorFiles = 10,"{subdirectory}"',
-        "",
-        "[SourceDisksNames]",
-        f'1 = "{scheme}"',
-        "",
-        "[SourceDisksFiles]",
-        *(f"{filename} = 1" for filename in filenames),
-        "",
-        "[CursorFiles]",
-        *filenames,
-        "",
-        "[CursorScheme]",
-        f'HKCU,"Control Panel\\Cursors\\Schemes","{scheme}",0x00020000,"{scheme_paths}"',
-        "",
-    ]
-    (directory / "install.inf").write_bytes("\r\n".join(lines).encode("ascii"))
+def _write_setup_scripts(directory: Path, scheme: str, filenames: list[str]) -> None:
+    template = Path(__file__).with_name("setup.cmd.in").read_text(encoding="ascii")
+    scheme_literal = "'" + scheme.replace("'", "''") + "'"
+    files_literal = "@(" + ", ".join(f"'{filename}'" for filename in filenames) + ")"
+    script = template.replace("@SCHEME@", scheme_literal).replace("@FILES@", files_literal)
+    for action in ("install", "uninstall"):
+        command = script.replace("@ACTION@", f"'{action}'")
+        (directory / f"{action}.cmd").write_bytes(command.replace("\n", "\r\n").encode("ascii"))
 
 
 def build_variant(
@@ -138,4 +118,4 @@ def build_variant(
             encoded[source] = _encode_ani(frames, cursor["delays"]) if animated else frames[0]
         (directory / filename).write_bytes(encoded[source])
 
-    _write_installer(directory, scheme, files)
+    _write_setup_scripts(directory, scheme, files)
