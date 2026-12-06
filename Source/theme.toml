@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.2.1"
-build = 14
+version = "1.2.2"
+build = 15
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -38,7 +38,7 @@ copy = [7.25, 5]
 name = "Future Original"
 
 [editions.original.loader_ramp]
-step = 0.028
+step = 0.024
 
 # The two upstream colors that do not need an accent override.
 [editions.original.loader_ramp.accents]
