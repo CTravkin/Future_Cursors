@@ -14,12 +14,42 @@ class DistributionTests(unittest.TestCase):
         self.assertTrue((self.root / 'build.py').is_file(), 'distribution builder is missing')
         self.builder = importlib.import_module('build')
 
-    def test_one_archive_per_platform(self):
-        self.assertEqual(self.builder.archive_names('0.1.0'), {
-            'Windows': 'Future_Windows_0.1.0.zip',
-            'Linux': 'Future_Linux_0.1.0.tar.gz',
-            'macOS': 'Future_macOS_0.1.0.zip',
-        })
+    def test_one_archive_per_platform_and_edition(self):
+        for edition in ("Future Original", "Future Legacy"):
+            prefix = edition.replace(" ", "_")
+            self.assertEqual(self.builder.archive_names("0.1.0", edition), {
+                "Windows": f"{prefix}_Windows_0.1.0.zip",
+                "Linux": f"{prefix}_Linux_0.1.0.tar.gz",
+                "macOS": f"{prefix}_macOS_0.1.0.zip",
+            })
+
+    def test_legacy_keeps_colors_and_uses_distinct_install_names(self):
+        theme = self.builder.load_theme()
+        original = self.builder.edition_variants(theme, "original")
+        legacy = self.builder.edition_variants(theme, "legacy")
+        self.assertEqual(original, theme["variants"])
+        self.assertEqual(len(legacy), len(original))
+        for base, old in zip(original, legacy, strict=True):
+            self.assertEqual(old["artwork"], base["artwork"])
+            self.assertEqual(old.get("accent"), base.get("accent"))
+            self.assertEqual(old["name"], base["name"].replace("Future", "Future Legacy", 1))
+            self.assertEqual(old["id"], f"legacy.{base['id']}")
+            self.assertFalse(old.get("windows_reuses_name"))
+
+    def test_legacy_replaces_nine_static_frames_for_each_artwork_base(self):
+        theme = self.builder.load_theme()
+        expected = {
+            "col-resize", "crosshair", "fleur", "pencil", "row-resize",
+            "size_bdiag", "size_fdiag", "size_hor", "size_ver",
+        }
+        for variant in self.builder.edition_variants(theme, "legacy"):
+            with self.subTest(variant=variant["id"]):
+                base, overrides = self.builder.edition_artwork(theme, "legacy", variant)
+                self.assertEqual(set(overrides), {f"{role}.svg" for role in expected})
+                for role in expected:
+                    filename = f"{role}.svg"
+                    self.assertEqual(theme["cursors"][role]["frames"], [filename])
+                    self.assertNotEqual(overrides[filename].read_bytes(), (base / filename).read_bytes())
 
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:
@@ -53,7 +83,7 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(set(variants), names)
         for name, variant in variants.items():
             with self.subTest(variant=name):
-                artwork = self.root / "Source" / "Artwork" / variant["artwork"]
+                artwork = self.root / "Source" / "Artwork" / "Future Original" / variant["artwork"]
                 accent = variant["accent"].lower()
                 for filename in ("default.svg", "progress-08.svg", "wait-08.svg", "fleur.svg"):
                     original = (artwork / filename).read_text(encoding="utf-8")
@@ -72,7 +102,7 @@ class DistributionTests(unittest.TestCase):
     def test_base_theme_name_reaches_the_three_platform_packages(self):
         theme = self.builder.load_theme()
         amber = next(variant for variant in theme["variants"] if variant["id"] == "amber")
-        artwork = self.root / "Source" / "Artwork" / amber["artwork"]
+        artwork = self.root / "Source" / "Artwork" / "Future Original" / amber["artwork"]
 
         def render(_source, size):
             return Image.new("RGBA", (size, size))

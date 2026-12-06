@@ -4,8 +4,18 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.1.2"
-build = 11
+version = "1.1.3"
+build = 12
+
+[editions.original]
+name = "Future Original"
+
+[editions.legacy]
+name = "Future Legacy"
+overrides = [
+    "col-resize.svg", "crosshair.svg", "fleur.svg", "pencil.svg", "row-resize.svg",
+    "size_bdiag.svg", "size_fdiag.svg", "size_hor.svg", "size_ver.svg",
+]
 
 # Keep variant IDs stable so imports in Mousecape retain their identity.
 [[variants]]

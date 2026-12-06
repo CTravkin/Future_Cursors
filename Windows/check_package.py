@@ -6,7 +6,7 @@ from ctypes import wintypes
 from pathlib import Path
 import sys
 
-from build import load_theme
+from build import edition_variants, load_theme
 
 
 ROLE_ORDER = (
@@ -82,14 +82,16 @@ def check_scheme(directory: Path) -> None:
 
 
 def main() -> None:
+    theme = load_theme()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="Directory containing the extracted Windows ZIP")
+    parser.add_argument("--edition", choices=tuple(theme["editions"]), default="original")
     args = parser.parse_args()
     if sys.platform != "win32":
         parser.error("This check requires Windows")
     try:
         root = args.directory.resolve(strict=True)
-        schemes = [variant["name"] for variant in load_theme()["variants"]]
+        schemes = [variant["name"] for variant in edition_variants(theme, args.edition)]
         if {path.name for path in root.iterdir() if path.is_dir()} != set(schemes):
             raise ValueError(f"{root}: expected scheme directories {', '.join(schemes)}")
         for scheme in schemes:

@@ -178,3 +178,13 @@ Invoke-CursorSetup 'uninstall' 'Future Dark' @($cursorFile) $source $profileA $w
 Assert-True ($accountA.Settings.GetValue('') -eq 'Windows Aero') 'The new dark theme remained active'
 Assert-True ($null -eq $accountA.Schemes.GetValue('Future Dark')) 'The new dark theme remained registered'
 Assert-True (-not [IO.Directory]::Exists($oldDark)) 'The new dark theme files were not removed'
+
+# An edition uses an independent registration and install directory in the same account.
+$sameAccount = [TestCursorRegistry]::new()
+Invoke-CursorSetup 'install' 'Future' @($cursorFile) $source $profileA $windows $sameAccount {}
+Invoke-CursorSetup 'install' 'Future Legacy' @($cursorFile) $source $profileA $windows $sameAccount {}
+$legacyEditionPath = Join-Path $profileA 'Future Cursors\Future Legacy\future_arrow.cur'
+Invoke-CursorSetup 'uninstall' 'Future' @($cursorFile) $source $profileA $windows $sameAccount { throw 'The other edition was reloaded' }
+Assert-True ($sameAccount.Settings.GetValue('') -eq 'Future Legacy') 'The other edition stopped being active'
+Assert-True ($sameAccount.Schemes.GetValue('Future Legacy') -eq $legacyEditionPath) 'The other edition lost its registration'
+Assert-True ([IO.File]::Exists($legacyEditionPath)) 'The other edition lost its cursor files'

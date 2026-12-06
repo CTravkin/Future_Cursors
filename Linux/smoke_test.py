@@ -5,16 +5,17 @@ import os
 from ctypes import CDLL, c_char_p, c_int, c_ulong, c_void_p
 from pathlib import Path
 
-from build import load_theme
+from build import edition_variants, load_theme
 
 
 def main() -> None:
+    config = load_theme()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("theme_root", type=Path, help="Directory containing the extracted themes")
+    parser.add_argument("--edition", choices=tuple(config["editions"]), default="original")
     args = parser.parse_args()
     os.environ["XCURSOR_PATH"] = str(args.theme_root.resolve())
-    config = load_theme()
-    themes = [variant["name"].replace(" ", "-") for variant in config["variants"]]
+    themes = [variant["name"].replace(" ", "-") for variant in edition_variants(config, args.edition)]
     if {path.name for path in args.theme_root.iterdir() if path.is_dir()} != set(themes):
         raise SystemExit(f"Unexpected themes in {args.theme_root}")
 
@@ -48,7 +49,8 @@ def main() -> None:
                     raise SystemExit(f"Cannot select cursor size {size}")
                 for name in (
                     "default", "wait", "progress", "left_ptr", "03b6e0fcb3499374a867c041f52298f0",
-                    "ew-resize", "ns-resize",
+                    "ew-resize", "ns-resize", "col-resize", "row-resize", "crosshair", "pencil",
+                    "fleur", "size_fdiag", "size_bdiag",
                 ):
                     cursor = xcursor.XcursorLibraryLoadCursor(display, name.encode("ascii"))
                     if not cursor:

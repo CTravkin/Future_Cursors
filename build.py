@@ -1,4 +1,4 @@
-"""Build the three Future cursor distributions from the editable SVG artwork."""
+"""Build the Future cursor editions for Windows, Linux, and macOS."""
 
 import argparse
 import gzip
@@ -17,6 +17,7 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parent
+ARTWORK = ROOT / "Source" / "Artwork"
 PLATFORMS = ("Windows", "Linux", "macOS")
 SVG_FILL = re.compile(r'''(?<![\w:-])(fill(?:\s*:\s*|\s*=\s*["']))(#[\da-fA-F]{6})(?![\w-])''')
 
@@ -26,13 +27,39 @@ def load_theme():
         return tomllib.load(source)
 
 
-def archive_names(version):
+def archive_names(version, edition):
     if not re.fullmatch(r"(?:(?:0|[1-9][0-9]*)\.){2}(?:0|[1-9][0-9]*)", version):
         raise ValueError("Expected a version such as 0.1.0")
     return {
-        platform: f"Future_{platform}_{version}." + ("tar.gz" if platform == "Linux" else "zip")
+        platform: f"{edition.replace(' ', '_')}_{platform}_{version}." + ("tar.gz" if platform == "Linux" else "zip")
         for platform in PLATFORMS
     }
+
+
+def edition_variants(theme, edition):
+    if edition == "original":
+        return theme["variants"]
+    prefix = theme["editions"][edition]["name"]
+    return [
+        {
+            **variant,
+            "id": f"{edition}.{variant['id']}",
+            "name": prefix + variant["name"].removeprefix("Future"),
+            "windows_reuses_name": False,
+        }
+        for variant in theme["variants"]
+    ]
+
+
+def edition_artwork(theme, edition, variant):
+    name = variant["artwork"]
+    base = ARTWORK / theme["editions"]["original"]["name"] / name
+    settings = theme["editions"][edition]
+    overrides = {
+        filename: ARTWORK / settings["name"] / name / filename
+        for filename in settings.get("overrides", ())
+    }
+    return base, overrides
 
 
 def render_plan(theme, platforms):
@@ -73,7 +100,7 @@ def apply_accent(svg, variant):
 
 
 class InkscapeFrames:
-    def __init__(self, executable, artwork, working, plan, variant=None):
+    def __init__(self, executable, artwork, working, plan, variant=None, overrides=None):
         working.mkdir()
         profile = working / "profile"
         profile.mkdir()
@@ -82,7 +109,7 @@ class InkscapeFrames:
         for index, (filename, sizes) in enumerate(sorted(plan.items())):
             source_id = f"art-{index}"
             svg_name = f"{source_id}.svg"
-            source = artwork / filename
+            source = overrides.get(filename, artwork / filename) if overrides else artwork / filename
             target = working / svg_name
             if variant and "accent" in variant:
                 svg = apply_accent(source.read_text(encoding="utf-8"), variant)
@@ -164,12 +191,15 @@ def pack(archive, stage, aliases):
                         stream.addfile(member, file)
 
 
-def build_distributions(version, output, platforms, inkscape):
+def build_distributions(version, output, platforms, inkscape, editions=None):
     theme = load_theme()
     release = theme["release"]
     if version is None:
         version = release["version"]
-    names = archive_names(version)
+    packages = {
+        edition: archive_names(version, theme["editions"][edition]["name"])
+        for edition in editions or theme["editions"]
+    }
     identity = f"Future Cursors {version}"
     if version == release["version"]:
         identity += f" (build {release['build']})"
@@ -184,35 +214,41 @@ def build_distributions(version, output, platforms, inkscape):
 
     with tempfile.TemporaryDirectory(prefix=".future-", dir=output) as directory:
         working = Path(directory)
-        stages = {platform: working / platform for platform in platforms}
-        aliases = {platform: {} for platform in platforms}
-        for stage in stages.values():
-            stage.mkdir()
-            for name in ("LICENSE", "NOTICE"):
-                shutil.copyfile(ROOT / name, stage / name)
-            (stage / "Credits.txt").write_text(
-                f"{identity}\n"
-                "Build source: https://github.com/CTravkin/Future_Cursors\n"
-                "\n"
-                "Fork by Constantine Travkin.\n"
-                "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
-                "Original source: https://github.com/yeyushengfan258/Future-cursors\n",
-                encoding="utf-8",
-            )
+        for edition, names in packages.items():
+            edition_name = theme["editions"][edition]["name"]
+            stages = {platform: working / edition / platform / edition_name for platform in platforms}
+            aliases = {platform: {} for platform in platforms}
+            for stage in stages.values():
+                stage.mkdir(parents=True)
+                for name in ("LICENSE", "NOTICE"):
+                    shutil.copyfile(ROOT / name, stage / name)
+                (stage / "Credits.txt").write_text(
+                    f"{identity}\n"
+                    "Build source: https://github.com/CTravkin/Future_Cursors\n"
+                    f"{edition_name}\n\n"
+                    "Fork by Constantine Travkin.\n"
+                    "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
+                    "Original source: https://github.com/yeyushengfan258/Future-cursors\n",
+                    encoding="utf-8",
+                )
 
-        for variant in theme["variants"]:
-            print(f"Rendering {variant['name']}", flush=True)
-            artwork = ROOT / "Source" / "Artwork" / variant["artwork"]
-            render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant)
-            for platform, adapter in adapters.items():
-                links = adapter.build_variant(theme, variant, artwork, stages[platform], render)
-                if links:
-                    aliases[platform].update(links)
+            for variant in edition_variants(theme, edition):
+                print(f"{edition_name}: rendering {variant['name']}", flush=True)
+                artwork, overrides = edition_artwork(theme, edition, variant)
+                render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides)
+                for platform, adapter in adapters.items():
+                    links = adapter.build_variant(theme, variant, artwork, stages[platform], render)
+                    if links:
+                        aliases[platform].update({f"{edition_name}/{name}": target for name, target in links.items()})
 
-        for platform, stage in stages.items():
-            pack(working / names[platform], stage, aliases[platform])
-        for platform in stages:
-            print((working / names[platform]).replace(output / names[platform]), flush=True)
+            for platform, stage in stages.items():
+                pack(working / names[platform], stage.parent, aliases[platform])
+
+        for edition, names in packages.items():
+            destination = output / theme["editions"][edition]["name"]
+            destination.mkdir(exist_ok=True)
+            for platform in platforms:
+                print((working / names[platform]).replace(destination / names[platform]), flush=True)
 
 
 def main():
@@ -220,11 +256,12 @@ def main():
     parser.add_argument("--version", metavar="X.Y.Z", help="Override the version in Source/theme.toml")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--platform", choices=PLATFORMS, action="append", help="Default: all three platforms")
+    parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: both editions")
     parser.add_argument("--inkscape", default=os.environ.get("INKSCAPE", "inkscape"))
     args = parser.parse_args()
     platforms = tuple(dict.fromkeys(args.platform)) if args.platform else PLATFORMS
     try:
-        build_distributions(args.version, args.output, platforms, args.inkscape)
+        build_distributions(args.version, args.output, platforms, args.inkscape, args.edition)
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         parser.exit(1, f"{exc}\n")
 
