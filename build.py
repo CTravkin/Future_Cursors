@@ -171,10 +171,11 @@ def build_distributions(version, output, platforms, inkscape):
                 shutil.copyfile(ROOT / name, stage / name)
             (stage / "Credits.txt").write_text(
                 f"{identity}\n"
+                "Build source: https://github.com/CTravkin/Future_Cursors\n"
+                "\n"
+                "Fork by Constantine Travkin.\n"
                 "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
-                "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
-                "Original revision: 587c14d2f5bd2dc34095a4efbb1a729eb72a1d36\n"
-                "Build source: https://github.com/CTravkin/Future_Cursors\n",
+                "Original source: https://github.com/yeyushengfan258/Future-cursors\n",
                 encoding="utf-8",
             )
 
