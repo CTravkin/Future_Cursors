@@ -1,30 +1,53 @@
 # Future Cursors
 
-Четыре темы указателей для Windows, Linux и macOS. В каждом платформенном архиве есть **Future Amber**, **Future Cyan**, **Future Dark** и **Future Black**.
+Набор тем курсоров для Linux, Windows и macOS.
 
-Рисунки созданы [yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors) на основе [Capitaine Cursors](https://github.com/keeferrourke/capitaine-cursors) Кифера Рурка. Снимок авторского коммита [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) лежит в [Upstream](Upstream/README.md). Все платформы собираются из редактируемых SVG в [Source/Artwork](Source/Artwork) с настройками из [theme.toml](Source/theme.toml).
+Эта версия основана на [оригинальном репозитории yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
 
-## Установка тем
+![Курсоры Future Amber, Cyan, Dark и Black](Assets/Previews/Future_Cursors.png)
 
-| Платформа | Архив | Установка |
-| --- | --- | --- |
-| [Windows](Windows/) | `Future_Windows_X.Y.Z.zip` | Распакуйте архив. В каталоге нужной темы откройте контекстное меню `install.inf` и выберите «Установить». На Windows 11 этот пункт находится в меню «Показать дополнительные параметры». Затем откройте `main.cpl` и выберите схему на вкладке «Указатели» |
-| [Linux](Linux/) | `Future_Linux_X.Y.Z.tar.gz` | Распакуйте архив, перенесите нужный каталог темы в `~/.local/share/icons/` и выберите тему в настройках рабочего стола |
-| [macOS](macOS/) | `Future_macOS_X.Y.Z.zip` | Распакуйте архив, откройте нужный `.cape` в [Mousecape](https://github.com/alexzielenski/Mousecape) и примените тему |
+## Функции
 
-Windows-пакет содержит кадры для HiDPI. Linux-пакет сохраняет авторские размеры и алиасы Xcursor. Файлы Mousecape содержат кадры `1×` и `2×`. Применение на рабочем столе macOS еще не проверено. На macOS 26 для части указателей могут понадобиться совместимая сборка Mousecape и новые идентификаторы ролей. [Подробнее о совместимости](https://github.com/alexzielenski/Mousecape/issues/287)
+- **Четыре темы.** Future Amber, Future Cyan, Future Dark и Future Black входят в каждый платформенный архив.
+- **Форматы.** Xcursor с исходными размерами для Linux, `.cur` и `.ani` с поддержкой HiDPI для Windows, `.cape` с изображениями 1× и 2× для macOS.
+- **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
+- **Сборщики и превью.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/), отдельные изображения тем в [`Assets/Previews/`](Assets/Previews/).
 
-## Сборка
+## Эксплуатация
 
-Нужны Python 3.11 или новее и Inkscape с CLI. Путь к Inkscape можно передать через `--inkscape`. На Windows используйте `inkscape.com`.
+### Установка из Releases
+
+Откройте [Releases](https://github.com/CTravkin/Future_Cursors/releases) и выберите архив для своей системы в разделе **Assets**.
+
+#### Linux
+
+1. Скачайте и распакуйте `Future_Linux_X.Y.Z.tar.gz`.
+2. Скопируйте каталог нужной темы, например `Future-Amber`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
+3. Выберите тему указателей в настройках рабочего стола. В GNOME это можно сделать в GNOME Tweaks.
+
+#### Windows
+
+1. Скачайте и распакуйте `Future_Windows_X.Y.Z.zip`.
+2. В папке нужной темы щелкните правой кнопкой по `install.inf` и выберите **Установить**. В Windows 11 сначала выберите **Показать дополнительные параметры**.
+3. Нажмите **Win + R**, введите `main.cpl` и нажмите **Enter**. На вкладке **Указатели** выберите нужную схему и нажмите **Применить**.
+
+#### macOS
+
+1. Установите [Mousecape](https://github.com/alexzielenski/Mousecape/releases).
+2. Скачайте и распакуйте `Future_macOS_X.Y.Z.zip`, затем откройте файл `.cape` нужной темы.
+3. В Mousecape щелкните по импортированной теме правой кнопкой и выберите **Apply**. Для применения темы при входе в систему выберите **Mousecape → Install Helper Tool**.
+
+Применение тем на рабочем столе macOS пока не проверено. На macOS 26 может потребоваться [совместимая сборка Mousecape](https://github.com/alexzielenski/Mousecape/issues/287).
+
+### Сборка
+
+Понадобятся Python 3.11 или новее и Inkscape. Замените `X.Y.Z` на версию сборки.
 
 ```sh
 python -m pip install -r requirements.txt
-python build.py --version 0.1.1 --output Builds
+python build.py --version X.Y.Z --output Builds
 ```
 
-Передайте `--platform Windows`, `--platform Linux` или `--platform macOS`, чтобы собрать один архив. GitHub Actions проверяет пакеты и для тега `vX.Y.Z` прикрепляет три архива к черновику релиза.
+Чтобы собрать один архив, добавьте `--platform Linux`, `--platform Windows` или `--platform macOS`. Если Inkscape отсутствует в `PATH`, укажите путь через `--inkscape`. На Windows используйте `inkscape.com`.
 
-## Лицензия
-
-[GNU GPL v3.0](LICENSE).
+[GitHub Actions](.github/workflows/build.yml) собирает три архива и прикрепляет их к черновику релиза при отправке тега `vX.Y.Z`.
