@@ -3,6 +3,7 @@ import plistlib
 import tarfile
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from PIL import Image
@@ -117,6 +118,33 @@ class DistributionTests(unittest.TestCase):
         svg = '<g pagecolor="#c8c8c8" style="fill:#c8c8c8;stroke:#000000" fill="#646464" />'
         themed = self.builder.apply_accent(svg, variant)
         self.assertEqual(themed, '<g pagecolor="#c8c8c8" style="fill:#7046fa;stroke:#000000" fill="#7046fa" />')
+
+    def test_only_colored_original_themes_receive_six_loader_steps(self):
+        theme = self.builder.load_theme()
+        variants = self.builder.edition_variants(theme, "original")
+        colored = [variant for variant in variants if self.builder.edition_loader_ramp(theme, "original", variant)]
+        self.assertEqual(len(colored), 8)
+        for variant in colored:
+            ramp = self.builder.edition_loader_ramp(theme, "original", variant)
+            self.assertEqual(len(set(ramp.values())), 6)
+            source = variant.get("accent", {"Amber": "#FFBA00", "Cyan": "#23AFC8"}.get(variant["artwork"]))
+            self.assertEqual(ramp["#a0a0a0"], source.lower())
+            self.assertFalse(self.builder.edition_loader_ramp(theme, "legacy", variant))
+
+    def test_loader_ramp_recolors_segments_without_touching_the_pointer(self):
+        from loader_colors import apply_loader_ramp
+
+        theme = self.builder.load_theme()
+        cyan = next(variant for variant in theme["variants"] if variant["id"] == "cyan")
+        artwork = self.root / "Source" / "Artwork" / "Future Original"
+        source = (artwork / "Cyan" / "progress-12.svg").read_text(encoding="utf-8")
+        ref = (artwork / "Dark" / "progress-12.svg").read_text(encoding="utf-8")
+        ramp = self.builder.edition_loader_ramp(theme, "original", cyan)
+        original = {node.get("id"): node for node in ET.fromstring(source).iter() if node.get("id")}
+        recolored = {node.get("id"): node for node in ET.fromstring(apply_loader_ramp(source, ref, ramp)).iter() if node.get("id")}
+        self.assertEqual(ET.tostring(original["g21"]), ET.tostring(recolored["g21"]))
+        self.assertIn(f"fill:{ramp['#787878']}", recolored["g1897"].get("style"))
+        self.assertIn("fill-opacity:1", recolored["g1897"].get("style"))
 
     def test_base_theme_name_reaches_the_three_platform_packages(self):
         theme = self.builder.load_theme()

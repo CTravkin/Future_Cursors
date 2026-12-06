@@ -15,6 +15,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
+
 
 ROOT = Path(__file__).resolve().parent
 ARTWORK = ROOT / "Source" / "Artwork"
@@ -80,6 +82,14 @@ def edition_theme(theme, edition, artwork=None):
     return {**theme, "cursors": cursors}
 
 
+def edition_loader_ramp(theme, edition, variant):
+    settings = theme["editions"][edition].get("loader_ramp")
+    if not settings:
+        return {}
+    accent = variant.get("accent", settings["accents"].get(variant["artwork"]))
+    return loader_ramp(accent, settings["step"]) if accent else {}
+
+
 def render_plan(theme, platforms):
     cursors = theme["cursors"]
     plan = {}
@@ -111,14 +121,13 @@ def apply_accent(svg, variant):
     # Include the stray legacy fills in the animated artwork.
     colors = dict.fromkeys(("#ffb900", "#ffba00", "#7bba00", "#f67400"), accent)
     if variant["artwork"] == "Black":
-        grays = ("#646464", "#787878", "#8c8c8c", "#a0a0a0", "#b4b4b4", "#c8c8c8")
-        colors.update(dict.fromkeys(grays, accent))
+        colors.update(dict.fromkeys(LOADER_GRAYS, accent))
 
     return SVG_FILL.sub(lambda match: match[1] + colors.get(match[2].lower(), match[2]), svg)
 
 
 class InkscapeFrames:
-    def __init__(self, executable, artwork, working, plan, variant=None, overrides=None):
+    def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None):
         working.mkdir()
         profile = working / "profile"
         profile.mkdir()
@@ -129,8 +138,15 @@ class InkscapeFrames:
             svg_name = f"{source_id}.svg"
             source = overrides.get(filename, artwork / filename) if overrides else artwork / filename
             target = working / svg_name
-            if variant and "accent" in variant:
-                svg = apply_accent(source.read_text(encoding="utf-8"), variant)
+            needs_accent = variant and "accent" in variant
+            needs_ramp = ramp and filename.startswith(("wait-", "progress-"))
+            if needs_accent or needs_ramp:
+                svg = source.read_text(encoding="utf-8")
+                if needs_accent:
+                    svg = apply_accent(svg, variant)
+                if needs_ramp:
+                    reference = artwork.parent / "Dark" / filename
+                    svg = apply_loader_ramp(svg, reference.read_text(encoding="utf-8"), ramp)
                 target.write_text(svg, encoding="utf-8")
             else:
                 shutil.copyfile(source, target)
@@ -254,7 +270,8 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
                 print(f"{edition_name}: rendering {variant['name']}", flush=True)
                 edition_config = edition_theme(theme, edition, variant["artwork"])
                 artwork, overrides = edition_artwork(theme, edition, variant)
-                render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides)
+                ramp = edition_loader_ramp(theme, edition, variant)
+                render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides, ramp)
                 for platform, adapter in adapters.items():
                     links = adapter.build_variant(edition_config, variant, artwork, stages[platform], render)
                     if links:
