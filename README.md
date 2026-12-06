@@ -1,53 +1,62 @@
 # Future Cursors
 
-Набор тем курсоров для Linux, Windows и macOS.
+**English** · [Русский](README.ru.md)
 
-Эта версия основана на [оригинальном репозитории yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
+Cursor themes for Linux, Windows, and macOS.
 
-![Курсоры Future Amber, Cyan, Dark и Black](Assets/Previews/Future_Cursors.png)
+This edition is based on [yeyushengfan258's original repository](https://github.com/yeyushengfan258/Future-cursors).
 
-## Функции
+![Future Amber, Cyan, Dark, and Black cursors](Assets/Previews/Future_Cursors.png)
 
-- **Четыре темы.** Future Amber, Future Cyan, Future Dark и Future Black входят в каждый платформенный архив.
-- **Форматы.** Xcursor с исходными размерами для Linux, `.cur` и `.ani` с поддержкой HiDPI для Windows, `.cape` с изображениями 1× и 2× для macOS.
-- **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
-- **Сборщики и превью.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/), отдельные изображения тем в [`Assets/Previews/`](Assets/Previews/).
+## Features
 
-## Эксплуатация
+- **Four themes.** Every platform archive includes Future Amber, Future Cyan, Future Dark, and Future Black.
+- **Platform formats.** Xcursor at the original sizes for Linux, HiDPI `.cur` and `.ani` for Windows, and `.cape` with 1× and 2× images for macOS.
+- **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
+- **Build scripts and previews.** Scripts for [Linux](Linux/), [Windows](Windows/), and [macOS](macOS/), plus individual theme previews in [`Assets/Previews/`](Assets/Previews/).
 
-### Установка из Releases
+## Operations
 
-Откройте [Releases](https://github.com/CTravkin/Future_Cursors/releases) и выберите архив для своей системы в разделе **Assets**.
+### Installation from Releases
+
+Open [Releases](https://github.com/CTravkin/Future_Cursors/releases) and choose the archive for your platform under **Assets**.
 
 #### Linux
 
-1. Скачайте и распакуйте `Future_Linux_X.Y.Z.tar.gz`.
-2. Скопируйте каталог нужной темы, например `Future-Amber`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
-3. Выберите тему указателей в настройках рабочего стола. В GNOME это можно сделать в GNOME Tweaks.
+1. Download and extract `Future_Linux_X.Y.Z.tar.gz`.
+2. Copy the theme folder, such as `Future-Amber`, into `~/.local/share/icons/`. Create the `icons` folder if needed.
+3. Select the cursor theme in your desktop settings. On GNOME, use GNOME Tweaks.
 
 #### Windows
 
-1. Скачайте и распакуйте `Future_Windows_X.Y.Z.zip`.
-2. В папке нужной темы щелкните правой кнопкой по `install.inf` и выберите **Установить**. В Windows 11 сначала выберите **Показать дополнительные параметры**.
-3. Нажмите **Win + R**, введите `main.cpl` и нажмите **Enter**. На вкладке **Указатели** выберите нужную схему и нажмите **Применить**.
+1. Download and extract `Future_Windows_X.Y.Z.zip`.
+2. In the theme folder, right-click `install.inf` and select **Install**. On Windows 11, select **Show more options** first.
+3. Press **Win + R**, enter `main.cpl`, and press **Enter**. Select the scheme on the **Pointers** tab and click **Apply**.
 
 #### macOS
 
-1. Установите [Mousecape](https://github.com/alexzielenski/Mousecape/releases).
-2. Скачайте и распакуйте `Future_macOS_X.Y.Z.zip`, затем откройте файл `.cape` нужной темы.
-3. В Mousecape щелкните по импортированной теме правой кнопкой и выберите **Apply**. Для применения темы при входе в систему выберите **Mousecape → Install Helper Tool**.
+1. Install [Mousecape](https://github.com/alexzielenski/Mousecape/releases).
+2. Download and extract `Future_macOS_X.Y.Z.zip`, then open the `.cape` file for the theme you want.
+3. Right-click the imported theme in Mousecape and select **Apply**. To apply the theme at login, select **Mousecape → Install Helper Tool**.
 
-Применение тем на рабочем столе macOS пока не проверено. На macOS 26 может потребоваться [совместимая сборка Mousecape](https://github.com/alexzielenski/Mousecape/issues/287).
+Applying these themes on macOS has yet to be verified. macOS 26 may require a [compatible Mousecape build](https://github.com/alexzielenski/Mousecape/issues/287).
 
-### Сборка
+### Build
 
-Понадобятся Python 3.11 или новее и Inkscape. Замените `X.Y.Z` на версию сборки.
+Requires Python 3.11 or later and Inkscape.
 
 ```sh
 python -m pip install -r requirements.txt
-python build.py --version X.Y.Z --output Builds
+python build.py --output Builds
 ```
 
-Чтобы собрать один архив, добавьте `--platform Linux`, `--platform Windows` или `--platform macOS`. Если Inkscape отсутствует в `PATH`, укажите путь через `--inkscape`. На Windows используйте `inkscape.com`.
+To build one archive, add `--platform Linux`, `--platform Windows`, or `--platform macOS`. If Inkscape is missing from `PATH`, pass its path with `--inkscape`. On Windows, use `inkscape.com`.
 
-[GitHub Actions](.github/workflows/build.yml) собирает три архива и прикрепляет их к черновику релиза при отправке тега `vX.Y.Z`.
+## Branches
+
+| Branch | Purpose |
+| --- | --- |
+| `main` | Main development branch |
+| `release` | Release builds and platform checks |
+
+[GitHub Actions](.github/workflows/build.yml) runs the checks on pushes to `release`. A release tag `X.Y.Z` must point to a commit in `release` and match the version in [`Source/theme.toml`](Source/theme.toml). The same file holds the increasing build number `N`. After the checks pass, Actions attaches the three archives to a draft titled **Future Cursors X.Y.Z (build N)**.

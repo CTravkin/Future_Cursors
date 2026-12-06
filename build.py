@@ -144,12 +144,18 @@ def pack(archive, stage, aliases):
 
 
 def build_distributions(version, output, platforms, inkscape):
+    theme = load_theme()
+    release = theme["release"]
+    if version is None:
+        version = release["version"]
     names = archive_names(version)
+    identity = f"Future Cursors {version}"
+    if version == release["version"]:
+        identity += f" (build {release['build']})"
     renderer = shutil.which(inkscape)
     if renderer is None:
         raise FileNotFoundError("Inkscape CLI is required; put it on PATH or set --inkscape")
     renderer = str(Path(renderer).resolve())
-    theme = load_theme()
     plan = render_plan(theme, platforms)
     adapters = {platform: importlib.import_module(f"{platform}.build") for platform in platforms}
     output = output.resolve()
@@ -163,6 +169,7 @@ def build_distributions(version, output, platforms, inkscape):
             stage.mkdir()
             shutil.copyfile(ROOT / "LICENSE", stage / "LICENSE")
             (stage / "Credits.txt").write_text(
+                f"{identity}\n"
                 "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
                 "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
                 "Original revision: 587c14d2f5bd2dc34095a4efbb1a729eb72a1d36\n"
@@ -187,7 +194,7 @@ def build_distributions(version, output, platforms, inkscape):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", required=True, metavar="X.Y.Z")
+    parser.add_argument("--version", metavar="X.Y.Z", help="Override the version in Source/theme.toml")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--platform", choices=PLATFORMS, action="append", help="Default: all three platforms")
     parser.add_argument("--inkscape", default=os.environ.get("INKSCAPE", "inkscape"))
