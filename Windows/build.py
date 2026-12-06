@@ -61,11 +61,12 @@ def _encode_ani(frames: list[bytes], delays: list[int]) -> bytes:
     return _riff_chunk(b"RIFF", b"ACON" + header + rate + frame_list)
 
 
-def _write_setup_scripts(directory: Path, scheme: str, filenames: list[str]) -> None:
+def _write_setup_scripts(directory: Path, scheme: str, filenames: list[str], reuses_name: bool) -> None:
     template = Path(__file__).with_name("setup.cmd.in").read_text(encoding="ascii")
     scheme_literal = "'" + scheme.replace("'", "''") + "'"
     files_literal = "@(" + ", ".join(f"'{filename}'" for filename in filenames) + ")"
     script = template.replace("@SCHEME@", scheme_literal).replace("@FILES@", files_literal)
+    script = script.replace("@REUSES_NAME@", "$true" if reuses_name else "$false")
     for action in ("install", "uninstall"):
         command = script.replace("@ACTION@", f"'{action}'")
         (directory / f"{action}.cmd").write_bytes(command.replace("\n", "\r\n").encode("ascii"))
@@ -118,4 +119,4 @@ def build_variant(
             encoded[source] = _encode_ani(frames, cursor["delays"]) if animated else frames[0]
         (directory / filename).write_bytes(encoded[source])
 
-    _write_setup_scripts(directory, scheme, files)
+    _write_setup_scripts(directory, scheme, files, variant.get("windows_reuses_name", False))

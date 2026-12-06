@@ -98,7 +98,7 @@ class LinuxBuildTests(unittest.TestCase):
         pack(archive_path, package, aliases)
 
         with tarfile.open(archive_path) as archive:
-            directory = "Future-Amber/cursors"
+            directory = "Future/cursors"
             names = set(archive.getnames())
             for alias, target in (("ew-resize", "size_hor"), ("ns-resize", "size_ver")):
                 with self.subTest(alias=alias):

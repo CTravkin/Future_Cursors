@@ -67,7 +67,7 @@ function Set-ActiveCursorTheme($settings, [string]$scheme, [int]$source, [string
     }
 }
 
-function Reset-ActiveCursorTheme($settings, [string]$scheme, [string[]]$directories, [scriptblock]$reload) {
+function Reset-ActiveCursorTheme($settings, [string]$scheme, [string[]]$directories, [scriptblock]$reload, [bool]$matchName = $true) {
     $owned = @($settings.GetValueNames() | Where-Object {
         $path = $settings.GetValue($_)
         if ($path -is [string]) {
@@ -79,7 +79,7 @@ function Reset-ActiveCursorTheme($settings, [string]$scheme, [string[]]$director
         }
         return $false
     })
-    if ($settings.GetValue('') -ne $scheme -and $owned.Count -eq 0) { return }
+    if ($owned.Count -eq 0 -and (-not $matchName -or $settings.GetValue('') -ne $scheme)) { return }
 
     $systemSchemes = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey(
         'SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\Cursors\Schemes')
@@ -143,15 +143,20 @@ function Update-CursorFiles([string]$action, [string]$source, [string]$directory
 
 function Invoke-CursorSetup(
     [string]$action, [string]$scheme, [string[]]$files, [string]$source,
-    [string]$localAppData, [string]$windows, $registry, [scriptblock]$reload
+    [string]$localAppData, [string]$windows, $registry, [scriptblock]$reload, [bool]$reusesName = $false
 ) {
     if (-not [IO.Path]::IsPathRooted($localAppData)) {
         throw 'The current user profile folder is unavailable.'
     }
     $directory = [IO.Path]::Combine($localAppData, 'Future Cursors', $scheme)
+    $stampName = '.future-cursors-install'
+    $stamp = [IO.Path]::Combine($directory, $stampName)
     $key = 'Control Panel\Cursors'
     if ($action -eq 'install') {
         Update-CursorFiles $action $source $directory $files
+        if ($reusesName -and -not [IO.File]::Exists($stamp)) {
+            [IO.File]::Open($stamp, 'CreateNew').Dispose()
+        }
         $paths = @($files | ForEach-Object { [IO.Path]::Combine($directory, $_) })
         $schemes = $registry.CreateSubKey("$key\Schemes")
         try {
@@ -169,12 +174,19 @@ function Invoke-CursorSetup(
     }
 
     Assert-CursorDirectory $directory
-    # 1.0.1 stored files shared by all accounts. Only the registry is removed for that layout.
-    $legacy = [IO.Path]::Combine($windows, 'Cursors', $scheme)
+    # Future Dark previously used this same name for the white pointer.
+    $directories = @($directory)
+    if ($reusesName) {
+        if (-not [IO.File]::Exists($stamp)) { return }
+        $files += $stampName
+    } else {
+        # 1.0.1 stored files shared by all accounts; only remove its registration.
+        $directories += [IO.Path]::Combine($windows, 'Cursors', $scheme)
+    }
     $settings = $registry.OpenSubKey($key, $true)
     if ($settings) {
         try {
-            Reset-ActiveCursorTheme $settings $scheme @($directory, $legacy) $reload
+            Reset-ActiveCursorTheme $settings $scheme $directories $reload (-not $reusesName)
         } finally {
             $settings.Dispose()
         }
@@ -183,7 +195,10 @@ function Invoke-CursorSetup(
     $schemes = $registry.OpenSubKey("$key\Schemes", $true)
     if ($schemes) {
         try {
-            $schemes.DeleteValue($scheme, $false)
+            $registration = [string]$schemes.GetValue($scheme)
+            if (-not $reusesName -or $registration.StartsWith("$directory\", [StringComparison]::OrdinalIgnoreCase)) {
+                $schemes.DeleteValue($scheme, $false)
+            }
         } finally {
             $schemes.Dispose()
         }
@@ -196,11 +211,12 @@ try {
     $action = @ACTION@
     $scheme = @SCHEME@
     $files = @FILES@
+    $reusesName = @REUSES_NAME@
     $source = [IO.Path]::GetDirectoryName($env:FUTURE_CURSOR_SCRIPT)
     $localAppData = [Environment]::GetFolderPath('LocalApplicationData')
     $windows = [Environment]::GetFolderPath('Windows')
     $registry = [Microsoft.Win32.Registry]::CurrentUser
-    Invoke-CursorSetup $action $scheme $files $source $localAppData $windows $registry { Reload-Cursors }
+    Invoke-CursorSetup $action $scheme $files $source $localAppData $windows $registry { Reload-Cursors } $reusesName
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
     exit 1

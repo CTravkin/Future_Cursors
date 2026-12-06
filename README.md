@@ -6,11 +6,11 @@ Cursor themes for Linux, Windows, and macOS.
 
 This edition is based on [yeyushengfan258's original repository](https://github.com/yeyushengfan258/Future-cursors).
 
-![Full Future Amber preview above three rows. First Cyan, Scarlet, and Violet. Then Gray with a white pointer, Dark, and Dark Amber. Last Dark Cyan, Dark Scarlet, and Dark Violet](Assets/Previews/Future_Cursors.png)
+![Full Future preview above three rows. First Cyan, Scarlet, and Violet. Then Graphite with a white pointer, Dark, and Dark Amber. Last Dark Cyan, Dark Scarlet, and Dark Violet](Assets/Previews/Future_Cursors.png)
 
 ## Features
 
-- **Ten themes.** Each platform archive includes Amber, Cyan, Scarlet, and Violet with white and black pointers, plus the neutral Future Dark and Future Black themes.
+- **Ten themes.** Future uses a white pointer with an amber accent. The other white-pointer themes are Graphite, Cyan, Scarlet, and Violet. The black-pointer themes are Future Dark, Dark Amber, Dark Cyan, Dark Scarlet, and Dark Violet.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
 - **Build scripts and previews.** Scripts for [Linux](Linux/), [Windows](Windows/), and [macOS](macOS/), plus individual theme previews in [`Assets/Previews/`](Assets/Previews/).
 
@@ -33,7 +33,7 @@ Open [Releases](https://github.com/CTravkin/Future_Cursors/releases) and choose 
 #### Linux
 
 1. Download and extract `Future_Linux_X.Y.Z.tar.gz`.
-2. Copy the theme folder, such as `Future-Amber`, into `~/.local/share/icons/`. Create the `icons` folder if needed.
+2. Copy the theme folder, such as `Future`, into `~/.local/share/icons/`. Create the `icons` folder if needed.
 3. Select the cursor theme in your desktop settings. On GNOME, use GNOME Tweaks.
 
 #### Windows
@@ -42,6 +42,8 @@ Open [Releases](https://github.com/CTravkin/Future_Cursors/releases) and choose 
 2. Open the folder for the theme you want and run `install.cmd`. The script installs and applies the theme for your Windows account using standard user permissions.
 
 To remove a theme, run `uninstall.cmd` from its folder. The script restores the Windows default pointers if that theme is active. When removing a 1.0.1 installation, it unregisters the theme for your account and preserves the shared cursor files for other accounts.
+
+Future Graphite is the white-pointer theme previously named Future Dark. Installing the current Future Dark replaces the scheme registered under that name.
 
 #### macOS
 

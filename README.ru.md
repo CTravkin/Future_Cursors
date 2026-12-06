@@ -6,11 +6,11 @@
 
 Эта версия основана на [оригинальном репозитории yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
 
-![Большое превью Future Amber и три ряда карточек. Сначала Cyan, Scarlet и Violet. Затем Gray с белым указателем, Dark и Dark Amber. Внизу Dark Cyan, Dark Scarlet и Dark Violet](Assets/Previews/Future_Cursors.png)
+![Большое превью Future и три ряда карточек. Сначала Cyan, Scarlet и Violet. Затем Graphite с белым указателем, Dark и Dark Amber. Внизу Dark Cyan, Dark Scarlet и Dark Violet](Assets/Previews/Future_Cursors.png)
 
 ## Функции
 
-- **Десять тем.** В каждом архиве есть Amber, Cyan, Scarlet и Violet с белым и черным указателем, а также нейтральные Future Dark и Future Black.
+- **Десять тем.** У Future белый указатель с янтарным акцентом. Другие темы с белым указателем — Graphite, Cyan, Scarlet и Violet. Темы с черным указателем — Future Dark, Dark Amber, Dark Cyan, Dark Scarlet и Dark Violet.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
 - **Сборщики и превью.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/), отдельные изображения тем в [`Assets/Previews/`](Assets/Previews/).
 
@@ -33,7 +33,7 @@
 #### Linux
 
 1. Скачайте и распакуйте `Future_Linux_X.Y.Z.tar.gz`.
-2. Скопируйте каталог нужной темы, например `Future-Amber`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
+2. Скопируйте каталог нужной темы, например `Future`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
 3. Выберите тему указателей в настройках рабочего стола. В GNOME это можно сделать в GNOME Tweaks.
 
 #### Windows
@@ -42,6 +42,8 @@
 2. Откройте папку нужной темы и запустите `install.cmd`. Скрипт установит и сразу применит тему для текущей учетной записи с обычными правами пользователя.
 
 Для удаления запустите `uninstall.cmd` из папки темы. Скрипт вернет стандартные указатели Windows, если эта тема активна. При удалении темы из версии 1.0.1 скрипт снимет ее регистрацию для текущей учетной записи и сохранит общие файлы указателей для других аккаунтов.
+
+Future Graphite — тема с белым указателем, которая раньше называлась Future Dark. Установка новой Future Dark заменит схему, зарегистрированную под этим именем.
 
 #### macOS
 

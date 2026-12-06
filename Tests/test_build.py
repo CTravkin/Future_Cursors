@@ -69,7 +69,7 @@ class DistributionTests(unittest.TestCase):
         themed = self.builder.apply_accent(svg, variant)
         self.assertEqual(themed, '<g pagecolor="#c8c8c8" style="fill:#7046fa;stroke:#000000" fill="#7046fa" />')
 
-    def test_amber_name_reaches_the_three_platform_packages(self):
+    def test_base_theme_name_reaches_the_three_platform_packages(self):
         theme = self.builder.load_theme()
         amber = next(variant for variant in theme["variants"] if variant["id"] == "amber")
         artwork = self.root / "Source" / "Artwork" / amber["artwork"]
@@ -83,20 +83,20 @@ class DistributionTests(unittest.TestCase):
                 adapter = importlib.import_module(f"{platform}.build")
                 adapter.build_variant(theme, amber, artwork, root / platform, render)
 
-            windows = root / "Windows" / "Future Amber"
+            windows = root / "Windows" / "Future"
             self.assertTrue(windows.is_dir())
             install = (windows / "install.cmd").read_text(encoding="ascii")
             uninstall = (windows / "uninstall.cmd").read_text(encoding="ascii")
-            self.assertIn("$scheme = 'Future Amber'", install)
+            self.assertIn("$scheme = 'Future'", install)
             self.assertIn("$action = 'install'", install)
-            self.assertIn("$scheme = 'Future Amber'", uninstall)
+            self.assertIn("$scheme = 'Future'", uninstall)
             self.assertIn("$action = 'uninstall'", uninstall)
 
-            index = root / "Linux" / "Future-Amber" / "index.theme"
-            self.assertEqual(index.read_text(encoding="utf-8").splitlines(), ["[Icon Theme]", "Name=Future Amber"])
+            index = root / "Linux" / "Future" / "index.theme"
+            self.assertEqual(index.read_text(encoding="utf-8").splitlines(), ["[Icon Theme]", "Name=Future"])
 
-            cape = plistlib.loads((root / "macOS" / "Future Amber.cape").read_bytes())
-            self.assertEqual(cape["CapeName"], "Future Amber")
+            cape = plistlib.loads((root / "macOS" / "Future.cape").read_bytes())
+            self.assertEqual(cape["CapeName"], "Future")
             self.assertEqual(cape["Identifier"], "com.github.ctravkin.future-cursors.amber")
 
 

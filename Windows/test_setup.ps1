@@ -159,3 +159,22 @@ Assert-True (-not [IO.File]::Exists($installedA)) 'Uninstall did not remove the 
 Assert-True ([IO.File]::ReadAllText($installedB) -eq 'new cursor') 'Uninstall touched the other profile files'
 Assert-True ($accountB.Settings.GetValue('Arrow') -eq $installedB) 'Uninstall changed the other profile settings'
 Assert-True ([IO.File]::Exists($legacyPath)) 'Uninstall removed a legacy shared file'
+
+# The new black Future Dark must not uninstall the white theme that used its name.
+$oldDark = Join-Path $profileA 'Future Cursors\Future Dark'
+[void][IO.Directory]::CreateDirectory($oldDark)
+$oldDarkArrow = Join-Path $oldDark $cursorFile
+[IO.File]::WriteAllText($oldDarkArrow, 'old white cursor')
+$accountA.Settings.SetValue('', 'Future Dark')
+$accountA.Settings.SetValue('Arrow', $oldDarkArrow)
+$accountA.Schemes.SetValue('Future Dark', $oldDarkArrow)
+Invoke-CursorSetup 'uninstall' 'Future Dark' @($cursorFile) $source $profileA $windows $accountA { throw 'The old white scheme was changed' } $true
+Assert-True ([IO.File]::ReadAllText($oldDarkArrow) -eq 'old white cursor') 'The old white cursor files were touched'
+Assert-True ($accountA.Schemes.GetValue('Future Dark') -eq $oldDarkArrow) 'The old white scheme lost its registration'
+
+Invoke-CursorSetup 'install' 'Future Dark' @($cursorFile) $source $profileA $windows $accountA {} $true
+Assert-True ([IO.File]::ReadAllText($oldDarkArrow) -eq 'new cursor') 'The new dark theme was not installed'
+Invoke-CursorSetup 'uninstall' 'Future Dark' @($cursorFile) $source $profileA $windows $accountA {} $true
+Assert-True ($accountA.Settings.GetValue('') -eq 'Windows Aero') 'The new dark theme remained active'
+Assert-True ($null -eq $accountA.Schemes.GetValue('Future Dark')) 'The new dark theme remained registered'
+Assert-True (-not [IO.Directory]::Exists($oldDark)) 'The new dark theme files were not removed'
