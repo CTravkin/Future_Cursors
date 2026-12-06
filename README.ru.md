@@ -12,7 +12,8 @@
 
 - **Десять тем.** У Future белый указатель с янтарным акцентом. Другие темы с белым указателем — Graphite, Cyan, Scarlet и Violet. Темы с черным указателем — Future Dark, Dark Amber, Dark Cyan, Dark Scarlet и Dark Violet.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
-- **Сборщики и превью.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/), отдельные изображения тем в [`Assets/Previews/`](Assets/Previews/).
+- **Сборщики.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/).
+- **Превью.** Для каждой темы есть [полное превью](Assets/Previews/) и [миниатюра](Assets/Previews/Thumbnails/).
 
 ## Платформы
 
