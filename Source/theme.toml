@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "0.1.3"
-build = 4
+version = "0.1.4"
+build = 5
 
 [[variants]]
 id = "amber"
@@ -288,6 +288,7 @@ delays = [0]
 "dnd-none" = "dnd-move"
 "e-resize" = "size_hor"
 "e29285e634086352946a0e7090d73106" = "pointer"
+"ew-resize" = "size_hor"
 "fcf21c00b30f7e3f83fe0dfd12e71cff" = "dnd-move"
 "forbidden" = "no-drop"
 "grab" = "openhand"
@@ -307,6 +308,7 @@ delays = [0]
 "n-resize" = "size_ver"
 "ne-resize" = "top_right_corner"
 "nesw-resize" = "size_bdiag"
+"ns-resize" = "size_ver"
 "nw-resize" = "top_left_corner"
 "nwse-resize" = "size_fdiag"
 "plus" = "cell"

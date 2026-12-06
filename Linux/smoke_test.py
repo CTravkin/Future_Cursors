@@ -40,7 +40,10 @@ def main() -> None:
             for size in (24, 30, 36, 48):
                 if not xcursor.XcursorSetDefaultSize(display, size):
                     raise SystemExit(f"Cannot select cursor size {size}")
-                for name in ("default", "wait", "progress", "left_ptr", "03b6e0fcb3499374a867c041f52298f0"):
+                for name in (
+                    "default", "wait", "progress", "left_ptr", "03b6e0fcb3499374a867c041f52298f0",
+                    "ew-resize", "ns-resize",
+                ):
                     cursor = xcursor.XcursorLibraryLoadCursor(display, name.encode("ascii"))
                     if not cursor:
                         raise SystemExit(f"Cannot load {theme}/{name} at nominal size {size}")

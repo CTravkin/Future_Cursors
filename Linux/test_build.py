@@ -1,5 +1,6 @@
 import errno
 import os
+import tarfile
 import tempfile
 import unittest
 from configparser import ConfigParser
@@ -8,6 +9,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
+from build import load_theme, pack
 from Linux.build import build_variant
 
 
@@ -86,6 +88,27 @@ class LinuxBuildTests(unittest.TestCase):
                 self.assertEqual((cursors / alias).read_bytes(), (cursors / target).read_bytes())
                 if os.name != "nt":
                     self.assertEqual(os.readlink(cursors / alias), target)
+
+    def test_package_exports_horizontal_and_vertical_resize_names(self):
+        theme = load_theme()
+        amber = next(variant for variant in theme["variants"] if variant["id"] == "amber")
+        package = self.staging / "package"
+        aliases = build_variant(theme, amber, UPSTREAM / "src", package, author_raster)
+        archive_path = self.staging / "future.tar.gz"
+        pack(archive_path, package, aliases)
+
+        with tarfile.open(archive_path) as archive:
+            directory = "Future-Amber/cursors"
+            names = set(archive.getnames())
+            for alias, target in (("ew-resize", "size_hor"), ("ns-resize", "size_ver")):
+                with self.subTest(alias=alias):
+                    path = f"{directory}/{alias}"
+                    self.assertTrue(path in names, f"{alias} is missing from the package")
+                    entry = archive.getmember(path)
+                    self.assertTrue(entry.issym())
+                    self.assertEqual(entry.linkname, target)
+                    with archive.extractfile(entry) as link, archive.extractfile(f"{directory}/{target}") as cursor:
+                        self.assertEqual(link.read(), cursor.read())
 
     def test_aliases_work_when_symlink_creation_is_denied(self):
         theme = {
