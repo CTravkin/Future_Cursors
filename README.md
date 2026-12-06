@@ -6,7 +6,7 @@ Cursor themes for Linux, Windows, and macOS.
 
 This edition is based on [yeyushengfan258's original repository](https://github.com/yeyushengfan258/Future-cursors).
 
-![Full Future Amber preview, followed by the white-pointer themes Cyan, Scarlet, Violet, and Dark, then the black-pointer themes Black Amber, Black Cyan, Black Scarlet, Black Violet, and Black](Assets/Previews/Future_Cursors.png)
+![Full Future Amber preview above three rows. First Cyan, Scarlet, and Violet. Then Gray with a white pointer, Dark, and Dark Amber. Last Dark Cyan, Dark Scarlet, and Dark Violet](Assets/Previews/Future_Cursors.png)
 
 ## Features
 

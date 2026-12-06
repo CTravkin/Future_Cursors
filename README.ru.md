@@ -6,7 +6,7 @@
 
 Эта версия основана на [оригинальном репозитории yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
 
-![Большое превью Future Amber, затем темы с белым указателем Cyan, Scarlet, Violet и Dark, ниже темы с черным указателем Black Amber, Black Cyan, Black Scarlet, Black Violet и Black](Assets/Previews/Future_Cursors.png)
+![Большое превью Future Amber и три ряда карточек. Сначала Cyan, Scarlet и Violet. Затем Gray с белым указателем, Dark и Dark Amber. Внизу Dark Cyan, Dark Scarlet и Dark Violet](Assets/Previews/Future_Cursors.png)
 
 ## Функции
 
