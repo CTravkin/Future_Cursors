@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.6.1"
-build = 20
+version = "1.6.2"
+build = 21
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -63,7 +63,7 @@ pencil = [2.375, 29.375]
 name = "Poise"
 artwork_base = "Poise"
 loader_ramp_from = "original"
-outline_width = 1.0
+outline_width = 0.875
 
 # Keep the click point on the matching tip for the upright and mirrored forms.
 [editions.poise.hotspots_32]

@@ -10,7 +10,9 @@ SVG = "{http://www.w3.org/2000/svg}"
 OUTLINE = "data-poise-outline"
 CROSS = "data-poise-cross"
 FACE_WIDTH = "data-poise-face-width"
-MARKERS = re.compile(r'''\s+data-poise-(?:outline|cross|face-width)=(?:"[^"]*"|'[^']*')''')
+STEM = "data-poise-stem"
+MARKERS = re.compile(r'''\s+data-poise-(?:outline|cross|face-width|stem)=(?:"[^"]*"|'[^']*')''')
+PATH_NUMBER = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
 SHAPE_ATTRS = {"d", "x", "y", "width", "height", "rx", "ry"}
 
 
@@ -139,6 +141,28 @@ class PoiseOutline:
                   (rx, bottom), (lx, bottom), (lx, by), (left, by), (left, ty), (lx, ty))
         element.set("d", "M " + " L ".join(f"{_number(x)} {_number(y)}" for x, y in points) + " Z")
 
+    def _stem(self, element):
+        axis, pivot, *bounds = element.attrib.pop(STEM).split()
+        if axis not in {"x", "y"}:
+            raise ValueError(f"Unknown Poise stem axis: {axis}")
+        center = float(pivot)
+        if bounds:
+            # The I-beam endcaps share a path with the stem. Move only the
+            # explicitly marked absolute coordinates of the stem's sides.
+            path = element.attrib["d"]
+            if not set(bounds) <= set(PATH_NUMBER.findall(path)):
+                raise ValueError(f"Poise stem bounds are missing from {element.get('id', element.tag)}")
+            positions = {bound: _number(center + (float(bound) - center) * self.width) for bound in bounds}
+            element.set("d", PATH_NUMBER.sub(lambda match: positions.get(match[0], match[0]), path))
+            return
+
+        # The dark stem has its own paths, so the endcaps stay outside this transform.
+        before = f"{_number(center)} 0" if axis == "x" else f"0 {_number(center)}"
+        after = f"{_number(-center)} 0" if axis == "x" else f"0 {_number(-center)}"
+        scale = f"{_number(self.width)} 1" if axis == "x" else f"1 {_number(self.width)}"
+        transform = f"translate({before}) scale({scale}) translate({after})"
+        element.set("transform", f"{element.get('transform', '')} {transform}".strip())
+
     def apply(self, svg):
         if OUTLINE not in svg:
             return svg
@@ -156,6 +180,8 @@ class PoiseOutline:
                     self._expand_fill(element)
                 elif kind == "face-outer":
                     parent.insert(list(parent).index(element) + 1, self._outer_edge(element))
+                elif kind == "edge":
+                    element.set("stroke-width", _number(2 * (1 - self.width)))
                 elif kind == "ring":
                     element.set("r", _number(float(element.attrib["r"]) + 1 - self.width))
                 elif kind == "bar":
@@ -163,6 +189,8 @@ class PoiseOutline:
                     element.set("height", _number(self.width))
                 elif kind == "cross":
                     self._cross(element)
+                elif kind == "stem":
+                    self._stem(element)
                 elif kind is not None:
                     raise ValueError(f"Unknown Poise outline marker: {kind}")
         return ET.tostring(tree, encoding="unicode")

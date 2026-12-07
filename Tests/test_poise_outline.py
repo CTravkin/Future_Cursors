@@ -96,3 +96,25 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(expanded_edge.get("fill"), "none")
                     self.assertEqual(expanded_edge.get("stroke-width"), "0.25")
                     self.assertEqual(expanded_edge.get("d"), face.attrib["d"].split("z", 1)[0] + "z")
+
+            original_pen, original_metadata = cursor(1, "draft")
+            narrower_pen, narrower_metadata = cursor(0.875, "draft")
+            self.assertEqual(original_metadata, narrower_metadata)
+            *original_shapes, original_edge = list(original_pen.iter(f"{SVG}path"))
+            *narrower_shapes, narrower_edge = list(narrower_pen.iter(f"{SVG}path"))
+            self.assertEqual([el.attrib for el in original_shapes], [el.attrib for el in narrower_shapes])
+            self.assertEqual(narrower_edge.get("fill"), "none")
+            self.assertEqual(original_edge.get("stroke-width"), "0")
+            self.assertEqual(narrower_edge.get("stroke-width"), "0.25")
+            self.assertEqual(original_edge.get("d"), narrower_edge.get("d"))
+
+            for role, outer_edge, inner_edge in (
+                ("text", "L 272.1875 166 L 272.1875 177", "H 273.9375 V 178"),
+                ("vertical-text", "L 302 170.8125 L 313 170.8125", "V 169.9375 H 314"),
+            ):
+                with self.subTest(role=role):
+                    _, original_metadata = cursor(1, role)
+                    text_cursor, narrower_metadata = cursor(0.875, role)
+                    self.assertEqual(original_metadata, narrower_metadata)
+                    self.assertIn(outer_edge, text_cursor.find(".//*[@id='path848']").get("d"))
+                    self.assertIn(inner_edge, text_cursor.find(".//*[@id='path852']").get("d"))
