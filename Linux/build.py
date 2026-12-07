@@ -1,8 +1,9 @@
-"""Build the Linux cursor theme in Xcursor format."""
+"""Build Linux cursor themes with Xcursor and KDE scalable cursors."""
 
 import errno
+import json
 import shutil
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from struct import Struct
 
@@ -77,12 +78,33 @@ def _alias_source(alias: str, aliases: dict[str, str], cursors: Path) -> Path:
     return source
 
 
+def _write_scalable_cursors(destination: Path, theme: dict, svg_sources: Mapping[str, Path]) -> None:
+    # The artwork uses a 32 px canvas for the 24 px nominal cursor size.
+    base_index = theme["pixel_sizes"].index(32)
+    nominal_size = theme["nominal_sizes"][base_index]
+    for role, cursor in theme["cursors"].items():
+        directory = destination / role
+        directory.mkdir(parents=True)
+        x, y = cursor.get("hotspot_32", cursor["hotspots"][base_index])
+        animated = len(cursor["frames"]) > 1
+        metadata = []
+        for filename, delay in zip(cursor["frames"], cursor["delays"], strict=True):
+            shutil.copyfile(svg_sources[filename], directory / filename)
+            frame = {"filename": filename, "nominal_size": nominal_size, "hotspot_x": x, "hotspot_y": y}
+            if animated:
+                frame["delay"] = delay
+            metadata.append(frame)
+        (directory / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
 def build_variant(
     theme: dict,
     variant: dict,
     artwork: Path,
     destination: Path,
     render: Callable[[Path, int], Image],
+    *,
+    svg_sources: Mapping[str, Path] | None = None,
 ) -> dict[str, str]:
     """Write one theme and return relative alias paths for the tar writer."""
     theme_name = variant["name"]
@@ -110,4 +132,14 @@ def build_variant(
                 raise
             shutil.copyfile(source, path)
         archive_aliases[path.relative_to(destination).as_posix()] = target
+
+    if svg_sources is not None:
+        scalable = output / "cursors_scalable"
+        _write_scalable_cursors(scalable, theme, svg_sources)
+        # These links target directories. Write them directly into the tar so
+        # packaging also works on Windows without symlink privileges.
+        archive_aliases.update({
+            (scalable / alias).relative_to(destination).as_posix(): target
+            for alias, target in aliases.items()
+        })
     return archive_aliases

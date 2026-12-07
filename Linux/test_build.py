@@ -1,5 +1,7 @@
 import errno
+import json
 import os
+import shutil
 import tarfile
 import tempfile
 import unittest
@@ -9,7 +11,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from build import load_theme, pack
+from build import build_distributions, load_theme, pack
 from Linux.build import build_variant
 
 
@@ -109,6 +111,80 @@ class LinuxBuildTests(unittest.TestCase):
                     self.assertEqual(entry.linkname, target)
                     with archive.extractfile(entry) as link, archive.extractfile(f"{directory}/{target}") as cursor:
                         self.assertEqual(link.read(), cursor.read())
+
+    def test_linux_distribution_contains_prepared_svg_cursors_and_aliases(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if inkscape is None:
+            self.skipTest("Inkscape CLI is required to exercise the Linux distribution build")
+        theme = load_theme()
+        theme["variants"] = [next(variant for variant in theme["variants"] if variant["id"] == "scarlet")]
+        with (
+            patch("build.load_theme", return_value=theme),
+            patch.object(Path, "symlink_to", side_effect=PermissionError(errno.EPERM, "no symlink privilege")),
+        ):
+            build_distributions("0.0.0", self.staging, ("Linux",), inkscape, ("original",))
+
+        archive_path = self.staging / "Future Original" / "Future_Original_Linux_0.0.0.tar.gz"
+        with tarfile.open(archive_path) as archive:
+            prefix = "Future Original/Future-Scarlet"
+            scalable = f"{prefix}/cursors_scalable"
+            self.assertTrue(
+                f"{scalable}/default/metadata.json" in archive.getnames(),
+                "The installed theme is missing the native SVG metadata",
+            )
+            self.assertEqual(
+                json.load(archive.extractfile(f"{scalable}/default/metadata.json")),
+                [{"filename": "default.svg", "nominal_size": 24, "hotspot_x": 6.125, "hotspot_y": 4.75}],
+            )
+            self.assertIn(b"#ef3b21", archive.extractfile(f"{scalable}/default/default.svg").read())
+            self.assertTrue(archive.extractfile(f"{prefix}/cursors/default").read().startswith(b"Xcur"))
+
+            frames = json.load(archive.extractfile(f"{scalable}/wait/metadata.json"))
+            self.assertEqual([frame["filename"] for frame in frames], [f"wait-{i:02}.svg" for i in range(1, 24)])
+            for frame in frames:
+                self.assertEqual(frame["delay"], 30)
+                self.assertTrue(archive.getmember(f"{scalable}/wait/{frame['filename']}").isfile())
+
+            for alias, target in (("left_ptr", "default"), ("ew-resize", "size_hor"), ("ns-resize", "size_ver")):
+                for directory in (f"{prefix}/cursors", scalable):
+                    with self.subTest(directory=directory, alias=alias):
+                        link = archive.getmember(f"{directory}/{alias}")
+                        self.assertTrue(link.issym())
+                        self.assertEqual(link.linkname, target)
+
+    def test_legacy_distribution_flattens_gray_loader_frames(self):
+        from build import SVG_FILL
+        from loader_colors import LOADER_GRAYS
+
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if inkscape is None:
+            self.skipTest("Inkscape CLI is required to exercise the Linux distribution build")
+        theme = load_theme()
+        theme["variants"] = [variant for variant in theme["variants"] if variant["id"] in {"dark", "black", "black-cyan"}]
+        theme["aliases"] = {}
+        theme["cursors"] = {
+            role: {**theme["cursors"][role], "frames": [f"{role}-12.svg", f"{role}-23.svg"], "delays": [30, 30]}
+            for role in ("wait", "progress")
+        }
+        theme["hotspots_32"] = {"progress": theme["hotspots_32"]["progress"]}
+        theme["artwork_hotspots_32"] = {}
+        theme["editions"]["legacy"]["hotspots_32"] = {}
+        with patch("build.load_theme", return_value=theme):
+            build_distributions("0.0.0", self.staging, ("Linux",), inkscape, ("legacy",))
+
+        archive_path = self.staging / "Future Legacy" / "Future_Legacy_Linux_0.0.0.tar.gz"
+        with tarfile.open(archive_path) as archive:
+            for variant in theme["variants"]:
+                theme_name = variant["name"].replace("Future", "Future Legacy", 1).replace(" ", "-")
+                accent = variant.get("accent", LOADER_GRAYS[0]).lower()
+                prefix = f"Future Legacy/{theme_name}/cursors_scalable"
+                for role, cursor in theme["cursors"].items():
+                    for frame in cursor["frames"]:
+                        with self.subTest(variant=variant["id"], frame=frame):
+                            svg = archive.extractfile(f"{prefix}/{role}/{frame}").read().decode("utf-8")
+                            colors = {value.lower() for _, value in SVG_FILL.findall(svg)}
+                            self.assertIn(accent, colors)
+                            self.assertFalse(colors.intersection(set(LOADER_GRAYS) - {accent}))
 
     def test_aliases_work_when_symlink_creation_is_denied(self):
         theme = {
