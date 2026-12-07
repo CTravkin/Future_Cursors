@@ -37,3 +37,13 @@ Drafts 02–04 keep the mirrored tip and reduce its radius from 1.58 px to 1.24 
 [Flat-bottom accent study](center-ptr-02a-square.svg) uses the 02a pointer path. The square retains the diamond's center, outer bounds, stroke, and corner radius.
 
 [Right-angle accent study](center-ptr-02a-right-angle.svg) uses a rotated square with a 90° lower corner. The center, outer bounds, and stroke match the rounded 02a accent, and the 02a pointer path is unchanged.
+
+### Lower arc
+
+These variants raise the middle of the 02a lower arc and move the rounded square up the same symmetry axis. The square keeps its 45° rotation, 90° corners, and original corner radius. All dimensions below are on the 32 px canvas.
+
+| Draft | Arc lift | Accent center lift | Accent side increase |
+| --- | ---: | ---: | ---: |
+| [01](center-ptr-02a-arch-01.svg) | 0.25 px | 0.20 px | 0.12 px |
+| [02](center-ptr-02a-arch-02.svg) | 0.45 px | 0.35 px | 0.22 px |
+| [03](center-ptr-02a-arch-03.svg) | 0.65 px | 0.50 px | 0.32 px |
