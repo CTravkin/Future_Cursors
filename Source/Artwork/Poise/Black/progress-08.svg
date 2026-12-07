@@ -258,47 +258,41 @@
          id="stop29" />
     </linearGradient>
   </defs>
+  <g transform="translate(5.7897714234 4.75) rotate(-23.203402062) translate(-15 -7)">
   <g
-     transform="translate(21.393752,-0.4670716)"
-     id="g21">
+     id="g1069"
+     transform="translate(15.57112,-0.86255793)">
     <g
-       transform="translate(-21.131,-1.5754)"
-       id="g19">
-      <g
-         transform="translate(15.967,-0.57951)"
-         id="g17">
-        <g
-           transform="translate(7.3111,3.5926)"
-           stroke="#151515"
-           id="g15">
-          <g
-             id="g911"
-             transform="rotate(27.27)"
-             style="opacity:1">
-            <path
-               style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#646464;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1.0;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1;"
-               d="m -4.3891001,17.155001 h 2.7815004 c 0.86423993,0 1.55999991,0.69576 1.55999991,1.56 v 2.7815 c 0,0.86424 -0.69575998,1.56 -1.55999991,1.56 h -2.7815004 c -0.8642399,0 -1.5599999,-0.69576 -1.5599999,-1.56 v -2.7815 c 0,-0.86424 0.69576,-1.56 1.5599999,-1.56 z"
-               id="path913" />
-            <path
-               style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#fefefe;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
-               d="M -4.3886719 16.654297 C -5.5212632 16.654297 -6.4492188 17.582252 -6.4492188 18.714844 L -6.4492188 21.496094 C -6.4492188 22.628685 -5.5212632 23.556641 -4.3886719 23.556641 L -1.6074219 23.556641 C -0.47483054 23.556641 0.453125 22.628685 0.453125 21.496094 L 0.453125 18.714844 C 0.453125 17.582252 -0.47483054 16.654297 -1.6074219 16.654297 L -4.3886719 16.654297 z M -4.3886719 17.654297 L -1.6074219 17.654297 C -1.0115334 17.654297 -0.546875 18.118955 -0.546875 18.714844 L -0.546875 21.496094 C -0.546875 22.091982 -1.0115334 22.556641 -1.6074219 22.556641 L -4.3886719 22.556641 C -4.9845604 22.556641 -5.4492188 22.091982 -5.4492188 21.496094 L -5.4492188 18.714844 C -5.4492188 18.118955 -4.9845604 17.654297 -4.3886719 17.654297 z "
-               id="path915" />
-          </g>
-          <g
-             id="path13"
-             style="opacity:1">
-            <path
-               style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#151515;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1.0;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1;"
-               d="m -16.518,3.5623 c -1.3281,0.34386 -1.5174,1.7343 -1.5174,2.9271 v 10.598 c 0,0 -0.1777,1.938 1.6763,1.9666 1.854,0.02857 2.7706,-3.5325 4.261,-3.7533 1.4903,-0.22089 3.7119,1.2971 4.9462,0.20193 0.63915,-0.56706 1.0022,-1.4689 0.20123,-2.5554 -0.67077,-0.90989 -6.2602,-7.3864 -6.2602,-7.3864 -1.6933,-1.8294 -2.4563,-2.1644 -3.3071,-1.9987 z"
-               id="path914" />
-            <path
-               style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#fefefe;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1"
-               d="M -16.613281 3.0722656 L -16.642578 3.078125 L -16.951172 3.1367188 L -16.972656 3.2617188 C -17.576629 3.5351 -18.027622 3.9855801 -18.240234 4.5234375 C -18.494409 5.1664372 -18.535156 5.867384 -18.535156 6.4902344 L -18.535156 17.087891 L -18.533203 17.041016 C -18.533203 17.041016 -18.595839 17.622175 -18.359375 18.238281 C -18.122911 18.854387 -17.46859 19.537697 -16.367188 19.554688 C -15.743047 19.564305 -15.209628 19.265226 -14.785156 18.882812 C -14.360684 18.500399 -14.011931 18.024387 -13.683594 17.560547 C -13.355257 17.096707 -13.047792 16.642101 -12.757812 16.316406 C -12.467833 15.990711 -12.212608 15.822658 -12.025391 15.794922 C -11.480204 15.714115 -10.577216 15.991514 -9.6464844 16.214844 C -9.1811186 16.326509 -8.7012652 16.420458 -8.2167969 16.402344 C -7.7323285 16.384229 -7.2274783 16.238223 -6.8203125 15.876953 C -6.4374614 15.537284 -6.1111821 15.073495 -6.0175781 14.5 C -5.9239741 13.926505 -6.0877246 13.275868 -6.5488281 12.650391 C -6.9416027 12.117597 -8.4709555 10.321884 -9.953125 8.5878906 C -11.435294 6.853897 -12.832031 5.234375 -12.832031 5.234375 L -12.837891 5.2285156 L -12.84375 5.2207031 C -13.705496 4.2896938 -14.342031 3.7169745 -14.931641 3.3789062 C -15.52125 3.040838 -16.098292 2.9719674 -16.613281 3.0722656 z M -16.402344 4.0566406 C -16.077133 3.9956591 -15.849174 4.0075229 -15.429688 4.2480469 C -15.001772 4.4934036 -14.409679 5.002 -13.578125 5.9003906 C -13.566805 5.9135079 -12.187094 7.5136072 -10.712891 9.2382812 C -9.2326526 10.970015 -7.631511 12.867044 -7.3535156 13.244141 C -7.0136492 13.705163 -6.9564403 14.049028 -7.0039062 14.339844 C -7.0513722 14.630659 -7.2280761 14.901515 -7.484375 15.128906 C -7.6943592 15.315221 -7.9281059 15.390162 -8.2539062 15.402344 C -8.5797066 15.414526 -8.9815002 15.347466 -9.4121094 15.244141 C -10.273328 15.03749 -11.226762 14.666557 -12.171875 14.806641 C -12.729857 14.889305 -13.146863 15.249131 -13.505859 15.652344 C -13.864855 16.055556 -14.181137 16.531966 -14.5 16.982422 C -14.818863 17.432878 -15.139675 17.85452 -15.455078 18.138672 C -15.770481 18.422823 -16.048703 18.559355 -16.351562 18.554688 C -17.10416 18.543078 -17.287595 18.240904 -17.425781 17.880859 C -17.563968 17.520815 -17.537109 17.132812 -17.537109 17.132812 L -17.535156 17.109375 L -17.535156 6.4902344 C -17.535156 5.9202847 -17.483048 5.3270103 -17.310547 4.890625 C -17.139955 4.4590691 -16.901947 4.1907124 -16.402344 4.0566406 z "
-               id="path916" />
-          </g>
-        </g>
-      </g>
+       id="g1061"
+       transform="translate(-82.57112,3.3884359)">
+      <rect
+         style="fill:#646464;fill-opacity:1;stroke:#fefefe;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="rect913"
+         width="6.1214645"
+         height="6.1214645"
+         x="78.93926775"
+         y="14.31438766"
+         ry="1.5599623"
+         transform="rotate(45 82 17.37511991)" />
+      <path
+         style="fill:#151515;fill-opacity:1;stroke:#fefefe;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="M 82 3.3188079
+            C 81.2639789 3.3188079 80.81105509 3.9741229 80.55588486 4.5693819
+            L 77.97073477 10.6
+            C 77.46347419 11.7833333 76.87459511 12.9666667 76.40770879 14.15
+            C 76.09046836 14.9540526 75.81790158 15.6547188 75.64301612 16.123846
+            C 75.40110305 16.7727735 75.34257227 18.008786 76.69867891 18.5000535
+            C 78.45070623 19.1347485 80.43859601 16.207326 82 16.207326
+            C 83.56140399 16.207326 85.54929377 19.1347485 87.30132109 18.5000535
+            C 88.65742773 18.008786 88.59889695 16.7727735 88.35698388 16.123846
+            C 88.18209842 15.6547188 87.90953164 14.9540526 87.59229121 14.15
+            C 87.12540489 12.9666667 86.53652581 11.7833333 86.02926523 10.6
+            L 83.44411514 4.5693819
+            C 83.18894491 3.9741229 82.7360211 3.3188079 82 3.3188079
+            Z"
+         id="path915" />
     </g>
+  </g>
   </g>
   <rect
      width="24"

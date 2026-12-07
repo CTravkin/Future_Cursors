@@ -100,15 +100,37 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(light["cursors"]["copy"]["hotspots"][0], [6, 5])
             self.assertEqual(cursor_hotspots(dark, "up-arrow", [32, 128, 256]), [(16, 9), (64, 35), (128, 70)])
 
-    def test_poise_round_badge_roles_share_the_default_hotspot(self):
+    def test_poise_arrow_variants_have_hotspots_at_their_tips(self):
         theme = self.builder.load_theme()
-        roles = ("default", "alias", "context-menu", "copy", "help", "no-drop")
+        roles = ("alias", "context-menu", "copy", "help", "no-drop", "progress")
         for artwork in {variant["artwork"] for variant in theme["variants"]}:
             cursors = self.builder.edition_theme(theme, "poise", artwork)["cursors"]
+            self.assertEqual(cursors["default"]["hotspot_32"], [6.125, 4.75])
+            self.assertEqual(cursors["right_ptr"]["hotspot_32"], [25.875, 4.75])
+            self.assertEqual(cursors["center_ptr"]["hotspot_32"], [15, 7])
             for role in roles:
                 with self.subTest(artwork=artwork, role=role):
                     self.assertEqual(cursors[role]["hotspot_32"], [6.125, 4.75])
                     self.assertEqual(cursors[role]["hotspots"], cursors["default"]["hotspots"])
+
+    def test_poise_arrow_variants_preserve_the_approved_geometry(self):
+        theme = self.builder.load_theme()
+        pointer_with_indicator = ("alias", "context-menu", "copy", "help", "no-drop", "progress")
+        for variant in {variant["artwork"]: variant for variant in theme["variants"]}.values():
+            artwork, _ = self.builder.edition_artwork(theme, "poise", variant)
+
+            def arrow(filename):
+                return ET.parse(artwork / filename).find("{http://www.w3.org/2000/svg}g")
+
+            default = arrow("default.svg")
+            for role in pointer_with_indicator:
+                for filename in theme["cursors"][role]["frames"]:
+                    with self.subTest(artwork=artwork.name, frame=filename):
+                        self.assertEqual(ET.tostring(arrow(filename)).strip(), ET.tostring(default).strip())
+            right = arrow("right_ptr.svg")
+            self.assertEqual(right.get("transform"), "translate(32 0) scale(-1 1)")
+            self.assertEqual(ET.tostring(right[0]).strip(), ET.tostring(default).strip())
+            self.assertEqual(ET.tostring(arrow("center_ptr.svg")).strip(), ET.tostring(default[0]).strip())
 
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:

@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.3.0"
-build = 16
+version = "1.4.0"
+build = 17
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -64,12 +64,15 @@ name = "Poise"
 artwork_base = "Poise"
 loader_ramp_from = "original"
 
-# The reworked arrow keeps the same click position when a round badge appears.
+# Keep the click point on the matching tip for the upright and mirrored forms.
 [editions.poise.hotspots_32]
 alias = [6.125, 4.75]
+center_ptr = [15, 7]
 copy = [6.125, 4.75]
 help = [6.125, 4.75]
 "no-drop" = [6.125, 4.75]
+progress = [6.125, 4.75]
+right_ptr = [25.875, 4.75]
 
 # Keep variant IDs stable so imports in Mousecape retain their identity.
 [[variants]]
