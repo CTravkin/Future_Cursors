@@ -91,6 +91,13 @@ def edition_loader_ramp(theme, edition, variant):
     return loader_ramp(accent, settings["step"]) if accent else {}
 
 
+def edition_loader_colors(theme, edition, variant):
+    # Legacy shares source frames with six gray shades baked into the artwork.
+    if edition == "legacy" and variant["artwork"] in {"Dark", "Black"}:
+        return dict.fromkeys(LOADER_GRAYS, variant.get("accent", LOADER_GRAYS[0]).lower())
+    return edition_loader_ramp(theme, edition, variant)
+
+
 def render_plan(theme, platforms):
     cursors = theme["cursors"]
     plan = {}
@@ -273,8 +280,8 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
                 print(f"{edition_name}: rendering {variant['name']}", flush=True)
                 edition_config = edition_theme(theme, edition, variant["artwork"])
                 artwork, overrides = edition_artwork(theme, edition, variant)
-                ramp = edition_loader_ramp(theme, edition, variant)
-                render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides, ramp)
+                colors = edition_loader_colors(theme, edition, variant)
+                render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors)
                 for platform, adapter in adapters.items():
                     options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}
                     links = adapter.build_variant(edition_config, variant, artwork, stages[platform], render, **options)
