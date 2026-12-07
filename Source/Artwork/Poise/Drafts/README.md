@@ -85,3 +85,25 @@ The copy studies pair the x = 4.50 pointer with a 13 px circular badge. The plus
 At 32 and 48 px, draft 03 joins the pointer and badge at half opacity. Draft 02 keeps the pointer and badge separate at all 21 checked sizes.
 
 Poise uses the x = 4.50 pointer and badge layout 02 for `default`, `alias`, `context-menu`, `copy`, `help`, and `no-drop` across its four artwork palettes. These roles share the (6.125, 4.75) hotspot.
+
+## Placement of the remaining cursors
+
+Use the 32 × 32 canvas for layout and measure raster margins at alpha 128.
+Compare the same role and scale against Future Original, align the hotspots
+when inspecting cursor swaps, and check the full canvas for placement.
+
+- Align the central resize dots and scroll center to (16, 16). For the diagonal
+  resize cursors, each head moves outward by 0.625 px on both axes to preserve
+  a visible gap around the dot.
+- Keep each text hotspot on its insertion axis. At 32 px the axis is 0.375 px
+  toward the center of the next pixel to concentrate the 0.875 px strip in one
+  pixel. The endcaps stay centered along the axis.
+- Align the resize bar to the edge it controls. The corner cursors use
+  x = 5 or 27 and y = 5 or 27, one pixel inside the outer corner.
+- Balance the painted bounds of the hand and tool cursors. Use the fingertip,
+  nib, or lens center as the hotspot. The closed hand and its prohibited
+  variant use the same point in the palm.
+- Keep the `dnd-no-drop` badge separate from the hand. Its center is
+  (23.25, 23.25) and its radius is 5.75 px. The `progress` spinner fits the
+  same margins as the other arrow badges with a scale of 0.875. Its arrow
+  and hotspot are shared with `default`.

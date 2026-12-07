@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg width="32" height="32" version="1.1" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<svg id="cursor" width="32" height="32" version="1.1" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
  <metadata>
   <rdf:RDF>
    <cc:Work rdf:about="">
@@ -12,11 +12,11 @@
  <defs>
  </defs>
  <g shape-rendering="auto">
-  <path d="m6 25a1.0001 1.0001 0 0 0 1-1v-16a1.0001 1.0001 0 0 0-1-1h-2a1.0001 1.0001 0 0 0-1 1v16a1.0001 1.0001 0 0 0 1 1z" color="#000000" color-rendering="auto" dominant-baseline="auto" fill="#181818" image-rendering="auto" solid-color="#000000" style="font-feature-settings:normal;font-variant-alternates:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;font-variant-position:normal;isolation:auto;mix-blend-mode:normal;paint-order:stroke fill markers;shape-padding:0;text-decoration-color:#000000;text-decoration-line:none;text-decoration-style:solid;text-indent:0;text-orientation:mixed;text-transform:none;white-space:normal"/>
+  <path id="bar-outline" d="m6 25a1.0001 1.0001 0 0 0 1-1v-16a1.0001 1.0001 0 0 0-1-1h-2a1.0001 1.0001 0 0 0-1 1v16a1.0001 1.0001 0 0 0 1 1z" color="#000000" color-rendering="auto" dominant-baseline="auto" fill="#181818" image-rendering="auto" solid-color="#000000" style="font-feature-settings:normal;font-variant-alternates:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;font-variant-position:normal;isolation:auto;mix-blend-mode:normal;paint-order:stroke fill markers;shape-padding:0;text-decoration-color:#000000;text-decoration-line:none;text-decoration-style:solid;text-indent:0;text-orientation:mixed;text-transform:none;white-space:normal"/>
  </g>
  <g fill="#181818">
-  <rect data-poise-outline="face" transform="scale(-1)" x="-6" y="-24" width="2" height="16" fill="#f8f7f4" style="paint-order:stroke fill markers"/>
-  <path d="m15.001 10 1.3851 1.3859-3.6349 3.6348 8.4614-0.0211v2l-8.4614 0.0211 3.6349 3.6344-1.3851 1.3851-6.0009-6.0406z" enable-background="new" stroke="#181818" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-  <path data-poise-outline="face" d="m15.001 10 1.3851 1.3859-3.6349 3.6348 8.4614-0.0211v2l-8.4614 0.0211 3.6349 3.6344-1.3851 1.3851-6.0009-6.0406z" enable-background="new" fill="#f8f7f4"/>
+  <rect id="bar-face" data-poise-outline="face" transform="scale(-1)" x="-6" y="-24" width="2" height="16" fill="#f8f7f4" style="paint-order:stroke fill markers"/>
+  <path id="arrow-outline" d="m15.001 10 1.3851 1.3859-3.6349 3.6348 8.4614-0.0211v2l-8.4614 0.0211 3.6349 3.6344-1.3851 1.3851-6.0009-6.0406z" enable-background="new" stroke="#181818" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+  <path id="arrow-face" data-poise-outline="face" d="m15.001 10 1.3851 1.3859-3.6349 3.6348 8.4614-0.0211v2l-8.4614 0.0211 3.6349 3.6344-1.3851 1.3851-6.0009-6.0406z" enable-background="new" fill="#f8f7f4"/>
  </g>
 </svg>

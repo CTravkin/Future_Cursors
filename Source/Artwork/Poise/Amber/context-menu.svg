@@ -11,11 +11,10 @@
    height="32"
    version="1.1"
    viewBox="0 0 32 32"
-   id="svg38"
+   id="cursor"
    sodipodi:docname="context-menu.svg"
    inkscape:version="1.0.1 (3bc2e813f5, 2020-09-07)">
- <metadata
-     id="metadata42">
+ <metadata>
     <rdf:RDF>
       <cc:Work
          rdf:about="">
@@ -26,17 +25,16 @@
       </cc:Work>
     </rdf:RDF>
   </metadata>
-  <g transform="translate(5.7897714234 4.75) rotate(-23.203402062) translate(-15 -7)">
+  <g id="arrow" transform="translate(5.7897714234 4.75) rotate(-23.203402062) translate(-15 -7)">
   <g
-     id="g1069"
+     id="pointer"
      transform="translate(15.57112,-0.86255793)">
     <g
-       id="g1061"
        transform="translate(-82.57112,3.3884359)">
       <rect
          style="fill:#ffb900;fill-opacity:1;stroke:#181818;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
          data-poise-outline="stroke"
-         id="rect913"
+         id="accent"
          width="6.1214645"
          height="6.1214645"
          x="78.93926775"
@@ -60,15 +58,15 @@
             C 83.18894491 3.9741229 82.7360211 3.3188079 82 3.3188079
             Z"
          data-poise-outline="stroke"
-         id="path915" />
+         id="body" />
     </g>
   </g>
   </g>
- <g transform="translate(0 -1)">
-  <circle cx="21.5" cy="23.5" r="6.5" fill="#181818"/>
-  <circle cx="21.5" cy="23.5" r="5.5" fill="#ffb900" data-poise-outline="ring"/>
-  <rect x="18" y="21" width="7" height="1" fill="#f8f7f4" data-poise-outline="bar"/>
-  <rect x="18" y="23" width="7" height="1" fill="#f8f7f4" data-poise-outline="bar"/>
-  <rect x="18" y="25" width="7" height="1" fill="#f8f7f4" data-poise-outline="bar"/>
+ <g id="badge" transform="translate(0 -1)">
+  <circle id="badge-outline" cx="21.5" cy="23.5" r="6.5" fill="#181818"/>
+  <circle id="badge-face" cx="21.5" cy="23.5" r="5.5" fill="#ffb900" data-poise-outline="ring"/>
+  <rect id="top-bar" x="18" y="21" width="7" height="1" fill="#f8f7f4" data-poise-outline="bar"/>
+  <rect id="middle-bar" x="18" y="23" width="7" height="1" fill="#f8f7f4" data-poise-outline="bar"/>
+  <rect id="bottom-bar" x="18" y="25" width="7" height="1" fill="#f8f7f4" data-poise-outline="bar"/>
  </g>
 </svg>

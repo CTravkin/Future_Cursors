@@ -11,11 +11,10 @@
    height="32"
    version="1.1"
    viewBox="0 0 32 32"
-   id="svg28"
+   id="cursor"
    sodipodi:docname="right_side.svg"
    inkscape:version="1.0.1 (3bc2e813f5, 2020-09-07)">
-  <metadata
-     id="metadata32">
+  <metadata>
     <rdf:RDF>
       <cc:Work
          rdf:about="">
@@ -37,7 +36,7 @@
      inkscape:pageshadow="2"
      inkscape:window-width="1920"
      inkscape:window-height="932"
-     id="namedview30"
+     id="namedview"
      showgrid="false"
      inkscape:zoom="11.953125"
      inkscape:cx="5.5015173"
@@ -45,17 +44,14 @@
      inkscape:window-x="0"
      inkscape:window-y="36"
      inkscape:window-maximized="1"
-     inkscape:current-layer="svg28"
+     inkscape:current-layer="cursor"
      inkscape:document-rotation="0" />
-  <defs
-     id="defs8">
+  <defs>
   </defs>
   <g
-     id="g894"
      transform="matrix(-1,0,0,1,32,0)">
     <g
-       shape-rendering="auto"
-       id="g868">
+       shape-rendering="auto">
       <path
          d="M 6,25 A 1.0001,1.0001 0 0 0 7,24 V 8 A 1.0001,1.0001 0 0 0 6,7 H 4 A 1.0001,1.0001 0 0 0 3,8 v 16 a 1.0001,1.0001 0 0 0 1,1 z"
          color="#000000"
@@ -65,11 +61,10 @@
          image-rendering="auto"
          solid-color="#000000"
          style="font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;text-transform:none;text-orientation:mixed;white-space:normal;shape-padding:0;isolation:auto;mix-blend-mode:normal;paint-order:stroke fill markers"
-         id="path866" />
+         id="bar-outline" />
     </g>
     <g
-       fill="#181818"
-       id="g876">
+       fill="#181818">
       <rect data-poise-outline="face"
          transform="scale(-1)"
          x="-6"
@@ -78,7 +73,7 @@
          height="16"
          fill="#f8f7f4"
          style="paint-order:stroke fill markers"
-         id="rect870" />
+         id="bar-face" />
       <path
          d="m 15.001,10 1.3851,1.3859 -3.6349,3.6348 8.4614,-0.0211 v 2 l -8.4614,0.0211 3.6349,3.6344 -1.3851,1.3851 -6.0009,-6.0406 z"
          enable-background="new"
@@ -86,12 +81,12 @@
          stroke-linecap="round"
          stroke-linejoin="round"
          stroke-width="2"
-         id="path872" />
+         id="arrow-outline" />
       <path data-poise-outline="face"
          d="m 15.001,10 1.3851,1.3859 -3.6349,3.6348 8.4614,-0.0211 v 2 l -8.4614,0.0211 3.6349,3.6344 -1.3851,1.3851 -6.0009,-6.0406 z"
          enable-background="new"
          fill="#f8f7f4"
-         id="path874" />
+         id="arrow-face" />
     </g>
   </g>
 </svg>

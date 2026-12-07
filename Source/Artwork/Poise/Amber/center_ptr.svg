@@ -11,11 +11,10 @@
    height="32"
    version="1.1"
    viewBox="0 0 32 32"
-   id="svg15"
+   id="cursor"
    sodipodi:docname="center_ptr.svg"
    inkscape:version="1.0.1 (3bc2e813f5, 2020-09-07)">
-  <metadata
-     id="metadata19">
+  <metadata>
     <rdf:RDF>
       <cc:Work
          rdf:about="">
@@ -37,7 +36,7 @@
      inkscape:pageshadow="2"
      inkscape:window-width="1920"
      inkscape:window-height="932"
-     id="namedview17"
+     id="namedview"
      showgrid="true"
      inkscape:zoom="8.0000004"
      inkscape:cx="-3.1877831"
@@ -45,7 +44,7 @@
      inkscape:window-x="0"
      inkscape:window-y="36"
      inkscape:window-maximized="1"
-     inkscape:current-layer="svg15"
+     inkscape:current-layer="cursor"
      inkscape:snap-nodes="false"
      inkscape:snap-bbox="true"
      inkscape:bbox-nodes="true"
@@ -53,21 +52,19 @@
      inkscape:document-rotation="0">
     <inkscape:grid
        type="xygrid"
-       id="grid959" />
+       id="grid" />
   </sodipodi:namedview>
-  <defs
-     id="defs5">
+  <defs>
   </defs>
   <g
-     id="g1069"
+     id="pointer"
      transform="translate(15.57112,-0.86255793)">
     <g
-       id="g1061"
        transform="translate(-82.57112,3.3884359)">
       <rect
          style="fill:#ffb900;fill-opacity:1;stroke:#181818;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
          data-poise-outline="stroke"
-         id="rect913"
+         id="accent"
          width="6.1214645"
          height="6.1214645"
          x="78.93926775"
@@ -91,7 +88,7 @@
             C 83.18894491 3.9741229 82.7360211 3.3188079 82 3.3188079
             Z"
          data-poise-outline="stroke"
-         id="path915" />
+         id="body" />
     </g>
   </g>
 </svg>

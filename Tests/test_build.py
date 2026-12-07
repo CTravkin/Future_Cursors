@@ -98,7 +98,8 @@ class DistributionTests(unittest.TestCase):
             expected_dark_copy = [6, 5] if edition == "poise" else [7, 5]
             self.assertEqual(dark["cursors"]["copy"]["hotspots"][0], expected_dark_copy)
             self.assertEqual(light["cursors"]["copy"]["hotspots"][0], [6, 5])
-            self.assertEqual(cursor_hotspots(dark, "up-arrow", [32, 128, 256]), [(16, 9), (64, 35), (128, 70)])
+            expected_up = [(16, 10), (64, 39), (128, 78)] if edition == "poise" else [(16, 9), (64, 35), (128, 70)]
+            self.assertEqual(cursor_hotspots(dark, "up-arrow", [32, 128, 256]), expected_up)
 
     def test_poise_arrow_variants_have_hotspots_at_their_tips(self):
         theme = self.builder.load_theme()

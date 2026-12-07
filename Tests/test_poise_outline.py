@@ -47,8 +47,8 @@ class PoiseOutlineTests(unittest.TestCase):
             original, original_metadata = cursor(1, "context-menu")
             narrower, narrower_metadata = cursor(0.875, "context-menu")
             self.assertEqual(original_metadata, narrower_metadata)
-            self.assertEqual(narrower.find(".//*[@id='path915']").attrib,
-                             original.find(".//*[@id='path915']").attrib)
+            self.assertEqual(narrower.find(".//*[@id='body']").attrib,
+                             original.find(".//*[@id='body']").attrib)
             self.assertGreater(len(narrower.findall(f".//{SVG}path")),
                                len(original.findall(f".//{SVG}path")))
             self.assertEqual([el.get("r") for el in narrower.iter(f"{SVG}circle")], ["6.5", "5.625"])
@@ -63,16 +63,16 @@ class PoiseOutlineTests(unittest.TestCase):
             original_crosshair, original_metadata = cursor(1, "crosshair")
             narrower_crosshair, narrower_metadata = cursor(0.875, "crosshair")
             self.assertEqual(original_metadata, narrower_metadata)
-            self.assertEqual(narrower_crosshair.find(".//*[@id='path1010']").attrib,
-                             original_crosshair.find(".//*[@id='path1010']").attrib)
-            face = narrower_crosshair.find(".//*[@id='path1012']")
-            self.assertEqual(face.get("d"), original_crosshair.find(".//*[@id='path1012']").get("d"))
+            self.assertEqual(narrower_crosshair.find(".//*[@id='top-outline']").attrib,
+                             original_crosshair.find(".//*[@id='top-outline']").attrib)
+            face = narrower_crosshair.find(".//*[@id='top-face']")
+            self.assertEqual(face.get("d"), original_crosshair.find(".//*[@id='top-face']").get("d"))
             self.assertIn("stroke:#f8f7f4", face.get("style", ""))
             self.assertIn("stroke-width:0.25", face.get("style", ""))
 
             zoom, _ = cursor(0.875, "zoom-in")
-            self.assertIn("stroke-width:0.25", zoom.find(".//*[@id='path5340']").get("style", ""))
-            self.assertTrue(zoom.find(".//*[@id='rect5428']").get("d").startswith("M 190.0625 858.375 L 190.9375 858.375"))
+            self.assertIn("stroke-width:0.25", zoom.find(".//*[@id='face']").get("style", ""))
+            self.assertTrue(zoom.find(".//*[@id='plus']").get("d").startswith("M 190.0625 858.375 L 190.9375 858.375"))
 
             for role, expansion in (("pointer", "0.199705"), ("openhand", "0.1594175")):
                 with self.subTest(role=role):
@@ -85,12 +85,12 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(face.get("d"), original_face.get("d"))
                     self.assertIn(f"stroke-width:{expansion}", face.get("style", ""))
 
-            for role, face_id in (("pencil", "path13"), ("color-picker", "path4165")):
+            for role in ("pencil", "color-picker"):
                 with self.subTest(role=role):
                     original_tool, _ = cursor(1, role)
                     narrower_tool, _ = cursor(0.875, role)
-                    face = narrower_tool.find(f".//*[@id='{face_id}']")
-                    self.assertEqual(face.attrib, original_tool.find(f".//*[@id='{face_id}']").attrib)
+                    face = narrower_tool.find(".//*[@id='face']")
+                    self.assertEqual(face.attrib, original_tool.find(".//*[@id='face']").attrib)
                     siblings = next(list(parent) for parent in narrower_tool.iter() if face in list(parent))
                     expanded_edge = siblings[siblings.index(face) + 1]
                     self.assertEqual(expanded_edge.get("fill"), "none")
@@ -116,5 +116,5 @@ class PoiseOutlineTests(unittest.TestCase):
                     _, original_metadata = cursor(1, role)
                     text_cursor, narrower_metadata = cursor(0.875, role)
                     self.assertEqual(original_metadata, narrower_metadata)
-                    self.assertIn(outer_edge, text_cursor.find(".//*[@id='path848']").get("d"))
-                    self.assertIn(inner_edge, text_cursor.find(".//*[@id='path852']").get("d"))
+                    self.assertIn(outer_edge, text_cursor.find(".//*[@id='outline']").get("d"))
+                    self.assertIn(inner_edge, text_cursor.find(".//*[@id='face']").get("d"))

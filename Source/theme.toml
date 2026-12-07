@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.6.2"
-build = 21
+version = "1.6.3"
+build = 22
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -65,15 +65,35 @@ artwork_base = "Poise"
 loader_ramp_from = "original"
 outline_width = 0.875
 
-# Keep the click point on the matching tip for the upright and mirrored forms.
+# Contact points on the Poise canvas at 32 px. Keep these coordinates with
+# their tips, lens centers, palm, or inner corner when positioning the artwork.
 [editions.poise.hotspots_32]
 alias = [6.125, 4.75]
+"all-scroll" = [16, 16]
+bottom_left_corner = [5, 27]
+bottom_right_corner = [27, 27]
+cell = [16, 16]
 center_ptr = [15, 7]
+"color-picker" = [7.875, 24.4375]
 copy = [6.125, 4.75]
+"dnd-no-drop" = [12, 11]
+"down-arrow" = [16, 22.25]
+draft = [8.28125, 24]
 help = [6.125, 4.75]
+"left-arrow" = [9.75, 16]
 "no-drop" = [6.125, 4.75]
+pencil = [6.25, 26]
+pointer = [15, 8.5]
 progress = [6.125, 4.75]
+"right-arrow" = [22.25, 16]
 right_ptr = [25.875, 4.75]
+text = [16.375, 16]
+top_left_corner = [5, 5]
+top_right_corner = [27, 5]
+"up-arrow" = [16, 9.75]
+"vertical-text" = [16, 16.375]
+"zoom-in" = [14, 13.5]
+"zoom-out" = [14, 13.5]
 
 # Keep variant IDs stable so imports in Mousecape retain their identity.
 [[variants]]

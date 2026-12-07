@@ -11,11 +11,10 @@
    height="32"
    version="1.1"
    viewBox="0 0 32 32"
-   id="svg70"
+   id="cursor"
    sodipodi:docname="progress-08.svg"
    inkscape:version="1.0.2 (e86c870879, 2021-01-15, custom)">
-  <metadata
-     id="metadata74">
+  <metadata>
     <rdf:RDF>
       <cc:Work
          rdf:about="">
@@ -37,7 +36,7 @@
      inkscape:pageshadow="2"
      inkscape:window-width="1920"
      inkscape:window-height="957"
-     id="namedview72"
+     id="namedview"
      showgrid="true"
      inkscape:zoom="16.904271"
      inkscape:cx="15.132341"
@@ -45,16 +44,14 @@
      inkscape:window-x="0"
      inkscape:window-y="40"
      inkscape:window-maximized="1"
-     inkscape:current-layer="svg70"
+     inkscape:current-layer="cursor"
      inkscape:document-rotation="0">
     <inkscape:grid
-       type="xygrid"
-       id="grid899" />
+       type="xygrid" />
   </sodipodi:namedview>
-  <defs
-     id="defs38">
+  <defs>
     <linearGradient
-       id="f"
+       id="gradient-amber"
        x1="17.871"
        x2="17.871"
        y1="7.6685"
@@ -63,15 +60,13 @@
        gradientUnits="userSpaceOnUse">
       <stop
          stop-color="#FBB114"
-         offset="0"
-         id="stop8" />
+         offset="0" />
       <stop
          stop-color="#FF9508"
-         offset="1"
-         id="stop10" />
+         offset="1" />
     </linearGradient>
     <linearGradient
-       id="e"
+       id="gradient-coral"
        x1="23.954"
        x2="23.954"
        y1="8.6099"
@@ -80,15 +75,13 @@
        gradientUnits="userSpaceOnUse">
       <stop
          stop-color="#FF645D"
-         offset="0"
-         id="stop13" />
+         offset="0" />
       <stop
          stop-color="#FF4332"
-         offset="1"
-         id="stop15" />
+         offset="1" />
     </linearGradient>
     <linearGradient
-       id="d"
+       id="gradient-violet"
        x1="20.127"
        x2="20.127"
        y1="19.205"
@@ -97,15 +90,13 @@
        gradientUnits="userSpaceOnUse">
       <stop
          stop-color="#CA70E1"
-         offset="0"
-         id="stop18" />
+         offset="0" />
       <stop
          stop-color="#B452CB"
-         offset="1"
-         id="stop20" />
+         offset="1" />
     </linearGradient>
     <linearGradient
-       id="c"
+       id="gradient-blue"
        x1="16.36"
        x2="16.36"
        y1="17.893"
@@ -114,15 +105,13 @@
        gradientUnits="userSpaceOnUse">
       <stop
          stop-color="#14ADF6"
-         offset="0"
-         id="stop23" />
+         offset="0" />
       <stop
          stop-color="#1191F4"
-         offset="1"
-         id="stop25" />
+         offset="1" />
     </linearGradient>
     <linearGradient
-       id="b"
+       id="gradient-green"
        x1="13.308"
        x2="13.308"
        y1="13.619"
@@ -131,15 +120,13 @@
        gradientUnits="userSpaceOnUse">
       <stop
          stop-color="#52CF30"
-         offset="0"
-         id="stop28" />
+         offset="0" />
       <stop
          stop-color="#3BBD1C"
-         offset="1"
-         id="stop30" />
+         offset="1" />
     </linearGradient>
     <linearGradient
-       id="a"
+       id="gradient-yellow"
        x1="11.766"
        x2="11.766"
        y1="9.377"
@@ -148,15 +135,13 @@
        gradientUnits="userSpaceOnUse">
       <stop
          stop-color="#FFD305"
-         offset="0"
-         id="stop33" />
+         offset="0" />
       <stop
          stop-color="#FDCF01"
-         offset="1"
-         id="stop35" />
+         offset="1" />
     </linearGradient>
     <linearGradient
-       id="a-3"
+       id="gradient-amber-2"
        gradientTransform="matrix(-0.14551307,0.54306217,-0.51945469,-0.13918746,34.78524,16.195813)"
        gradientUnits="userSpaceOnUse"
        x1="17.871185"
@@ -165,15 +150,13 @@
        y2="17.89324">
       <stop
          offset="0"
-         stop-color="#fbb114"
-         id="stop2" />
+         stop-color="#fbb114" />
       <stop
          offset="1"
-         stop-color="#ff9508"
-         id="stop4" />
+         stop-color="#ff9508" />
     </linearGradient>
     <linearGradient
-       id="b-6"
+       id="gradient-coral-2"
        gradientTransform="matrix(-0.13367443,0.49887978,-0.56545924,-0.15151435,34.78524,16.195813)"
        gradientUnits="userSpaceOnUse"
        x1="23.954397"
@@ -182,15 +165,13 @@
        y2="19.256279">
       <stop
          offset="0"
-         stop-color="#ff645d"
-         id="stop7" />
+         stop-color="#ff645d" />
       <stop
          offset="1"
-         stop-color="#ff4332"
-         id="stop9" />
+         stop-color="#ff4332" />
     </linearGradient>
     <linearGradient
-       id="c-7"
+       id="gradient-violet-2"
        gradientTransform="matrix(-0.15618187,0.58287867,-0.48397067,-0.12967955,34.78524,16.195813)"
        gradientUnits="userSpaceOnUse"
        x1="20.12693"
@@ -199,15 +180,13 @@
        y2="29.033293">
       <stop
          offset="0"
-         stop-color="#ca70e1"
-         id="stop12" />
+         stop-color="#ca70e1" />
       <stop
          offset="1"
-         stop-color="#b452cb"
-         id="stop14" />
+         stop-color="#b452cb" />
     </linearGradient>
     <linearGradient
-       id="d-5"
+       id="gradient-blue-2"
        gradientTransform="matrix(-0.14551307,0.54306217,-0.51945471,-0.13918747,34.78524,16.195813)"
        gradientUnits="userSpaceOnUse"
        x1="16.359619"
@@ -216,15 +195,13 @@
        y2="28.117949">
       <stop
          offset="0"
-         stop-color="#14adf6"
-         id="stop17" />
+         stop-color="#14adf6" />
       <stop
          offset="1"
-         stop-color="#1191f4"
-         id="stop19" />
+         stop-color="#1191f4" />
     </linearGradient>
     <linearGradient
-       id="e-3"
+       id="gradient-green-2"
        gradientTransform="matrix(-0.13367443,0.49887978,-0.56545924,-0.15151435,34.78524,16.195813)"
        gradientUnits="userSpaceOnUse"
        x1="13.307998"
@@ -233,15 +210,13 @@
        y2="24.265087">
       <stop
          offset="0"
-         stop-color="#52cf30"
-         id="stop22" />
+         stop-color="#52cf30" />
       <stop
          offset="1"
-         stop-color="#3bbd1c"
-         id="stop24" />
+         stop-color="#3bbd1c" />
     </linearGradient>
     <linearGradient
-       id="f-5"
+       id="gradient-yellow-2"
        gradientTransform="matrix(-0.15618187,0.58287867,-0.48397067,-0.12967955,34.78524,16.195813)"
        gradientUnits="userSpaceOnUse"
        x1="11.765563"
@@ -250,25 +225,22 @@
        y2="19.205147">
       <stop
          offset="0"
-         stop-color="#ffd305"
-         id="stop27" />
+         stop-color="#ffd305" />
       <stop
          offset="1"
-         stop-color="#fdcf01"
-         id="stop29" />
+         stop-color="#fdcf01" />
     </linearGradient>
   </defs>
-  <g transform="translate(5.7897714234 4.75) rotate(-23.203402062) translate(-15 -7)">
+  <g id="arrow" transform="translate(5.7897714234 4.75) rotate(-23.203402062) translate(-15 -7)">
   <g
-     id="g1069"
+     id="pointer"
      transform="translate(15.57112,-0.86255793)">
     <g
-       id="g1061"
        transform="translate(-82.57112,3.3884359)">
       <rect
          style="fill:#646464;fill-opacity:1;stroke:#f8f7f4;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
          data-poise-outline="stroke"
-         id="rect913"
+         id="accent"
          width="6.1214645"
          height="6.1214645"
          x="78.93926775"
@@ -292,7 +264,7 @@
             C 83.18894491 3.9741229 82.7360211 3.3188079 82 3.3188079
             Z"
          data-poise-outline="stroke"
-         id="path915" />
+         id="body" />
     </g>
   </g>
   </g>
@@ -301,177 +273,178 @@
      height="24"
      fill="none"
      opacity="0.2"
-     id="rect46"
      x="-0.93554997"
      y="1" />
-  <g
-     id="g1885"
-     transform="matrix(0.19330432,0,0,0.19330432,6.7584708,-181.53544)"
-     style="fill:#646464;fill-opacity:1">
-    <path
-       id="path1875"
-       style="opacity:1;fill:#646464;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
-       sodipodi:nodetypes="ccccc" />
+  <g id="spinner" transform="translate(0.875 2.0390625) scale(0.875)">
     <g
-       id="g1881"
-       transform="translate(24.571723)"
+       id="cell-top-left"
+       transform="matrix(0.19330432,0,0,0.19330432,6.7584708,-181.53544)"
        style="fill:#646464;fill-opacity:1">
-      <rect
-         style="fill:#646464;fill-opacity:1;stroke-width:3.1048"
-         id="rect1877"
-         width="13"
-         height="13"
-         x="32.256031"
-         y="1030.3884" />
-      <rect
-         style="fill:#646464;fill-opacity:1;stroke-width:3.1048"
-         id="rect1879"
-         width="13"
-         height="13"
-         x="45.256031"
-         y="1030.3884" />
+      <path
+         id="cell-top-left-top"
+         style="opacity:1;fill:#646464;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
+         sodipodi:nodetypes="ccccc" />
+      <g
+         id="cell-top-left-sides"
+         transform="translate(24.571723)"
+         style="fill:#646464;fill-opacity:1">
+        <rect
+           style="fill:#646464;fill-opacity:1;stroke-width:3.1048"
+           id="cell-top-left-left"
+           width="13"
+           height="13"
+           x="32.256031"
+           y="1030.3884" />
+        <rect
+           style="fill:#646464;fill-opacity:1;stroke-width:3.1048"
+           id="cell-top-left-right"
+           width="13"
+           height="13"
+           x="45.256031"
+           y="1030.3884" />
+      </g>
+      <path
+         id="cell-top-left-bottom"
+         style="opacity:1;fill:#646464;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
+         sodipodi:nodetypes="ccccc" />
     </g>
-    <path
-       id="path1883"
-       style="opacity:1;fill:#646464;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
-       sodipodi:nodetypes="ccccc" />
-  </g>
-  <g
-     id="g1897"
-     transform="matrix(0.19330432,0,0,0.19330432,12.245515,-181.53544)"
-     style="fill:#787878;fill-opacity:1">
-    <path
-       id="path1887"
-       style="opacity:1;fill:#787878;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
-       sodipodi:nodetypes="ccccc" />
     <g
-       id="g1893"
-       transform="translate(24.571723)"
+       id="cell-top-right"
+       transform="matrix(0.19330432,0,0,0.19330432,12.245515,-181.53544)"
        style="fill:#787878;fill-opacity:1">
-      <rect
-         style="fill:#787878;fill-opacity:1;stroke-width:3.1048"
-         id="rect1889"
-         width="13"
-         height="13"
-         x="32.256031"
-         y="1030.3884" />
-      <rect
-         style="fill:#787878;fill-opacity:1;stroke-width:3.1048"
-         id="rect1891"
-         width="13"
-         height="13"
-         x="45.256031"
-         y="1030.3884" />
+      <path
+         id="cell-top-right-top"
+         style="opacity:1;fill:#787878;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
+         sodipodi:nodetypes="ccccc" />
+      <g
+         id="cell-top-right-sides"
+         transform="translate(24.571723)"
+         style="fill:#787878;fill-opacity:1">
+        <rect
+           style="fill:#787878;fill-opacity:1;stroke-width:3.1048"
+           id="cell-top-right-left"
+           width="13"
+           height="13"
+           x="32.256031"
+           y="1030.3884" />
+        <rect
+           style="fill:#787878;fill-opacity:1;stroke-width:3.1048"
+           id="cell-top-right-right"
+           width="13"
+           height="13"
+           x="45.256031"
+           y="1030.3884" />
+      </g>
+      <path
+         id="cell-top-right-bottom"
+         style="opacity:1;fill:#787878;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
+         sodipodi:nodetypes="ccccc" />
     </g>
-    <path
-       id="path1895"
-       style="opacity:1;fill:#787878;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
-       sodipodi:nodetypes="ccccc" />
-  </g>
-  <g
-     id="g1933"
-     transform="matrix(0.19330432,0,0,0.19330432,14.989037,-177.02121)"
-     style="fill:#8c8c8c;fill-opacity:1">
-    <path
-       id="path1923"
-       style="opacity:1;fill:#8c8c8c;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
-       sodipodi:nodetypes="ccccc" />
     <g
-       id="g1929"
-       transform="translate(24.571723)"
+       id="cell-right"
+       transform="matrix(0.19330432,0,0,0.19330432,14.989037,-177.02121)"
        style="fill:#8c8c8c;fill-opacity:1">
-      <rect
-         style="fill:#8c8c8c;fill-opacity:1;stroke-width:3.1048"
-         id="rect1925"
-         width="13"
-         height="13"
-         x="32.256031"
-         y="1030.3884" />
-      <rect
-         style="fill:#8c8c8c;fill-opacity:1;stroke-width:3.1048"
-         id="rect1927"
-         width="13"
-         height="13"
-         x="45.256031"
-         y="1030.3884" />
+      <path
+         id="cell-right-top"
+         style="opacity:1;fill:#8c8c8c;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
+         sodipodi:nodetypes="ccccc" />
+      <g
+         id="cell-right-sides"
+         transform="translate(24.571723)"
+         style="fill:#8c8c8c;fill-opacity:1">
+        <rect
+           style="fill:#8c8c8c;fill-opacity:1;stroke-width:3.1048"
+           id="cell-right-left"
+           width="13"
+           height="13"
+           x="32.256031"
+           y="1030.3884" />
+        <rect
+           style="fill:#8c8c8c;fill-opacity:1;stroke-width:3.1048"
+           id="cell-right-right"
+           width="13"
+           height="13"
+           x="45.256031"
+           y="1030.3884" />
+      </g>
+      <path
+         id="cell-right-bottom"
+         style="opacity:1;fill:#8c8c8c;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
+         sodipodi:nodetypes="ccccc" />
     </g>
-    <path
-       id="path1931"
-       style="opacity:1;fill:#8c8c8c;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
-       sodipodi:nodetypes="ccccc" />
-  </g>
-  <g
-     id="g1957"
-     transform="matrix(0.19330432,0,0,0.19330432,12.245515,-172.50698)"
-     style="fill:#a0a0a0;fill-opacity:1">
-    <path
-       id="path1947"
-       style="opacity:1;fill:#a0a0a0;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
-       sodipodi:nodetypes="ccccc" />
     <g
-       id="g1953"
-       transform="translate(24.571723)"
+       id="cell-bottom-right"
+       transform="matrix(0.19330432,0,0,0.19330432,12.245515,-172.50698)"
        style="fill:#a0a0a0;fill-opacity:1">
-      <rect
-         style="fill:#a0a0a0;fill-opacity:1;stroke-width:3.1048"
-         id="rect1949"
-         width="13"
-         height="13"
-         x="32.256031"
-         y="1030.3884" />
-      <rect
-         style="fill:#a0a0a0;fill-opacity:1;stroke-width:3.1048"
-         id="rect1951"
-         width="13"
-         height="13"
-         x="45.256031"
-         y="1030.3884" />
+      <path
+         id="cell-bottom-right-top"
+         style="opacity:1;fill:#a0a0a0;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
+         sodipodi:nodetypes="ccccc" />
+      <g
+         id="cell-bottom-right-sides"
+         transform="translate(24.571723)"
+         style="fill:#a0a0a0;fill-opacity:1">
+        <rect
+           style="fill:#a0a0a0;fill-opacity:1;stroke-width:3.1048"
+           id="cell-bottom-right-left"
+           width="13"
+           height="13"
+           x="32.256031"
+           y="1030.3884" />
+        <rect
+           style="fill:#a0a0a0;fill-opacity:1;stroke-width:3.1048"
+           id="cell-bottom-right-right"
+           width="13"
+           height="13"
+           x="45.256031"
+           y="1030.3884" />
+      </g>
+      <path
+         id="cell-bottom-right-bottom"
+         style="opacity:1;fill:#a0a0a0;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
+         sodipodi:nodetypes="ccccc" />
     </g>
-    <path
-       id="path1955"
-       style="opacity:1;fill:#a0a0a0;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
-       sodipodi:nodetypes="ccccc" />
-  </g>
-  <g
-     id="g1170"
-     transform="matrix(0.11,0,0,0.11,12.575424,-86.129697)"
-     style="fill:#b4b4b4;fill-opacity:1">
-    <path
-       id="path1160"
-       style="opacity:1;fill:#b4b4b4;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
-       sodipodi:nodetypes="ccccc" />
     <g
-       id="g1166"
-       transform="translate(24.571723)"
+       id="cell-seed"
+       transform="matrix(0.11,0,0,0.11,12.575424,-86.129697)"
        style="fill:#b4b4b4;fill-opacity:1">
-      <rect
-         style="fill:#b4b4b4;fill-opacity:1;stroke-width:3.1048"
-         id="rect1162"
-         width="13"
-         height="13"
-         x="32.256031"
-         y="1030.3884" />
-      <rect
-         style="fill:#b4b4b4;fill-opacity:1;stroke-width:3.1048"
-         id="rect1164"
-         width="13"
-         height="13"
-         x="45.256031"
-         y="1030.3884" />
+      <path
+         id="cell-seed-top"
+         style="opacity:1;fill:#b4b4b4;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1030.3884 12.999981,-8.5 13.000017,8.5 -13.000017,8.5 z"
+         sodipodi:nodetypes="ccccc" />
+      <g
+         id="cell-seed-sides"
+         transform="translate(24.571723)"
+         style="fill:#b4b4b4;fill-opacity:1">
+        <rect
+           style="fill:#b4b4b4;fill-opacity:1;stroke-width:3.1048"
+           id="cell-seed-left"
+           width="13"
+           height="13"
+           x="32.256031"
+           y="1030.3884" />
+        <rect
+           style="fill:#b4b4b4;fill-opacity:1;stroke-width:3.1048"
+           id="cell-seed-right"
+           width="13"
+           height="13"
+           x="45.256031"
+           y="1030.3884" />
+      </g>
+      <path
+         id="cell-seed-bottom"
+         style="opacity:1;fill:#b4b4b4;fill-opacity:1;stroke-width:2.98558"
+         d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
+         sodipodi:nodetypes="ccccc" />
     </g>
-    <path
-       id="path1168"
-       style="opacity:1;fill:#b4b4b4;fill-opacity:1;stroke-width:2.98558"
-       d="m 56.827754,1043.3884 12.999981,8.5 13.000017,-8.5 -13.000017,-8.5 z"
-       sodipodi:nodetypes="ccccc" />
   </g>
 </svg>
