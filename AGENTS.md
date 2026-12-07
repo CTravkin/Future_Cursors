@@ -17,9 +17,8 @@ only when Constantine selects it for publication.
   and preserve the upstream and fork attribution in [NOTICE](NOTICE) and the
   package credits.
 - Preserve authored accents unless a palette change is approved. Legacy has
-  one accent across the segments of each loading animation. Legacy Graphite
-  and Legacy Dark share the author's `#646464`, including their matching
-  pointer accents. Preserve the six lightness steps in Original loaders.
+  one accent across the segments and frames of each loading animation.
+  Preserve the six lightness steps in Original loaders.
 
 ## Files
 
@@ -131,24 +130,29 @@ the Mousecape file format; applying a cape requires Mousecape.
 
 ### Versioning
 
-`[release]` in `Source/theme.toml` owns the shared version and increasing
-integer build number. Constantine assigns the major version. Increase the
-minor version for a meaningful capability and the patch part for fixes and
-maintenance. Reset lower version parts when a higher part increases. Increase
-the build number for a new versioned source build. Unchanged rebuilds, docs
-and preview-only corrections, and SVG studies without a package build keep
-the current version.
-Use draft IDs and Git for these studies. Use `X.Y.Z (N)` for versioned commit
-prefixes. Use `X.Y.Z` for the tag and `Future Cursors X.Y.Z (build N)` for the
-release title. Read the manifest and current tags before assigning numbers.
+- All editions and platforms share `X.Y.Z (build N)` from `[release]` in
+  `Source/theme.toml`. Read the manifest and existing tags before assigning
+  numbers.
+- Constantine assigns `X`. Increase `Y` for a meaningful capability and
+  `Z` for fixes, polish, debugging, or maintenance. Reset `Y` and `Z` when
+  `X` increases, and reset `Z` when `Y` increases.
+- For a new versioned source revision, increase `N` by one and advance the
+  appropriate version part before committing or packaging it. Keep `N`
+  increasing across major and minor versions. Within the same `X.Y`, each
+  new `N` advances `Z`.
+- Keep the version and build for unchanged verification rebuilds,
+  documentation and preview-only corrections, and SVG studies without a
+  package build. Use draft IDs and Git to track those studies.
+- Start version-changing commits with `X.Y.Z (N)`. Use tag `X.Y.Z` and
+  release title `Future Cursors X.Y.Z (build N)`. Verify the archive names
+  and shipped `Credits.txt` against the manifest. Preserve published tags
+  and their original archives.
 
 ### Delivery
 
 1. Prepare the versioned candidate on `main` and reconcile the packages,
-   previews, and both READMEs. Have Vera independently test the candidate and
-   the complete package set, and Kara independently review the changes and
-   release workflow. Fix findings and recheck affected areas on the final
-   candidate.
+   previews, and both READMEs. Verify the complete package set and release
+   workflow. Resolve findings and recheck affected areas on the final candidate.
 2. Open a PR from `main` into `release` and merge it on GitHub. Verify the
    merge commit's GitHub signature and confirm that its tree matches the
    checked candidate. Tag that commit with the manifest version.
