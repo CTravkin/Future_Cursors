@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import tarfile
@@ -108,13 +109,15 @@ class PoiseOutlineTests(unittest.TestCase):
             self.assertEqual(narrower_edge.get("stroke-width"), "0.25")
             self.assertEqual(original_edge.get("d"), narrower_edge.get("d"))
 
-            for role, outer_edge, inner_edge in (
-                ("text", "L 272.1875 166 L 272.1875 177", "H 273.9375 V 178"),
-                ("vertical-text", "L 302 170.8125 L 313 170.8125", "V 169.9375 H 314"),
+            for role, outer_edge, inner_edge, hotspot in (
+                ("text", "L 272.1875 166.5 L 272.1875 176.5", "H 273.9375 V 177.5", (16.375, 16)),
+                ("vertical-text", "L 302 170.8125 L 313 170.8125", "V 169.9375 H 314", (16, 16.375)),
             ):
                 with self.subTest(role=role):
                     _, original_metadata = cursor(1, role)
                     text_cursor, narrower_metadata = cursor(0.875, role)
                     self.assertEqual(original_metadata, narrower_metadata)
+                    entry, = json.loads(narrower_metadata)
+                    self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), hotspot)
                     self.assertIn(outer_edge, text_cursor.find(".//*[@id='outline']").get("d"))
                     self.assertIn(inner_edge, text_cursor.find(".//*[@id='face']").get("d"))

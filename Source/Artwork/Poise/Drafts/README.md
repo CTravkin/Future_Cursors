@@ -97,7 +97,8 @@ when inspecting cursor swaps, and check the full canvas for placement.
   a visible gap around the dot.
 - Keep each text hotspot on its insertion axis. At 32 px the axis is 0.375 px
   toward the center of the next pixel to concentrate the 0.875 px strip in one
-  pixel. The endcaps stay centered along the axis.
+  pixel. The upright I-beam's endcaps sit at y = 8 and 24, giving raster-aligned
+  edges at 32 and 48 px with the insertion point still at (16.375, 16).
 - Align the resize bar to the edge it controls. The corner cursors use
   x = 5 or 27 and y = 5 or 27, one pixel inside the outer corner.
 - Balance the painted bounds of the hand and tool cursors. Use the fingertip,
