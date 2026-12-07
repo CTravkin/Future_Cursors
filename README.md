@@ -35,7 +35,7 @@ This edition is based on [yeyushengfan258's original repository](https://github.
 
 | Platform | Format | Per theme | Cursor sizes |
 | --- | --- | --- | --- |
-| Linux | Xcursor | 47 cursors, 66 aliases | Nominal sizes 24, 30, 36, 48 with frames at 32, 40, 48, 64 px, respectively |
+| Linux | Xcursor and KDE SVG | 47 cursors, 66 aliases in each format | Scalable SVG. Xcursor nominal sizes 24, 30, 36, and 48 with frames at 32, 40, 48, and 64 px |
 | Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px and 9 animated sizes from 32 to 144 px |
 | macOS | Mousecape `.cape` | 44 role mappings for 36 cursors | 32 px (1×) and 64 px (2×) |
 
@@ -52,6 +52,8 @@ In [Releases](https://github.com/CTravkin/Future_Cursors/releases), choose the a
 1. Download and extract `Future_Original_Linux_X.Y.Z.tar.gz` or `Future_Legacy_Linux_X.Y.Z.tar.gz`.
 2. Copy the theme folder inside the edition folder, such as `Future` or `Future-Legacy`, into `~/.local/share/icons/`. Create the `icons` folder if needed.
 3. Select the cursor theme in your desktop settings. On GNOME, use GNOME Tweaks.
+
+Each theme includes scalable SVG cursors for Plasma 6.2 or later on Wayland and Xcursor files for applications and desktops that use them. Extract the archive on Linux to preserve its symbolic links.
 
 #### Windows
 

@@ -131,6 +131,7 @@ class InkscapeFrames:
         working.mkdir()
         profile = working / "profile"
         profile.mkdir()
+        self.svg_sources = {}
         self.outputs = {}
         commands = []
         for index, (filename, sizes) in enumerate(sorted(plan.items())):
@@ -138,6 +139,7 @@ class InkscapeFrames:
             svg_name = f"{source_id}.svg"
             source = overrides.get(filename, artwork / filename) if overrides else artwork / filename
             target = working / svg_name
+            self.svg_sources[filename] = target
             needs_accent = variant and "accent" in variant
             needs_ramp = ramp and filename.startswith(("wait-", "progress-"))
             if needs_accent or needs_ramp:
@@ -207,18 +209,18 @@ def pack(archive, stage, aliases):
                     stream.writestr(member, path.read_bytes())
         return
 
+    files = {path.relative_to(stage).as_posix(): path for path in paths if path.is_file()}
     with archive.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
         with tarfile.open(fileobj=compressed, mode="w") as stream:
-            for path in paths:
-                name = path.relative_to(stage).as_posix()
+            for name in sorted(files.keys() | aliases.keys()):
+                member = tarfile.TarInfo(name)
                 if name in aliases:
-                    member = tarfile.TarInfo(name)
                     member.type = tarfile.SYMTYPE
                     member.mode = 0o777
                     member.linkname = aliases[name]
                     stream.addfile(member)
-                elif path.is_file():
-                    member = tarfile.TarInfo(name)
+                else:
+                    path = files[name]
                     member.mode = 0o644
                     member.size = path.stat().st_size
                     with path.open("rb") as file:
@@ -273,7 +275,8 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
                 ramp = edition_loader_ramp(theme, edition, variant)
                 render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides, ramp)
                 for platform, adapter in adapters.items():
-                    links = adapter.build_variant(edition_config, variant, artwork, stages[platform], render)
+                    options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}
+                    links = adapter.build_variant(edition_config, variant, artwork, stages[platform], render, **options)
                     if links:
                         aliases[platform].update({f"{edition_name}/{name}": target for name, target in links.items()})
 
