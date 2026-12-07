@@ -31,3 +31,5 @@ Drafts 02–04 keep the mirrored tip and reduce its radius from 1.58 px to 1.24 
 | [02](center-ptr-02.svg) | 43.5° | 0.02 px |
 | [03](center-ptr-03.svg) | 45° | 0.39 px |
 | [04](center-ptr-04.svg) | 46.5° | 0.75 px |
+
+[02a](center-ptr-02a.svg), [03a](center-ptr-03a.svg), and [04a](center-ptr-04a.svg) mirror the lower contour around x = 15 and center the accent on the same axis. They keep the crown, straight sides, and hotspot of their respective drafts.
