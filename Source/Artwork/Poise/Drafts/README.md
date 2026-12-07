@@ -57,3 +57,5 @@ These variants widen the 02a flanks around the original apex. They keep its heig
 | [01](center-ptr-02a-spread-01.svg) | 0.15 px | 44.48° |
 | [02](center-ptr-02a-spread-02.svg) | 0.30 px | 45.44° |
 | [03](center-ptr-02a-spread-03.svg) | 0.45 px | 46.41° |
+
+[03a](center-ptr-02a-spread-03a.svg) and [03b](center-ptr-02a-spread-03b.svg) reduce the arc lift in draft 03 from 0.45 px to 0.38 px and 0.32 px. Both keep the same flanks, outer corners, and accent and soften the inner joins into the lower arc.
