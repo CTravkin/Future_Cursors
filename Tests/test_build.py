@@ -88,16 +88,27 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(legacy["col-resize"]["hotspots"][-1], [31, 32])
         self.assertEqual(legacy["row-resize"]["hotspots"][-1], [32, 31])
 
-    def test_shared_hotspots_follow_the_pointer_tips_in_both_editions(self):
+    def test_shared_hotspots_follow_the_pointer_tips(self):
         theme = self.builder.load_theme()
         from Windows.build import cursor_hotspots
 
         for edition in theme["editions"]:
             dark = self.builder.edition_theme(theme, edition, "Black")
             light = self.builder.edition_theme(theme, edition, "Amber")
-            self.assertEqual(dark["cursors"]["copy"]["hotspots"][0], [7, 5])
+            expected_dark_copy = [6, 5] if edition == "poise" else [7, 5]
+            self.assertEqual(dark["cursors"]["copy"]["hotspots"][0], expected_dark_copy)
             self.assertEqual(light["cursors"]["copy"]["hotspots"][0], [6, 5])
             self.assertEqual(cursor_hotspots(dark, "up-arrow", [32, 128, 256]), [(16, 9), (64, 35), (128, 70)])
+
+    def test_poise_round_badge_roles_share_the_default_hotspot(self):
+        theme = self.builder.load_theme()
+        roles = ("default", "alias", "context-menu", "copy", "help", "no-drop")
+        for artwork in {variant["artwork"] for variant in theme["variants"]}:
+            cursors = self.builder.edition_theme(theme, "poise", artwork)["cursors"]
+            for role in roles:
+                with self.subTest(artwork=artwork, role=role):
+                    self.assertEqual(cursors[role]["hotspot_32"], [6.125, 4.75])
+                    self.assertEqual(cursors[role]["hotspots"], cursors["default"]["hotspots"])
 
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:

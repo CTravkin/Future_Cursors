@@ -14,7 +14,7 @@
    id="svg30"
    sodipodi:docname="alias.svg"
    inkscape:version="1.0.1 (3bc2e813f5, 2020-09-07)">
-  <metadata
+ <metadata
      id="metadata34">
     <rdf:RDF>
       <cc:Work
@@ -26,86 +26,45 @@
       </cc:Work>
     </rdf:RDF>
   </metadata>
-  <sodipodi:namedview
-     pagecolor="#ffffff"
-     bordercolor="#666666"
-     borderopacity="1"
-     objecttolerance="10"
-     gridtolerance="10"
-     guidetolerance="10"
-     inkscape:pageopacity="0"
-     inkscape:pageshadow="2"
-     inkscape:window-width="1920"
-     inkscape:window-height="932"
-     id="namedview32"
-     showgrid="true"
-     inkscape:zoom="23.90625"
-     inkscape:cx="18.053449"
-     inkscape:cy="16.735069"
-     inkscape:window-x="0"
-     inkscape:window-y="36"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="svg30"
-     inkscape:document-rotation="0">
-    <inkscape:grid
-       type="xygrid"
-       id="grid859" />
-  </sodipodi:namedview>
-  <defs
-     id="defs8">
-  </defs>
-  <rect
-     width="24"
-     height="24"
-     fill="none"
-     opacity="0.2"
-     id="rect20"
-     x="-0.93554997"
-     y="1" />
+  <g transform="translate(5.7897714234 4.75) rotate(-23.203402062) translate(-15 -7)">
   <g
-     id="g939"
-     transform="translate(0.26235049,-2.0424479)">
+     id="g1069"
+     transform="translate(15.57112,-0.86255793)">
     <g
-       id="g933"
-       transform="translate(15.967328,-0.57951136)">
-      <g
-         id="g919"
-         transform="translate(7.3111176,3.5925632)">
-        <rect
-           style="opacity:1;fill:#646464;fill-opacity:1;stroke:#151515;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-           id="rect913"
-           width="5.9014645"
-           height="5.9014645"
-           x="-5.9491429"
-           y="17.154594"
-           ry="1.5599623"
-           transform="rotate(27.270042)" />
-        <path
-           style="fill:#ffffff;fill-opacity:1;stroke:#151515;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-           d="m -16.517958,3.5623084 c -1.328055,0.3438602 -1.517416,1.7343351 -1.517416,2.9271351 V 17.087743 c 0,0 -0.177699,1.93801 1.676348,1.966575 1.854047,0.02857 2.770629,-3.532454 4.260962,-3.753347 1.490333,-0.220894 3.7119015,1.297052 4.9462435,0.201927 0.639153,-0.567065 1.002195,-1.468941 0.201228,-2.55543 C -7.6213665,12.037581 -13.21084,5.5610413 -13.21084,5.5610413 -14.904101,3.7316231 -15.667137,3.3966281 -16.517958,3.5623084 Z"
-           id="path915"
-           sodipodi:nodetypes="cscssascc" />
-      </g>
+       id="g1061"
+       transform="translate(-82.57112,3.3884359)">
+      <rect
+         style="fill:#646464;fill-opacity:1;stroke:#151515;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="rect913"
+         width="6.1214645"
+         height="6.1214645"
+         x="78.93926775"
+         y="14.31438766"
+         ry="1.5599623"
+         transform="rotate(45 82 17.37511991)" />
+      <path
+         style="fill:#ffffff;fill-opacity:1;stroke:#151515;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="M 82 3.3188079
+            C 81.2639789 3.3188079 80.81105509 3.9741229 80.55588486 4.5693819
+            L 77.97073477 10.6
+            C 77.46347419 11.7833333 76.87459511 12.9666667 76.40770879 14.15
+            C 76.09046836 14.9540526 75.81790158 15.6547188 75.64301612 16.123846
+            C 75.40110305 16.7727735 75.34257227 18.008786 76.69867891 18.5000535
+            C 78.45070623 19.1347485 80.43859601 16.207326 82 16.207326
+            C 83.56140399 16.207326 85.54929377 19.1347485 87.30132109 18.5000535
+            C 88.65742773 18.008786 88.59889695 16.7727735 88.35698388 16.123846
+            C 88.18209842 15.6547188 87.90953164 14.9540526 87.59229121 14.15
+            C 87.12540489 12.9666667 86.53652581 11.7833333 86.02926523 10.6
+            L 83.44411514 4.5693819
+            C 83.18894491 3.9741229 82.7360211 3.3188079 82 3.3188079
+            Z"
+         id="path915" />
     </g>
   </g>
-  <g
-     id="g964"
-     transform="translate(-14.500025,-11.000023)">
-    <circle
-       style="fill:#151515;fill-opacity:1;stroke:none;stroke-width:2.16665;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       id="circle1078"
-       cx="36"
-       cy="34.500023"
-       r="6.4999752" />
-    <circle
-       style="fill:#646464;fill-opacity:1;stroke:none;stroke-width:1.83333;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       id="path1019"
-       cx="36"
-       cy="34.5"
-       r="5.5" />
-    <path
-       id="rect1135"
-       style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-       d="m 37,31 v 2 h -2 c -2,0 -4,3.5 -1,5.5 V 36 c 0,-1 1,-1 1,-1 h 2 v 2 l 3.5,-3 z" />
   </g>
+ <g transform="translate(0 -1)">
+  <circle cx="21.5" cy="23.5" r="6.5" fill="#151515"/>
+  <circle cx="21.5" cy="23.5" r="5.5" fill="#646464"/>
+  <path d="m 37,31 v 2 h -2 c -2,0 -4,3.5 -1,5.5 V 36 c 0,-1 1,-1 1,-1 h 2 v 2 l 3.5,-3 z" fill="#fff" transform="translate(-14.5 -11)"/>
+ </g>
 </svg>

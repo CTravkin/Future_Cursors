@@ -64,6 +64,13 @@ name = "Poise"
 artwork_base = "Poise"
 loader_ramp_from = "original"
 
+# The reworked arrow keeps the same click position when a round badge appears.
+[editions.poise.hotspots_32]
+alias = [6.125, 4.75]
+copy = [6.125, 4.75]
+help = [6.125, 4.75]
+"no-drop" = [6.125, 4.75]
+
 # Keep variant IDs stable so imports in Mousecape retain their identity.
 [[variants]]
 id = "amber"

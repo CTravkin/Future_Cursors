@@ -83,3 +83,5 @@ The copy studies pair the x = 4.50 pointer with a 13 px circular badge. The plus
 | [03](copy-03b-badge-03.svg) | (21.5, 21.5) | (6.125, 5.75) | 4, 4, 4, 4 px | 0.25 px |
 
 At 32 and 48 px, draft 03 joins the pointer and badge at half opacity. Draft 02 keeps the pointer and badge separate at all 21 checked sizes.
+
+Poise uses the x = 4.50 pointer and badge layout 02 for `default`, `alias`, `context-menu`, `copy`, `help`, and `no-drop` across its four artwork palettes. These roles share the (6.125, 4.75) hotspot.
