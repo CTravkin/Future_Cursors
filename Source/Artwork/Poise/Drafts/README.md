@@ -23,3 +23,11 @@ The Amber default-pointer drafts share a 32 × 32 canvas, a 1 px outline, and th
 ## Centered pointer
 
 [Centered pointer draft 01](center-ptr-01.svg) uses the [Future Original centered pointer](../../Future%20Original/Amber/center_ptr.svg). It mirrors the tightened tip curve around x = 15 on the 32 px canvas. The contour transitions into the original sides and retains the original lower contour, accent, and hotspot at (15, 7).
+
+Drafts 02–04 keep the mirrored tip and reduce its radius from 1.58 px to 1.24 px. The straight sides open in 1.5° steps and blend into the same lower contour.
+
+| Draft | Angle between sides | Height reduction from draft 01 at 32 px |
+| --- | ---: | ---: |
+| [02](center-ptr-02.svg) | 43.5° | 0.02 px |
+| [03](center-ptr-03.svg) | 45° | 0.39 px |
+| [04](center-ptr-04.svg) | 46.5° | 0.75 px |
