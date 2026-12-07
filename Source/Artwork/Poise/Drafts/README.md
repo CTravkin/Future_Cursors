@@ -1,6 +1,6 @@
 # Poise pointer drafts
 
-The Amber drafts share a 32 × 32 canvas, a 1 px outline, and the original vertical edge, lower contour, and accent. Only the curves around the tip change. The comparison hotspot remains x = 6.125, y = 4.75.
+The Amber default-pointer drafts share a 32 × 32 canvas, a 1 px outline, and the original vertical edge, lower contour, and accent. Only the curves around the tip change. The comparison hotspot remains x = 6.125, y = 4.75.
 
 | Draft | What changes |
 | --- | --- |
@@ -19,3 +19,7 @@ The Amber drafts share a 32 × 32 canvas, a 1 px outline, and the original verti
 2. Compare the full silhouettes at 32, 48, 64, 96, and 128 px. Render the SVG at a larger size to inspect the tip itself.
 3. Compare the full silhouettes in one color and overlay the SVG contours at the same origin. Extend the left edge and the tangent where the diagonal joins the tip. Use their intersection to compare the direction toward the apex.
 4. Check both visible edges of the outline. For a stroked tip, keep the centerline radius larger than half the stroke width and inspect how the curvature changes as both sides approach the tip.
+
+## Centered pointer
+
+[Centered pointer draft 01](center-ptr-01.svg) uses the [Future Original centered pointer](../../Future%20Original/Amber/center_ptr.svg). It mirrors the tightened tip curve around x = 15 on the 32 px canvas. The contour transitions into the original sides and retains the original lower contour, accent, and hotspot at (15, 7).
