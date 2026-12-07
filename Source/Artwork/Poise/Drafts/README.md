@@ -47,3 +47,13 @@ These variants raise the middle of the 02a lower arc and move the rounded square
 | [01](center-ptr-02a-arch-01.svg) | 0.25 px | 0.20 px | 0.12 px |
 | [02](center-ptr-02a-arch-02.svg) | 0.45 px | 0.35 px | 0.22 px |
 | [03](center-ptr-02a-arch-03.svg) | 0.65 px | 0.50 px | 0.32 px |
+
+### Wider lower corners
+
+These variants widen the 02a flanks around the original apex. They keep its height and radius and share the same 0.45 px arc lift, 0.35 px accent lift, and 0.22 px accent side increase as lower arc draft 02.
+
+| Draft | Outward shift per lower corner at 32 px | Angle between straight sides |
+| --- | ---: | ---: |
+| [01](center-ptr-02a-spread-01.svg) | 0.15 px | 44.48° |
+| [02](center-ptr-02a-spread-02.svg) | 0.30 px | 45.44° |
+| [03](center-ptr-02a-spread-03.svg) | 0.45 px | 46.41° |
