@@ -63,3 +63,11 @@ These variants widen the 02a flanks around the original apex. They keep its heig
 ### Default placement
 
 [03b in the default position](default-rotated-03b.svg) rotates the centered 03b pointer by 23.2034° counterclockwise to make its left flank vertical. The transform maps the centered hotspot from (15, 7) to the default hotspot at (6.125, 4.75) without changing the source path or accent.
+
+The grid studies shift the rotated artwork horizontally within the same frame and keep the configured default hotspot. The unshifted flank is at x = 4.83523. Alignment counts cover the 21 distinct default frame sizes across the configured platforms.
+
+| Draft | Left flank centerline at 32 px | Outer edge on a pixel boundary |
+| --- | ---: | ---: |
+| [01](default-rotated-03b-grid-01.svg) | 4.50 px | 21/21 |
+| [02](default-rotated-03b-grid-02.svg) | 4.75 px | 2/21 |
+| [03](default-rotated-03b-grid-03.svg) | 5.50 px | 8/21 |
