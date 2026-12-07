@@ -23,7 +23,7 @@ This edition is based on [yeyushengfan258's original repository](https://github.
 ## Features
 
 - **Two editions.** Future Original uses the final upstream artwork. Future Legacy restores the nine cursor shapes redesigned in March 2021. Both editions can be installed side by side.
-- **Loading animations.** The colored Future Original themes use six lightness steps derived from each theme’s accent.
+- **Loading animations.** Future Original uses six lightness steps for its loading segments. Future Legacy uses a single accent color across its loading segments.
 - **Ten themes per edition.** The white pointer comes in Amber, Graphite, Cyan, Scarlet, and Violet. The black pointer comes in Gray, Amber, Cyan, Scarlet, and Violet.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
 - **Build scripts.** Scripts for [Linux](Linux/), [Windows](Windows/), and [macOS](macOS/).

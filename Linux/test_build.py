@@ -152,6 +152,40 @@ class LinuxBuildTests(unittest.TestCase):
                         self.assertTrue(link.issym())
                         self.assertEqual(link.linkname, target)
 
+    def test_legacy_distribution_flattens_gray_loader_frames(self):
+        from build import SVG_FILL
+        from loader_colors import LOADER_GRAYS
+
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if inkscape is None:
+            self.skipTest("Inkscape CLI is required to exercise the Linux distribution build")
+        theme = load_theme()
+        theme["variants"] = [variant for variant in theme["variants"] if variant["id"] in {"dark", "black", "black-cyan"}]
+        theme["aliases"] = {}
+        theme["cursors"] = {
+            role: {**theme["cursors"][role], "frames": [f"{role}-12.svg", f"{role}-23.svg"], "delays": [30, 30]}
+            for role in ("wait", "progress")
+        }
+        theme["hotspots_32"] = {"progress": theme["hotspots_32"]["progress"]}
+        theme["artwork_hotspots_32"] = {}
+        theme["editions"]["legacy"]["hotspots_32"] = {}
+        with patch("build.load_theme", return_value=theme):
+            build_distributions("0.0.0", self.staging, ("Linux",), inkscape, ("legacy",))
+
+        archive_path = self.staging / "Future Legacy" / "Future_Legacy_Linux_0.0.0.tar.gz"
+        with tarfile.open(archive_path) as archive:
+            for variant in theme["variants"]:
+                theme_name = variant["name"].replace("Future", "Future Legacy", 1).replace(" ", "-")
+                accent = variant.get("accent", LOADER_GRAYS[0]).lower()
+                prefix = f"Future Legacy/{theme_name}/cursors_scalable"
+                for role, cursor in theme["cursors"].items():
+                    for frame in cursor["frames"]:
+                        with self.subTest(variant=variant["id"], frame=frame):
+                            svg = archive.extractfile(f"{prefix}/{role}/{frame}").read().decode("utf-8")
+                            colors = {value.lower() for _, value in SVG_FILL.findall(svg)}
+                            self.assertIn(accent, colors)
+                            self.assertFalse(colors.intersection(set(LOADER_GRAYS) - {accent}))
+
     def test_aliases_work_when_symlink_creation_is_denied(self):
         theme = {
             "pixel_sizes": [32],
