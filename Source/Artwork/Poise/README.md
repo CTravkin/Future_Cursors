@@ -1,7 +1,7 @@
 # Poise artwork
 
-Poise starts with the Future Original shapes and palette, with the separate drop-shadow layers removed. The four artwork bases are Amber, Cyan, Graphite (`Dark/`), and Black. Theme accents, loading animations, and hotspots use [theme.toml](../../theme.toml).
+Poise starts with the Future Original shapes and accent colors, with the separate drop-shadow layers removed. Its base black is #181818 and its base white is #F8F7F4. The four artwork bases are Amber, Cyan, Graphite (`Dark/`), and Black. Theme accents, loading animations, and hotspots use [theme.toml](../../theme.toml).
 
-The [pointer drafts](Drafts/) are working SVGs for choosing the new arrow geometry. The build reads the four artwork bases with the existing arrow silhouette.
+The [pointer drafts](Drafts/) record the arrow geometry studies. The build uses the artwork in the four bases.
 
 Source and licensing details are in [NOTICE](../../../NOTICE).

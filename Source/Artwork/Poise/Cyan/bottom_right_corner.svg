@@ -54,15 +54,15 @@
      id="g902">
     <path
        d="m 241.29,202.29 -8.293,8.293 v -6.5859 h -2 v 10 h 10 v -2 h -6.5859 l 8.293,-8.293 z"
-       fill="#ffffff"
-       stroke="#151515"
+       fill="#f8f7f4"
+       stroke="#181818"
        stroke-linecap="round"
        stroke-linejoin="round"
        stroke-width="2"
        id="path898" />
     <path
        d="m 241.29,202.29 -8.293,8.293 v -6.5859 h -2 v 10 h 10 v -2 h -6.5859 l 8.293,-8.293 z"
-       fill="#ffffff"
+       fill="#f8f7f4"
        id="path900" />
   </g>
 </svg>

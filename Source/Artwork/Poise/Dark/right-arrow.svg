@@ -55,8 +55,8 @@
     <path
        d="m 167.38,305 -1.3851,1.3858 3.6349,3.6348 -8.4614,-0.0211 v 2 l 8.4614,0.0211 -3.6349,3.6344 1.3851,1.3851 6.0009,-6.0406 z"
        enable-background="new"
-       fill="#151515"
-       stroke="#151515"
+       fill="#181818"
+       stroke="#181818"
        stroke-linecap="round"
        stroke-linejoin="round"
        stroke-width="2"
@@ -64,7 +64,7 @@
     <path
        d="m 167.38,305 -1.3851,1.3858 3.6349,3.6348 -8.4614,-0.0211 v 2 l 8.4614,0.0211 -3.6349,3.6344 1.3851,1.3851 6.0009,-6.0406 z"
        enable-background="new"
-       fill="#ffffff"
+       fill="#f8f7f4"
        id="path861" />
     <rect
        transform="scale(-1,1)"

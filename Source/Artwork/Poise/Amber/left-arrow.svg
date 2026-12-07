@@ -13,8 +13,8 @@
  </defs>
  <g transform="translate(0 -1020.4)">
   <g transform="matrix(-1 0 0 1 183.38 724.36)">
-   <path d="m167.38 305-1.3851 1.3858 3.6349 3.6348-8.4614-0.0211v2l8.4614 0.0211-3.6349 3.6344 1.3851 1.3851 6.0009-6.0406z" enable-background="new" fill="#151515" stroke="#151515" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-   <path d="m167.38 305-1.3851 1.3858 3.6349 3.6348-8.4614-0.0211v2l8.4614 0.0211-3.6349 3.6344 1.3851 1.3851 6.0009-6.0406z" enable-background="new" fill="#fff"/>
+   <path d="m167.38 305-1.3851 1.3858 3.6349 3.6348-8.4614-0.0211v2l8.4614 0.0211-3.6349 3.6344 1.3851 1.3851 6.0009-6.0406z" enable-background="new" fill="#181818" stroke="#181818" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+   <path d="m167.38 305-1.3851 1.3858 3.6349 3.6348-8.4614-0.0211v2l8.4614 0.0211-3.6349 3.6344 1.3851 1.3851 6.0009-6.0406z" enable-background="new" fill="#f8f7f4"/>
    <rect transform="scale(-1,1)" x="-179" y="300" width="24" height="24" fill="none" opacity=".2"/>
   </g>
  </g>

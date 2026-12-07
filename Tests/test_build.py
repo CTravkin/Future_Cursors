@@ -37,7 +37,7 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(old["id"], f"legacy.{base['id']}")
             self.assertFalse(old.get("windows_reuses_name"))
 
-    def test_poise_preserves_the_original_palette_and_uses_its_own_shadowless_artwork(self):
+    def test_poise_preserves_the_original_accents_and_uses_its_own_shadowless_artwork(self):
         theme = self.builder.load_theme()
         self.assertIn("poise", theme["editions"])
         variants = self.builder.edition_variants(theme, "poise")

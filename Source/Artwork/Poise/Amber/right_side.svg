@@ -61,14 +61,14 @@
          color="#000000"
          color-rendering="auto"
          dominant-baseline="auto"
-         fill="#151515"
+         fill="#181818"
          image-rendering="auto"
          solid-color="#000000"
          style="font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;text-transform:none;text-orientation:mixed;white-space:normal;shape-padding:0;isolation:auto;mix-blend-mode:normal;paint-order:stroke fill markers"
          id="path866" />
     </g>
     <g
-       fill="#151515"
+       fill="#181818"
        id="g876">
       <rect
          transform="scale(-1)"
@@ -76,13 +76,13 @@
          y="-24"
          width="2"
          height="16"
-         fill="#ffffff"
+         fill="#f8f7f4"
          style="paint-order:stroke fill markers"
          id="rect870" />
       <path
          d="m 15.001,10 1.3851,1.3859 -3.6349,3.6348 8.4614,-0.0211 v 2 l -8.4614,0.0211 3.6349,3.6344 -1.3851,1.3851 -6.0009,-6.0406 z"
          enable-background="new"
-         stroke="#151515"
+         stroke="#181818"
          stroke-linecap="round"
          stroke-linejoin="round"
          stroke-width="2"
@@ -90,7 +90,7 @@
       <path
          d="m 15.001,10 1.3851,1.3859 -3.6349,3.6348 8.4614,-0.0211 v 2 l -8.4614,0.0211 3.6349,3.6344 -1.3851,1.3851 -6.0009,-6.0406 z"
          enable-background="new"
-         fill="#ffffff"
+         fill="#f8f7f4"
          id="path874" />
     </g>
   </g>
