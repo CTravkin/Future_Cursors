@@ -16,6 +16,7 @@ from pathlib import Path
 from PIL import Image
 
 from loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
+from poise_outline import PoiseOutline
 
 
 ROOT = Path(__file__).resolve().parent
@@ -135,7 +136,7 @@ def apply_accent(svg, variant):
 
 
 class InkscapeFrames:
-    def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None):
+    def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None, outline=None):
         working.mkdir()
         profile = working / "profile"
         profile.mkdir()
@@ -157,7 +158,12 @@ class InkscapeFrames:
                 if needs_ramp:
                     reference = artwork.parent / "Dark" / filename
                     svg = apply_loader_ramp(svg, reference.read_text(encoding="utf-8"), ramp)
+                if outline is not None:
+                    svg = outline.apply(svg)
                 target.write_text(svg, encoding="utf-8")
+            elif outline is not None:
+                svg = outline.apply(source.read_bytes().decode("utf-8"))
+                target.write_bytes(svg.encode("utf-8"))
             else:
                 shutil.copyfile(source, target)
             actions = [f"file-open:{svg_name}"]
@@ -235,7 +241,7 @@ def pack(archive, stage, aliases):
                         stream.addfile(member, file)
 
 
-def build_distributions(version, output, platforms, inkscape, editions=None):
+def build_distributions(version, output, platforms, inkscape, editions=None, *, poise_outline_width=None):
     theme = load_theme()
     release = theme["release"]
     if version is None:
@@ -244,6 +250,8 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
         edition: archive_names(version, theme["editions"][edition]["name"])
         for edition in editions or theme["editions"]
     }
+    if poise_outline_width is not None and "poise" not in packages:
+        raise ValueError("An outline width override requires the Poise edition")
     identity = f"Future Cursors {version}"
     if version == release["version"]:
         identity += f" (build {release['build']})"
@@ -259,7 +267,13 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
     with tempfile.TemporaryDirectory(prefix=".future-", dir=output) as directory:
         working = Path(directory)
         for edition, names in packages.items():
-            edition_name = theme["editions"][edition]["name"]
+            settings = theme["editions"][edition]
+            edition_name = settings["name"]
+            outline = None
+            if edition == "poise":
+                width = settings["outline_width"] if poise_outline_width is None else poise_outline_width
+                reference = ARTWORK / settings["artwork_base"] / "Amber" / "default.svg"
+                outline = PoiseOutline(width, renderer, working / "poise-geometry", reference)
             stages = {platform: working / edition / platform / edition_name for platform in platforms}
             aliases = {platform: {} for platform in platforms}
             for stage in stages.values():
@@ -272,7 +286,9 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
                     f"{edition_name}\n\n"
                     "Fork by Constantine Travkin.\n"
                     "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
-                    "Original source: https://github.com/yeyushengfan258/Future-cursors\n",
+                    "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
+                    + (f"Poise outline width: {outline.width:g} px on the 32 px canvas\n"
+                       if outline is not None and outline.width != 1 else ""),
                     encoding="utf-8",
                 )
 
@@ -281,7 +297,9 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
                 edition_config = edition_theme(theme, edition, variant["artwork"])
                 artwork, overrides = edition_artwork(theme, edition, variant)
                 colors = edition_loader_colors(theme, edition, variant)
-                render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors)
+                render = InkscapeFrames(
+                    renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors, outline=outline,
+                )
                 for platform, adapter in adapters.items():
                     options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}
                     links = adapter.build_variant(edition_config, variant, artwork, stages[platform], render, **options)
@@ -305,10 +323,14 @@ def main():
     parser.add_argument("--platform", choices=PLATFORMS, action="append", help="Default: all three platforms")
     parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: all editions")
     parser.add_argument("--inkscape", default=os.environ.get("INKSCAPE", "inkscape"))
+    parser.add_argument("--poise-outline-width", type=float, help="Override the Poise outline width on the 32 px canvas")
     args = parser.parse_args()
     platforms = tuple(dict.fromkeys(args.platform)) if args.platform else PLATFORMS
     try:
-        build_distributions(args.version, args.output, platforms, args.inkscape, args.edition)
+        build_distributions(
+            args.version, args.output, platforms, args.inkscape, args.edition,
+            poise_outline_width=args.poise_outline_width,
+        )
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         parser.exit(1, f"{exc}\n")
 

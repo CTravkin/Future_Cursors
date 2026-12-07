@@ -18,6 +18,7 @@
        transform="translate(-82.57112,3.3884359)">
       <rect
          style="fill:#23afc8;fill-opacity:1;stroke:#181818;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         data-poise-outline="stroke"
          id="rect913"
          width="6.1214645"
          height="6.1214645"
@@ -41,13 +42,14 @@
             L 83.44411514 4.5693819
             C 83.18894491 3.9741229 82.7360211 3.3188079 82 3.3188079
             Z"
+         data-poise-outline="stroke"
          id="path915" />
     </g>
   </g>
   </g>
  <g transform="translate(0 -1)">
   <circle cx="21.5" cy="23.5" r="6.5" fill="#181818"/>
-  <circle cx="21.5" cy="23.5" r="5.5" fill="#23afc8"/>
-  <path d="m21 20v3h-3v1h3v3h1v-3h3v-1h-3v-3z" fill="#f8f7f4"/>
+  <circle cx="21.5" cy="23.5" r="5.5" fill="#23afc8" data-poise-outline="ring"/>
+  <path d="m21 20v3h-3v1h3v3h1v-3h3v-1h-3v-3z" fill="#f8f7f4" data-poise-outline="cross" data-poise-cross="21.5 23.5 7"/>
  </g>
 </svg>

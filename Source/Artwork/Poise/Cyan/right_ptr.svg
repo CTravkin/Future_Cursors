@@ -63,6 +63,7 @@
        transform="translate(-82.57112,3.3884359)">
       <rect
          style="fill:#23afc8;fill-opacity:1;stroke:#181818;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         data-poise-outline="stroke"
          id="rect913"
          width="6.1214645"
          height="6.1214645"
@@ -86,6 +87,7 @@
             L 83.44411514 4.5693819
             C 83.18894491 3.9741229 82.7360211 3.3188079 82 3.3188079
             Z"
+         data-poise-outline="stroke"
          id="path915" />
     </g>
   </g>
