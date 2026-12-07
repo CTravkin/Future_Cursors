@@ -55,8 +55,8 @@ def edition_variants(theme, edition):
 
 def edition_artwork(theme, edition, variant):
     name = variant["artwork"]
-    base = ARTWORK / theme["editions"]["original"]["name"] / name
     settings = theme["editions"][edition]
+    base = ARTWORK / settings.get("artwork_base", theme["editions"]["original"]["name"]) / name
     overrides = {
         filename: ARTWORK / settings["name"] / name / filename
         for filename in settings.get("overrides", ())
@@ -83,7 +83,8 @@ def edition_theme(theme, edition, artwork=None):
 
 
 def edition_loader_ramp(theme, edition, variant):
-    settings = theme["editions"][edition].get("loader_ramp")
+    ramp_edition = theme["editions"][edition].get("loader_ramp_from", edition)
+    settings = theme["editions"][ramp_edition].get("loader_ramp")
     if not settings:
         return {}
     accent = variant.get("accent", settings["accents"].get(variant["artwork"]))
@@ -295,7 +296,7 @@ def main():
     parser.add_argument("--version", metavar="X.Y.Z", help="Override the version in Source/theme.toml")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--platform", choices=PLATFORMS, action="append", help="Default: all three platforms")
-    parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: both editions")
+    parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: all editions")
     parser.add_argument("--inkscape", default=os.environ.get("INKSCAPE", "inkscape"))
     args = parser.parse_args()
     platforms = tuple(dict.fromkeys(args.platform)) if args.platform else PLATFORMS

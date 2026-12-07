@@ -16,7 +16,7 @@ class DistributionTests(unittest.TestCase):
         self.builder = importlib.import_module('build')
 
     def test_one_archive_per_platform_and_edition(self):
-        for edition in ("Future Original", "Future Legacy"):
+        for edition in ("Future Original", "Future Legacy", "Poise"):
             prefix = edition.replace(" ", "_")
             self.assertEqual(self.builder.archive_names("0.1.0", edition), {
                 "Windows": f"{prefix}_Windows_0.1.0.zip",
@@ -36,6 +36,34 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(old["name"], base["name"].replace("Future", "Future Legacy", 1))
             self.assertEqual(old["id"], f"legacy.{base['id']}")
             self.assertFalse(old.get("windows_reuses_name"))
+
+    def test_poise_preserves_the_original_palette_and_uses_its_own_shadowless_artwork(self):
+        theme = self.builder.load_theme()
+        self.assertIn("poise", theme["editions"])
+        variants = self.builder.edition_variants(theme, "poise")
+        self.assertEqual(len(variants), 10)
+        artwork_bases = set()
+        for original, poise in zip(theme["variants"], variants, strict=True):
+            with self.subTest(variant=poise["id"]):
+                self.assertEqual(poise["name"], original["name"].replace("Future", "Poise", 1))
+                self.assertEqual(poise["id"], f"poise.{original['id']}")
+                self.assertEqual(poise.get("accent"), original.get("accent"))
+                self.assertFalse(poise.get("windows_reuses_name"))
+                self.assertEqual(
+                    self.builder.edition_loader_ramp(theme, "poise", poise),
+                    self.builder.edition_loader_ramp(theme, "original", original),
+                )
+                artwork, overrides = self.builder.edition_artwork(theme, "poise", poise)
+                self.assertEqual(artwork, self.root / "Source" / "Artwork" / "Poise" / original["artwork"])
+                self.assertEqual(overrides, {})
+                artwork_bases.add(artwork)
+
+        used_frames = {frame for cursor in theme["cursors"].values() for frame in cursor["frames"]}
+        for artwork in artwork_bases:
+            for frame in used_frames:
+                with self.subTest(artwork=artwork.name, frame=frame):
+                    source = (artwork / frame).read_text(encoding="utf-8")
+                    self.assertNotRegex(source, r"<(?:\w+:)?filter\b|\bfilter\s*[:=]")
 
     def test_legacy_replaces_nine_static_frames_for_each_artwork_base(self):
         theme = self.builder.load_theme()

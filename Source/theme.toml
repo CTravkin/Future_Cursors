@@ -59,6 +59,11 @@ fleur = [16, 15]
 pencil = [2.375, 29.375]
 "row-resize" = [16, 15.5]
 
+[editions.poise]
+name = "Poise"
+artwork_base = "Poise"
+loader_ramp_from = "original"
+
 # Keep variant IDs stable so imports in Mousecape retain their identity.
 [[variants]]
 id = "amber"
