@@ -61,7 +61,7 @@
        stroke-linejoin="round"
        stroke-width="2"
        id="path859" />
-    <path
+    <path data-poise-outline="face"
        d="m 167.38,305 -1.3851,1.3858 3.6349,3.6348 -8.4614,-0.0211 v 2 l 8.4614,0.0211 -3.6349,3.6344 1.3851,1.3851 6.0009,-6.0406 z"
        enable-background="new"
        fill="#f8f7f4"

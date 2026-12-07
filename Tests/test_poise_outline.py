@@ -8,12 +8,18 @@ from pathlib import Path
 from unittest.mock import patch
 
 import build
+from poise_outline import PoiseOutline
 
 
 SVG = "{http://www.w3.org/2000/svg}"
 
 
 class PoiseOutlineTests(unittest.TestCase):
+    def test_width_stays_within_the_supported_layered_geometry_range(self):
+        for width in (0.499, 1.001, float("nan"), True):
+            with self.subTest(width=width), self.assertRaisesRegex(ValueError, "between 0.5 and 1 px"):
+                PoiseOutline(width, None, None, None)
+
     def test_build_exports_the_selected_width_and_preserves_fixed_geometry(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
@@ -53,3 +59,40 @@ class PoiseOutlineTests(unittest.TestCase):
             original_warning, _ = cursor(1, "no-drop")
             narrower_warning, _ = cursor(0.875, "no-drop")
             self.assertEqual(ET.tostring(original_warning[-1]), ET.tostring(narrower_warning[-1]))
+
+            original_crosshair, original_metadata = cursor(1, "crosshair")
+            narrower_crosshair, narrower_metadata = cursor(0.875, "crosshair")
+            self.assertEqual(original_metadata, narrower_metadata)
+            self.assertEqual(narrower_crosshair.find(".//*[@id='path1010']").attrib,
+                             original_crosshair.find(".//*[@id='path1010']").attrib)
+            face = narrower_crosshair.find(".//*[@id='path1012']")
+            self.assertEqual(face.get("d"), original_crosshair.find(".//*[@id='path1012']").get("d"))
+            self.assertIn("stroke:#f8f7f4", face.get("style", ""))
+            self.assertIn("stroke-width:0.25", face.get("style", ""))
+
+            zoom, _ = cursor(0.875, "zoom-in")
+            self.assertIn("stroke-width:0.25", zoom.find(".//*[@id='path5340']").get("style", ""))
+            self.assertTrue(zoom.find(".//*[@id='rect5428']").get("d").startswith("M 190.0625 858.375 L 190.9375 858.375"))
+
+            for role, expansion in (("pointer", "0.199705"), ("openhand", "0.1594175")):
+                with self.subTest(role=role):
+                    original_hand, original_metadata = cursor(1, role)
+                    narrower_hand, narrower_metadata = cursor(0.875, role)
+                    self.assertEqual(original_metadata, narrower_metadata)
+                    original_outer, original_face = list(original_hand.iter(f"{SVG}path"))
+                    outer, face = list(narrower_hand.iter(f"{SVG}path"))
+                    self.assertEqual(outer.attrib, original_outer.attrib)
+                    self.assertEqual(face.get("d"), original_face.get("d"))
+                    self.assertIn(f"stroke-width:{expansion}", face.get("style", ""))
+
+            for role, face_id in (("pencil", "path13"), ("color-picker", "path4165")):
+                with self.subTest(role=role):
+                    original_tool, _ = cursor(1, role)
+                    narrower_tool, _ = cursor(0.875, role)
+                    face = narrower_tool.find(f".//*[@id='{face_id}']")
+                    self.assertEqual(face.attrib, original_tool.find(f".//*[@id='{face_id}']").attrib)
+                    siblings = next(list(parent) for parent in narrower_tool.iter() if face in list(parent))
+                    expanded_edge = siblings[siblings.index(face) + 1]
+                    self.assertEqual(expanded_edge.get("fill"), "none")
+                    self.assertEqual(expanded_edge.get("stroke-width"), "0.25")
+                    self.assertEqual(expanded_edge.get("d"), face.attrib["d"].split("z", 1)[0] + "z")

@@ -1,6 +1,5 @@
 """Prepare adjustable Poise outlines as ordinary SVG geometry."""
 
-import math
 import os
 import re
 import subprocess
@@ -10,7 +9,8 @@ import xml.etree.ElementTree as ET
 SVG = "{http://www.w3.org/2000/svg}"
 OUTLINE = "data-poise-outline"
 CROSS = "data-poise-cross"
-MARKERS = re.compile(r'''\s+data-poise-(?:outline|cross)=(?:"[^"]*"|'[^']*')''')
+FACE_WIDTH = "data-poise-face-width"
+MARKERS = re.compile(r'''\s+data-poise-(?:outline|cross|face-width)=(?:"[^"]*"|'[^']*')''')
 SHAPE_ATTRS = {"d", "x", "y", "width", "height", "rx", "ry"}
 
 
@@ -64,8 +64,8 @@ def _inside_paths(renderer, working, shapes, width):
 
 class PoiseOutline:
     def __init__(self, width, renderer, working, reference):
-        if isinstance(width, bool) or not isinstance(width, (int, float)) or not math.isfinite(width) or not 0 < width <= 1:
-            raise ValueError("Poise outline width must be greater than 0 and at most 1")
+        if isinstance(width, bool) or not isinstance(width, (int, float)) or not 0.5 <= width <= 1:
+            raise ValueError("Poise outline width must be between 0.5 and 1 px")
         self.width = width
         self.inset = {}
         if 0.5 < width < 1:
@@ -94,11 +94,40 @@ class PoiseOutline:
                 raise ValueError(f"Unrecognized Poise outline geometry: {element.get('id')}") from error
             return ET.Element(SVG + "path", attrib)
 
-        attrib.update(shape)
-        if self.width < 0.5:
-            attrib.update({"stroke": attrib["fill"], "stroke-width": _number(1 - 2 * self.width)})
-            attrib.update({key: props[key] for key in ("stroke-linejoin", "stroke-miterlimit") if key in props})
-        return ET.Element(element.tag, attrib)
+        return ET.Element(element.tag, attrib | dict(shape))
+
+    def _fill_stroke(self, element):
+        props = _style(element)
+        fill = props.get("fill", element.get("fill"))
+        stroke = props.get("stroke", element.get("stroke", "none"))
+        if not fill or fill == "none" or stroke != "none":
+            raise ValueError(f"Expected a filled Poise face without stroke: {element.get('id', element.tag)}")
+        reference_width = float(element.attrib.pop(FACE_WIDTH, 1))
+        if not 0 < reference_width < float("inf"):
+            raise ValueError(f"Invalid reference width for Poise face: {element.get('id', element.tag)}")
+        return {
+            "stroke": fill,
+            "stroke-width": _number(2 * (1 - self.width) * reference_width),
+            "stroke-linejoin": "round",
+            "stroke-opacity": props.get("fill-opacity", element.get("fill-opacity", "1")),
+        }
+
+    def _expand_fill(self, element):
+        # A centered stroke in the fill color expands the inner edge. The original
+        # outer layer still determines the silhouette, including its corner radii.
+        props = _style(element) | self._fill_stroke(element)
+        element.set("style", ";".join(f"{key}:{value}" for key, value in props.items()))
+
+    def _outer_edge(self, element):
+        # The authored first closed subpath surrounds the face. The remaining
+        # subpaths cut holes through it and retain their original widths.
+        perimeter = re.match(r"^[^Zz]*[Zz]", element.get("d", ""))
+        if element.tag != SVG + "path" or perimeter is None:
+            raise ValueError(f"Expected a closed Poise face path: {element.get('id', element.tag)}")
+        attrs = self._fill_stroke(element) | {"d": perimeter[0], "fill": "none"}
+        if "transform" in element.attrib:
+            attrs["transform"] = element.attrib["transform"]
+        return ET.Element(SVG + "path", attrs)
 
     def _cross(self, element):
         cx, cy, span = map(float, element.attrib.pop(CROSS).split())
@@ -123,6 +152,10 @@ class PoiseOutline:
                 if kind == "stroke":
                     # Preserve the original silhouette and paint an expanded face inside it.
                     parent.insert(list(parent).index(element) + 1, self._face(element))
+                elif kind == "face":
+                    self._expand_fill(element)
+                elif kind == "face-outer":
+                    parent.insert(list(parent).index(element) + 1, self._outer_edge(element))
                 elif kind == "ring":
                     element.set("r", _number(float(element.attrib["r"]) + 1 - self.width))
                 elif kind == "bar":

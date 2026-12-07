@@ -15,8 +15,8 @@
   <path d="m6 25a1.0001 1.0001 0 0 0 1-1v-16a1.0001 1.0001 0 0 0-1-1h-2a1.0001 1.0001 0 0 0-1 1v16a1.0001 1.0001 0 0 0 1 1z" color="#000000" color-rendering="auto" dominant-baseline="auto" fill="#181818" image-rendering="auto" solid-color="#000000" style="font-feature-settings:normal;font-variant-alternates:normal;font-variant-caps:normal;font-variant-ligatures:normal;font-variant-numeric:normal;font-variant-position:normal;isolation:auto;mix-blend-mode:normal;paint-order:stroke fill markers;shape-padding:0;text-decoration-color:#000000;text-decoration-line:none;text-decoration-style:solid;text-indent:0;text-orientation:mixed;text-transform:none;white-space:normal"/>
  </g>
  <g fill="#181818">
-  <rect transform="scale(-1)" x="-6" y="-24" width="2" height="16" fill="#f8f7f4" style="paint-order:stroke fill markers"/>
+  <rect data-poise-outline="face" transform="scale(-1)" x="-6" y="-24" width="2" height="16" fill="#f8f7f4" style="paint-order:stroke fill markers"/>
   <path d="m15.001 10 1.3851 1.3859-3.6349 3.6348 8.4614-0.0211v2l-8.4614 0.0211 3.6349 3.6344-1.3851 1.3851-6.0009-6.0406z" enable-background="new" stroke="#181818" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
-  <path d="m15.001 10 1.3851 1.3859-3.6349 3.6348 8.4614-0.0211v2l-8.4614 0.0211 3.6349 3.6344-1.3851 1.3851-6.0009-6.0406z" enable-background="new" fill="#f8f7f4"/>
+  <path data-poise-outline="face" d="m15.001 10 1.3851 1.3859-3.6349 3.6348 8.4614-0.0211v2l-8.4614 0.0211 3.6349 3.6344-1.3851 1.3851-6.0009-6.0406z" enable-background="new" fill="#f8f7f4"/>
  </g>
 </svg>

@@ -70,7 +70,7 @@
     <g
        fill="#181818"
        id="g876">
-      <rect
+      <rect data-poise-outline="face"
          transform="scale(-1)"
          x="-6"
          y="-24"
@@ -87,7 +87,7 @@
          stroke-linejoin="round"
          stroke-width="2"
          id="path872" />
-      <path
+      <path data-poise-outline="face"
          d="m 15.001,10 1.3851,1.3859 -3.6349,3.6348 8.4614,-0.0211 v 2 l -8.4614,0.0211 3.6349,3.6344 -1.3851,1.3851 -6.0009,-6.0406 z"
          enable-background="new"
          fill="#f8f7f4"

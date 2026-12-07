@@ -66,6 +66,7 @@
     </g>
   </g>
   <path
+     data-poise-outline="face"
      id="rect889"
      style="fill:#f8f7f4;fill-opacity:1;stroke:none;stroke-width:3;stroke-opacity:1"
      d="M 13 8.9609375 L 13 12.960938 L 9 12.960938 L 9 16.960938 L 13 16.960938 L 13 20.960938 L 17 20.960938 L 17 16.960938 L 21 16.960938 L 21 12.960938 L 17 12.960938 L 17 8.9609375 L 13 8.9609375 z " />

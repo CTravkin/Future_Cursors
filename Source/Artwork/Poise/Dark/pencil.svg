@@ -67,6 +67,7 @@
          style="block-progression:tb;text-decoration-line:none;text-indent:0;text-transform:none"
          id="path11" />
       <path
+         data-poise-outline="face-outer"
          d="m88.656 861.56-12.594 12.625-1.0625 3.1875 3.1875-1.0625 12.594-12.625zm0.0312 1.4375 0.6875 0.6875-1.3125 1.3125-0.6875-0.6875z"
          fill="#f8f7f4"
          id="path13" />

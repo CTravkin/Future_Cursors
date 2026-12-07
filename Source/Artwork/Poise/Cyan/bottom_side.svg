@@ -61,11 +61,11 @@
      shape-rendering="auto"
      id="g16">
   </g>
-  <path
+  <path data-poise-outline="face"
      id="rect899"
      style="opacity:1;fill:#f8f7f4;fill-opacity:1;stroke:none;stroke-width:3"
      d="M 15 10.787109 L 15.021484 19.248047 L 11.386719 15.613281 L 10 16.998047 L 16 23 L 22.041016 16.998047 L 20.654297 15.613281 L 17.021484 19.248047 L 17 10.787109 L 15 10.787109 z " />
-  <path
+  <path data-poise-outline="face"
      id="rect903"
      style="opacity:1;fill:#f8f7f4;fill-opacity:1;stroke:none;stroke-width:3"
      d="M 8 26 L 8 28 L 24 28 L 24 26 L 8 26 z " />
