@@ -71,3 +71,15 @@ The grid studies shift the rotated artwork horizontally within the same frame an
 | [01](default-rotated-03b-grid-01.svg) | 4.50 px | 21/21 |
 | [02](default-rotated-03b-grid-02.svg) | 4.75 px | 2/21 |
 | [03](default-rotated-03b-grid-03.svg) | 5.50 px | 8/21 |
+
+### Round badge placement
+
+The copy studies pair the x = 4.50 pointer with a 13 px circular badge. The plus comes from the original copy artwork. Both circles share the same center, and the badge stays on the pixel grid at 32 px. Margins are measured at half opacity, in left, top, right, bottom order.
+
+| Draft | Badge center | Draft hotspot | Margins at 32 px | Gap between shapes |
+| --- | --- | --- | --- | ---: |
+| [01](copy-03b-badge-01.svg) | (21.5, 23.5) | (6.125, 4.75) | 4, 3, 4, 2 px | 2.41 px |
+| [02](copy-03b-badge-02.svg) | (21.5, 22.5) | (6.125, 4.75) | 4, 3, 4, 3 px | 1.74 px |
+| [03](copy-03b-badge-03.svg) | (21.5, 21.5) | (6.125, 5.75) | 4, 4, 4, 4 px | 0.25 px |
+
+At 32 and 48 px, draft 03 joins the pointer and badge at half opacity. Draft 02 keeps the pointer and badge separate at all 21 checked sizes.

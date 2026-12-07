@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="32"
+   height="32"
+   version="1.1"
+   viewBox="0 0 32 32"
+   id="svg15"
+   sodipodi:docname="copy-03b-badge-03.svg"
+   inkscape:version="1.0.1 (3bc2e813f5, 2020-09-07)">
+  <metadata
+     id="metadata19">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="1920"
+     inkscape:window-height="932"
+     id="namedview17"
+     showgrid="true"
+     inkscape:zoom="8.0000004"
+     inkscape:cx="-3.1877831"
+     inkscape:cy="21.135017"
+     inkscape:window-x="0"
+     inkscape:window-y="36"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg15"
+     inkscape:snap-nodes="false"
+     inkscape:snap-bbox="true"
+     inkscape:bbox-nodes="true"
+     inkscape:snap-bbox-edge-midpoints="true"
+     inkscape:document-rotation="0">
+    <inkscape:grid
+       type="xygrid"
+       id="grid959" />
+  </sodipodi:namedview>
+  <defs
+     id="defs5">
+  </defs>
+  <g transform="translate(5.7897714234 5.75) rotate(-23.203402062) translate(-15 -7)">
+  <g
+     id="g1069"
+     transform="translate(15.57112,-0.86255793)">
+    <g
+       id="g1061"
+       transform="translate(-82.57112,3.3884359)">
+      <rect
+         style="fill:#ffb900;fill-opacity:1;stroke:#151515;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="rect913"
+         width="6.1214645"
+         height="6.1214645"
+         x="78.93926775"
+         y="14.31438766"
+         ry="1.5599623"
+         transform="rotate(45 82 17.37511991)" />
+      <path
+         style="fill:#ffffff;fill-opacity:1;stroke:#151515;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="M 82 3.3188079
+            C 81.2639789 3.3188079 80.81105509 3.9741229 80.55588486 4.5693819
+            L 77.97073477 10.6
+            C 77.46347419 11.7833333 76.87459511 12.9666667 76.40770879 14.15
+            C 76.09046836 14.9540526 75.81790158 15.6547188 75.64301612 16.123846
+            C 75.40110305 16.7727735 75.34257227 18.008786 76.69867891 18.5000535
+            C 78.45070623 19.1347485 80.43859601 16.207326 82 16.207326
+            C 83.56140399 16.207326 85.54929377 19.1347485 87.30132109 18.5000535
+            C 88.65742773 18.008786 88.59889695 16.7727735 88.35698388 16.123846
+            C 88.18209842 15.6547188 87.90953164 14.9540526 87.59229121 14.15
+            C 87.12540489 12.9666667 86.53652581 11.7833333 86.02926523 10.6
+            L 83.44411514 4.5693819
+            C 83.18894491 3.9741229 82.7360211 3.3188079 82 3.3188079
+            Z"
+         id="path915" />
+    </g>
+  </g>
+  </g>
+  <g transform="translate(0 -2)">
+    <circle cx="21.5" cy="23.5" r="6.5" fill="#151515"/>
+    <circle cx="21.5" cy="23.5" r="5.5" fill="#ffb900"/>
+    <path d="m21 20v3h-3v1h3v3h1v-3h3v-1h-3v-3z" fill="#fff"/>
+  </g>
+</svg>
