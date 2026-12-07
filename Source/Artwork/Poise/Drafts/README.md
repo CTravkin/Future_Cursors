@@ -33,3 +33,5 @@ Drafts 02–04 keep the mirrored tip and reduce its radius from 1.58 px to 1.24 
 | [04](center-ptr-04.svg) | 46.5° | 0.75 px |
 
 [02a](center-ptr-02a.svg), [03a](center-ptr-03a.svg), and [04a](center-ptr-04a.svg) mirror the lower contour around x = 15 and center the accent on the same axis. They keep the crown, straight sides, and hotspot of their respective drafts.
+
+[Square accent study](center-ptr-02a-square.svg) uses the 02a pointer path. The square retains the diamond's center, outer bounds, stroke, and corner radius.
