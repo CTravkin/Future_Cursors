@@ -10,11 +10,12 @@ The Amber drafts share a 32 × 32 canvas, a 1 px outline, and the original verti
 | [04 Pointed](04-pointed.svg) | A tighter tip with a single circular arc tangent to both sides, with a radius of 0.46 px on the 32 px canvas |
 | [04a Balanced](04a-balanced.svg) | A mirrored tip with gradual curvature transitions and a 0.68 px minimum centerline radius |
 | [04b Silhouette](04b-silhouette.svg) | A tip raised by 0.38 px on the original apex axis, with convex curves and a 0.95 px radius on both sides at the apex |
+| [04c Composition](04c-composition.svg) | The original tip curves scaled to 82% about the intersection of the extended left edge and the diagonal tangent |
 | [05 Round](05-round.svg) | A small circular arc tangent to the vertical edge and the approach curve |
 
 ## Reviewing the pointer
 
 1. Put the [unchanged Future Original arrow](../../Future%20Original/Amber/default.svg) first. Render it and each draft with the same hotspot, scale, and background.
 2. Compare the full silhouettes at 32, 48, 64, 96, and 128 px. Render the SVG at a larger size to inspect the tip itself.
-3. Overlay the SVG contours at the same origin. Check where the apex sits relative to the original and trace both sides back toward the vertical edge and the diagonal.
+3. Compare the full silhouettes in one color and overlay the SVG contours at the same origin. Extend the left edge and the tangent where the diagonal joins the tip. Use their intersection to compare the direction toward the apex.
 4. Check both visible edges of the outline. For a stroked tip, keep the centerline radius larger than half the stroke width and inspect how the curvature changes as both sides approach the tip.
