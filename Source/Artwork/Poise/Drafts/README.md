@@ -59,3 +59,7 @@ These variants widen the 02a flanks around the original apex. They keep its heig
 | [03](center-ptr-02a-spread-03.svg) | 0.45 px | 46.41° |
 
 [03a](center-ptr-02a-spread-03a.svg) and [03b](center-ptr-02a-spread-03b.svg) reduce the arc lift in draft 03 from 0.45 px to 0.38 px and 0.32 px. Both keep the same flanks, outer corners, and accent and soften the inner joins into the lower arc.
+
+### Default placement
+
+[03b in the default position](default-rotated-03b.svg) rotates the centered 03b pointer by 23.2034° counterclockwise to make its left flank vertical. The transform maps the centered hotspot from (15, 7) to the default hotspot at (6.125, 4.75) without changing the source path or accent.
