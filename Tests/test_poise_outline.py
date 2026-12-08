@@ -45,6 +45,18 @@ class PoiseOutlineTests(unittest.TestCase):
                 self.assertNotIn(b"data-poise-", svg)
                 return ET.fromstring(svg), metadata
 
+            original_arrow, original_metadata = cursor(1, "default")
+            narrower_arrow, narrower_metadata = cursor(0.875, "default")
+            self.assertEqual(original_metadata, narrower_metadata)
+            original_outline = original_arrow.find(".//*[@id='accent-outline']")
+            narrower_outline = narrower_arrow.find(".//*[@id='accent-outline']")
+            self.assertEqual(original_outline.attrib, narrower_outline.attrib)
+            self.assertEqual((narrower_outline.get("cx"), narrower_outline.get("cy"), narrower_outline.get("r")),
+                             ("82", "17.37511991", "4"))
+            for pointer, radius in ((original_arrow, "3"), (narrower_arrow, "3.125")):
+                face = pointer.find(".//*[@id='accent-face']")
+                self.assertEqual((face.get("cx"), face.get("cy"), face.get("r")), ("82", "17.37511991", radius))
+
             original, original_metadata = cursor(1, "context-menu")
             narrower, narrower_metadata = cursor(0.875, "context-menu")
             self.assertEqual(original_metadata, narrower_metadata)
@@ -52,7 +64,8 @@ class PoiseOutlineTests(unittest.TestCase):
                              original.find(".//*[@id='body']").attrib)
             self.assertGreater(len(narrower.findall(f".//{SVG}path")),
                                len(original.findall(f".//{SVG}path")))
-            self.assertEqual([el.get("r") for el in narrower.iter(f"{SVG}circle")], ["6.5", "5.625"])
+            self.assertEqual([el.get("r") for el in narrower.find(".//*[@id='badge']").iter(f"{SVG}circle")],
+                             ["6.5", "5.625"])
             bars = [el for el in narrower.iter(f"{SVG}rect") if el.get("width") == "7"]
             self.assertEqual([(el.get("y"), el.get("height")) for el in bars],
                              [("21.0625", "0.875"), ("23.0625", "0.875"), ("25.0625", "0.875")])

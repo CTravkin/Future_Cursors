@@ -84,7 +84,11 @@ The copy studies pair the x = 4.50 pointer with a 13 px circular badge. The plus
 
 At 32 and 48 px, draft 03 joins the pointer and badge at half opacity. Draft 02 keeps the pointer and badge separate at all 21 checked sizes.
 
-Poise uses the x = 4.50 pointer and badge layout 02 for `default`, `alias`, `context-menu`, `copy`, `help`, and `no-drop` across its four artwork palettes. These roles share the (6.125, 4.75) hotspot.
+Poise uses the x = 4.50 pointer for `default`, `alias`, `context-menu`, `copy`, `help`, and `no-drop` across its four artwork palettes. These roles share the (6.125, 4.75) hotspot. The badge roles use layout 02.
+
+### Circular accent
+
+The main, centered, and mirrored arrows and the arrow in each badge and `progress` frame use an 8 px outer circle on the 32 px canvas. The circle is centered on the axis of the upright arrow at the former square's center, with zero axial offset. The face radius is 3.125 px at the default 0.875 px outline width. The circle's outer radius stays at 4 px when the build changes the outline width.
 
 ## Placement of the remaining cursors
 

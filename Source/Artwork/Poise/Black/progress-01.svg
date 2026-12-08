@@ -234,16 +234,8 @@
      transform="translate(15.57112,-0.86255793)">
     <g
        transform="translate(-82.57112,3.3884359)">
-      <rect
-         style="fill:#646464;fill-opacity:1;stroke:#f8f7f4;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         data-poise-outline="stroke"
-         id="accent"
-         width="6.1214645"
-         height="6.1214645"
-         x="78.93926775"
-         y="14.31438766"
-         ry="1.5599623"
-         transform="rotate(45 82 17.37511991)" />
+      <circle id="accent-outline" cx="82" cy="17.37511991" r="4" fill="#f8f7f4"/>
+      <circle id="accent-face" cx="82" cy="17.37511991" r="3" fill="#646464" data-poise-outline="ring"/>
       <path
          style="fill:#181818;fill-opacity:1;stroke:#f8f7f4;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
          d="M 82 3.3188079
