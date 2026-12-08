@@ -1,12 +1,17 @@
-# Future Cursors
+# Poise Cursor
 
 [English](README.md) · **Русский**
 
-Набор тем курсоров для Linux, Windows и macOS.
-
-Проект основан на [оригинальном репозитории yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
+Poise — набор тем курсоров для Linux, Windows и macOS, созданный на основе [Future Cursors от yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
 
 <details open>
+<summary><strong>Poise</strong></summary>
+
+![Указатели Poise и состояния загрузки из пяти точек в десяти темах](Assets/Previews/Poise/Poise_Cursors.png)
+
+</details>
+
+<details>
 <summary><strong>Future Original</strong></summary>
 
 ![Большое превью Future Original и девять цветовых карточек в три ряда](Assets/Previews/Future%20Original/Future_Cursors.png)
@@ -20,24 +25,17 @@
 
 </details>
 
-<details>
-<summary><strong>Poise</strong></summary>
-
-![Указатели Poise и состояния загрузки из пяти точек в десяти темах](Assets/Previews/Poise/Poise_Cursors.png)
-
-</details>
-
 ## Функции
 
-- **Три серии.** Future Original использует последнюю графику автора, Future Legacy возвращает девять форм, перерисованных в марте 2021 года, а Poise использует графику без теней в тех же десяти цветовых вариантах. Серии можно установить одновременно.
-- **Анимации загрузки.** В цветных темах Future Original используются шесть оттенков акцента. В Poise пять однотонных точек вращаются и плавно пульсируют.
+- **Три серии.** Poise использует графику без теней. Future Original сохраняет последнюю графику автора. Future Legacy возвращает девять форм, перерисованных в марте 2021 года. Серии можно установить одновременно.
+- **Анимации загрузки.** В Poise пять однотонных точек вращаются и плавно пульсируют. В цветных темах Future Original используются шесть оттенков акцента.
 - **Десять тем в каждой серии.** Белый указатель доступен с акцентами Amber, Graphite, Cyan, Scarlet и Violet, черный — с серым, Amber, Cyan, Scarlet и Violet.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
 - **Сборщики.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/).
 - **Превью**
+  - **Poise** · [Полные превью](Assets/Previews/Poise/) · [Миниатюры](Assets/Previews/Poise/Thumbnails/) · [Эскизы стрелки](Source/Artwork/Poise/Drafts/)
   - **Future Original** · [Полные превью](Assets/Previews/Future%20Original/) · [Миниатюры](Assets/Previews/Future%20Original/Thumbnails/)
   - **Future Legacy** · [Полные превью](Assets/Previews/Future%20Legacy/) · [Миниатюры](Assets/Previews/Future%20Legacy/Thumbnails/)
-  - **Poise** · [Полные превью](Assets/Previews/Poise/) · [Миниатюры](Assets/Previews/Poise/Thumbnails/) · [Эскизы стрелки](Source/Artwork/Poise/Drafts/)
 
 ## Платформы
 
@@ -47,25 +45,25 @@
 | Windows | `.cur`, `.ani` | 17 курсоров (15 статичных, 2 анимированных) | 20 размеров от 32 до 256 px для статичных и 9 размеров от 32 до 144 px для анимированных |
 | macOS | Mousecape `.cape` | 44 привязки для 36 курсоров | 32 px (1×) и 64 px (2×) |
 
-В Future Original и Future Legacy каждая анимация загрузки содержит 23 кадра. В Poise один цикл длится 2,15 секунды на всех трех платформах и содержит 129 кадров в Windows и Linux и 24 в Mousecape. Точные размеры и назначения указаны в [конфигурации тем](Source/theme.toml).
+В Poise один цикл загрузки длится 2,15 секунды на всех трех платформах и содержит 129 кадров в Windows и Linux и 24 в Mousecape. В Future Original и Future Legacy каждая анимация загрузки содержит 23 кадра. Точные размеры и назначения указаны в [конфигурации тем](Source/theme.toml).
 
 ## Эксплуатация
 
-### Установка из Releases
+### Установка
 
-В разделе **Assets** на странице [Releases](https://github.com/CTravkin/Future_Cursors/releases) выберите архив для нужной серии и системы. Внутри находится папка `Future Original`, `Future Legacy` или `Poise`. Имена установленных тем начинаются с `Future`, `Future Legacy` или `Poise`.
+Соберите Poise по [инструкции ниже](#сборка). Опубликованные архивы доступны в разделе **Assets** на странице [Releases](https://github.com/CTravkin/Future_Cursors/releases). Внутри архива находится папка `Poise`, `Future Original` или `Future Legacy`. Имена установленных тем начинаются с `Poise`, `Future` или `Future Legacy`.
 
 #### Linux
 
-1. Скачайте и распакуйте `Future_Original_Linux_X.Y.Z.tar.gz`, `Future_Legacy_Linux_X.Y.Z.tar.gz` или `Poise_Linux_X.Y.Z.tar.gz`.
-2. Скопируйте каталог нужной темы из папки серии, например `Future`, `Future-Legacy` или `Poise`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
+1. Распакуйте `Poise_Linux_X.Y.Z.tar.gz`, `Future_Original_Linux_X.Y.Z.tar.gz` или `Future_Legacy_Linux_X.Y.Z.tar.gz`.
+2. Скопируйте каталог нужной темы из папки серии, например `Poise`, `Future` или `Future-Legacy`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
 3. Выберите тему указателей в настройках рабочего стола. В GNOME это можно сделать в GNOME Tweaks.
 
 Каждая тема включает масштабируемые SVG-курсоры для Plasma 6.2 и новее в сеансе Wayland и файлы Xcursor для приложений и рабочих столов, которые используют этот формат. Распаковывайте архив в Linux, чтобы сохранить символические ссылки.
 
 #### Windows
 
-1. Скачайте и распакуйте `Future_Original_Windows_X.Y.Z.zip`, `Future_Legacy_Windows_X.Y.Z.zip` или `Poise_Windows_X.Y.Z.zip`.
+1. Распакуйте `Poise_Windows_X.Y.Z.zip`, `Future_Original_Windows_X.Y.Z.zip` или `Future_Legacy_Windows_X.Y.Z.zip`.
 2. Откройте папку нужной темы и запустите `install.cmd`. Скрипт установит и сразу применит тему для текущей учетной записи с обычными правами пользователя.
 
 Для удаления запустите `uninstall.cmd` из папки темы. Скрипт вернет стандартные указатели Windows, если эта тема активна. При удалении темы из версии 1.0.1 скрипт снимет ее регистрацию для текущей учетной записи и сохранит общие файлы указателей для других аккаунтов.
@@ -75,7 +73,7 @@ Future Graphite — тема с белым указателем, которая 
 #### macOS
 
 1. Установите [Mousecape](https://github.com/alexzielenski/Mousecape/releases).
-2. Скачайте и распакуйте `Future_Original_macOS_X.Y.Z.zip`, `Future_Legacy_macOS_X.Y.Z.zip` или `Poise_macOS_X.Y.Z.zip`, затем откройте файл `.cape` нужной темы.
+2. Распакуйте `Poise_macOS_X.Y.Z.zip`, `Future_Original_macOS_X.Y.Z.zip` или `Future_Legacy_macOS_X.Y.Z.zip`, затем откройте файл `.cape` нужной темы.
 3. В Mousecape щелкните по импортированной теме правой кнопкой и выберите **Apply**. Для применения темы при входе в систему выберите **Mousecape → Install Helper Tool**.
 
 На macOS 26 может потребоваться [совместимая сборка Mousecape](https://github.com/alexzielenski/Mousecape/issues/287).
@@ -86,10 +84,10 @@ Future Graphite — тема с белым указателем, которая 
 
 ```sh
 python -m pip install -r requirements.txt
-python build.py --output Builds
+python build.py --edition poise --output Builds
 ```
 
-По умолчанию создаются девять архивов. Для одной серии добавьте `--edition original`, `--edition legacy` или `--edition poise`, для одной системы — `--platform Linux`, `--platform Windows` или `--platform macOS`. При необходимости укажите путь к Inkscape через `--inkscape`. На Windows используйте `inkscape.com`.
+Чтобы собрать другую серию, укажите `--edition original` или `--edition legacy`. Без `--edition` сборка создаст все девять архивов. Для одной системы укажите `--platform Linux`, `--platform Windows` или `--platform macOS`. При необходимости укажите путь к Inkscape через `--inkscape`. На Windows используйте `inkscape.com`.
 
 ## Ветки
 
