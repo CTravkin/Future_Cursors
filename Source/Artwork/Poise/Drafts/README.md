@@ -72,6 +72,8 @@ The grid studies shift the rotated artwork horizontally within the same frame an
 | [02](default-rotated-03b-grid-02.svg) | 4.75 px | 2/21 |
 | [03](default-rotated-03b-grid-03.svg) | 5.50 px | 8/21 |
 
+The shared arrow placement shifts the arrow and its hotspot left by 1 px on the 32 px canvas. The mirrored arrow shifts right by 1 px. The resulting default and progress hotspot is (5.125, 4.75), the centered hotspot is (14, 7), and the mirrored hotspot is (26.875, 4.75). Raster exports shift the arrow by the difference between the two rounded hotspots to preserve its position relative to the click.
+
 ### Round badge placement
 
 The copy studies pair the x = 4.50 pointer with a 13 px circular badge. The plus comes from the original copy artwork. Both circles share the same center, and the badge stays on the pixel grid at 32 px. Margins are measured at half opacity, in left, top, right, bottom order.

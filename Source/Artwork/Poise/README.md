@@ -8,6 +8,8 @@ The [pointer drafts](Drafts/) record the arrow geometry studies. The build uses 
 
 The main, centered and mirrored arrows share the same body and accent geometry. They carry the outline into the arrow variants with badges and all progress frames. The build enlarges their inner fills while retaining the outer shape. The same setting drives the help, shortcut, copy and menu badge rims, the copy plus and the menu bars. The inserted question mark, shortcut arrow and prohibition symbol retain their own geometry.
 
+The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horizontally on the 32 px canvas. The mirrored arrow shifts in the opposite direction. At each raster size the arrow follows the displacement of the rounded hotspot. The prepared scalable SVG retains the authored displacement and fractional hotspot. Badges and the progress spinner keep their positions on the canvas.
+
 For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. The zoom plus and minus follow the outline width. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The pencil and color picker expand only the exterior subpath of the inner fill, preserving their cutouts.
 
 The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess. Each text-cursor stem has three equal bands that follow the setting. The endcaps determine the overall dimensions and stay fixed when the stem narrows.

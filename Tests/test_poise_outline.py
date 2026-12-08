@@ -8,8 +8,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 
+from PIL import Image, ImageChops
+
 import build
 from poise_outline import PoiseOutline
+from Windows.build import cursor_hotspots
 
 
 SVG = "{http://www.w3.org/2000/svg}"
@@ -20,6 +23,38 @@ class PoiseOutlineTests(unittest.TestCase):
         for width in (0.499, 1.001, float("nan"), True):
             with self.subTest(width=width), self.assertRaisesRegex(ValueError, "between 0.5 and 1 px"):
                 PoiseOutline(width, None, None, None)
+
+    def test_arrow_rasters_follow_the_rounded_hotspot_on_their_canvas(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for cursor placement verification")
+        manifest = build.load_theme()
+        theme = build.edition_theme(manifest, "poise", "Amber")
+        artwork = build.ARTWORK / "Poise" / "Amber"
+        sizes = [32, 40, 48, 64]
+        cases = {
+            "default": (-1, -2, -1, -2),
+            "right_ptr": (1, 2, 1, 2),
+            "center_ptr": (-1, -1, -1, -2),
+        }
+        plan = {f"{role}.svg": sizes for role in cases}
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            authored = build.InkscapeFrames(inkscape, artwork, work / "authored", plan)
+            placed = build.InkscapeFrames(
+                inkscape, artwork, work / "placed", plan, placements=build.arrow_placements(theme),
+            )
+            for role, offsets in cases.items():
+                filename = Path(f"{role}.svg")
+                for size, offset, (x, y) in zip(sizes, offsets, cursor_hotspots(theme, role, sizes), strict=True):
+                    with self.subTest(role=role, size=size):
+                        source = authored(filename, size)
+                        expected = Image.new("RGBA", source.size)
+                        expected.paste(source, (offset, 0))
+                        actual = placed(filename, size)
+                        difference = ImageChops.difference(expected.convert("RGBa"), actual.convert("RGBa"))
+                        self.assertIsNone(difference.getbbox(alpha_only=False))
+                        self.assertEqual((x, y), tuple(theme["cursors"][role]["hotspots"][sizes.index(size)]))
 
     def test_build_exports_the_selected_width_and_preserves_fixed_geometry(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
@@ -48,6 +83,9 @@ class PoiseOutlineTests(unittest.TestCase):
             original_arrow, original_metadata = cursor(1, "default")
             narrower_arrow, narrower_metadata = cursor(0.875, "default")
             self.assertEqual(original_metadata, narrower_metadata)
+            arrow_entry, = json.loads(narrower_metadata)
+            self.assertEqual((arrow_entry["hotspot_x"], arrow_entry["hotspot_y"]), (5.125, 4.75))
+            self.assertTrue(narrower_arrow.find(".//*[@id='arrow']").get("transform").startswith("translate(-1 0) "))
             original_outline = original_arrow.find(".//*[@id='accent-outline']")
             narrower_outline = narrower_arrow.find(".//*[@id='accent-outline']")
             self.assertEqual(original_outline.attrib, narrower_outline.attrib)

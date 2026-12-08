@@ -95,9 +95,9 @@ class DistributionTests(unittest.TestCase):
         for edition in theme["editions"]:
             dark = self.builder.edition_theme(theme, edition, "Black")
             light = self.builder.edition_theme(theme, edition, "Amber")
-            expected_dark_copy = [6, 5] if edition == "poise" else [7, 5]
+            expected_dark_copy = [5, 5] if edition == "poise" else [7, 5]
             self.assertEqual(dark["cursors"]["copy"]["hotspots"][0], expected_dark_copy)
-            self.assertEqual(light["cursors"]["copy"]["hotspots"][0], [6, 5])
+            self.assertEqual(light["cursors"]["copy"]["hotspots"][0], [5, 5] if edition == "poise" else [6, 5])
             expected_up = [(16, 10), (64, 39), (128, 78)] if edition == "poise" else [(16, 9), (64, 35), (128, 70)]
             self.assertEqual(cursor_hotspots(dark, "up-arrow", [32, 128, 256]), expected_up)
 
@@ -106,12 +106,13 @@ class DistributionTests(unittest.TestCase):
         roles = ("alias", "context-menu", "copy", "help", "no-drop", "progress")
         for artwork in {variant["artwork"] for variant in theme["variants"]}:
             cursors = self.builder.edition_theme(theme, "poise", artwork)["cursors"]
-            self.assertEqual(cursors["default"]["hotspot_32"], [6.125, 4.75])
-            self.assertEqual(cursors["right_ptr"]["hotspot_32"], [25.875, 4.75])
-            self.assertEqual(cursors["center_ptr"]["hotspot_32"], [15, 7])
+            self.assertEqual(cursors["default"]["hotspot_32"], [5.125, 4.75])
+            self.assertEqual(cursors["default"]["hotspots"], [[5, 5], [6, 6], [8, 7], [10, 10]])
+            self.assertEqual(cursors["right_ptr"]["hotspot_32"], [26.875, 4.75])
+            self.assertEqual(cursors["center_ptr"]["hotspot_32"], [14, 7])
             for role in roles:
                 with self.subTest(artwork=artwork, role=role):
-                    self.assertEqual(cursors[role]["hotspot_32"], [6.125, 4.75])
+                    self.assertEqual(cursors[role]["hotspot_32"], [5.125, 4.75])
                     self.assertEqual(cursors[role]["hotspots"], cursors["default"]["hotspots"])
 
     def test_poise_arrow_variants_preserve_the_approved_geometry(self):

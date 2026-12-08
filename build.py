@@ -10,6 +10,7 @@ import subprocess
 import tarfile
 import tempfile
 import tomllib
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -66,20 +67,26 @@ def edition_artwork(theme, edition, variant):
 
 
 def edition_theme(theme, edition, artwork=None):
+    settings = theme["editions"][edition]
+    arrow_shifts = settings.get("arrow_shifts_32", {})
     hotspots = {
         **theme.get("hotspots_32", {}),
         **theme.get("artwork_hotspots_32", {}).get(artwork, {}),
-        **theme["editions"][edition].get("hotspots_32", {}),
+        **settings.get("hotspots_32", {}),
     }
     if not hotspots:
         return theme
     cursors = theme["cursors"].copy()
-    for role, point in hotspots.items():
+    for role, (x, y) in hotspots.items():
+        shift = arrow_shifts.get(role, 0)
+        point = [x + shift, y]
         cursors[role] = {
             **cursors[role],
             "hotspot_32": point,
             "hotspots": [[round(coord * size / 32) for coord in point] for size in theme["pixel_sizes"]],
         }
+        if shift:
+            cursors[role]["authored_hotspot_x_32"] = x
     return {**theme, "cursors": cursors}
 
 
@@ -135,8 +142,47 @@ def apply_accent(svg, variant):
     return SVG_FILL.sub(lambda match: match[1] + colors.get(match[2].lower(), match[2]), svg)
 
 
+def arrow_placements(theme):
+    return {
+        filename: (cursor["authored_hotspot_x_32"], cursor["hotspot_32"][0])
+        for cursor in theme["cursors"].values()
+        if "authored_hotspot_x_32" in cursor
+        for filename in cursor["frames"]
+    }
+
+
+def _arrow_render_sources(target, sizes, placement):
+    before, after = placement
+    tree = ET.parse(target)
+    arrows = [node for node in tree.getroot() if node.get("id") in {"arrow", "mirror", "pointer"}]
+    if len(arrows) != 1:
+        raise ValueError(f"{target.name}: expected one top-level arrow group")
+    arrow = arrows[0]
+    authored_transform = arrow.get("transform", "")
+
+    def write_shifted(path, shift):
+        arrow.set("transform", f"translate({shift:.12g} 0) {authored_transform}".rstrip())
+        tree.write(path, encoding="utf-8")
+
+    scalable_shift = after - before
+    write_shifted(target, scalable_shift)
+    names = {scalable_shift: target}
+    sources = {}
+    for size in sorted(sizes):
+        density = size / 32
+        # Match the integer hotspot displacement to keep the tip registered
+        # when raster cursors switch roles.
+        shift = (round(after * density) - round(before * density)) / density
+        if shift not in names:
+            names[shift] = target.with_stem(f"{target.stem}-raster-{len(names)}")
+            write_shifted(names[shift], shift)
+        sources.setdefault(names[shift], []).append(size)
+    return sources
+
+
 class InkscapeFrames:
-    def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None, outline=None):
+    def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None, outline=None,
+                 placements=None):
         working.mkdir()
         profile = working / "profile"
         profile.mkdir()
@@ -166,18 +212,22 @@ class InkscapeFrames:
                 target.write_bytes(svg.encode("utf-8"))
             else:
                 shutil.copyfile(source, target)
-            actions = [f"file-open:{svg_name}"]
-            for size in sorted(sizes):
-                png_name = f"{source_id}-{size}.png"
-                self.outputs[(filename, size)] = working / png_name
-                actions.extend((
-                    f"export-width:{size}",
-                    f"export-height:{size}",
-                    f"export-filename:{png_name}",
-                    "export-do",
-                ))
-            actions.append("file-close")
-            commands.append(";".join(actions))
+            render_sources = {target: sorted(sizes)}
+            if placements and filename in placements:
+                render_sources = _arrow_render_sources(target, sizes, placements[filename])
+            for render_source, render_sizes in render_sources.items():
+                actions = [f"file-open:{render_source.name}"]
+                for size in render_sizes:
+                    png_name = f"{source_id}-{size}.png"
+                    self.outputs[(filename, size)] = working / png_name
+                    actions.extend((
+                        f"export-width:{size}",
+                        f"export-height:{size}",
+                        f"export-filename:{png_name}",
+                        "export-do",
+                    ))
+                actions.append("file-close")
+                commands.append(";".join(actions))
 
         completed = subprocess.run(
             [executable, "--shell"],
@@ -299,6 +349,7 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                 colors = edition_loader_colors(theme, edition, variant)
                 render = InkscapeFrames(
                     renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors, outline=outline,
+                    placements=arrow_placements(edition_config),
                 )
                 for platform, adapter in adapters.items():
                     options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}
