@@ -44,10 +44,13 @@ def archive_names(version, edition):
 def edition_variants(theme, edition):
     if edition == "original":
         return theme["variants"]
-    prefix = theme["editions"][edition]["name"]
+    settings = theme["editions"][edition]
+    prefix = settings["name"]
+    attribution = {"author": settings["author"]} if "author" in settings else {}
     return [
         {
             **variant,
+            **attribution,
             "id": f"{edition}.{variant['id']}",
             "name": prefix + variant["name"].removeprefix("Future"),
             "windows_reuses_name": False,
@@ -308,9 +311,9 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
     }
     if poise_outline_width is not None and "poise" not in packages:
         raise ValueError("An outline width override requires the Poise edition")
-    identity = f"Future Cursors {version}"
+    version_label = version
     if version == release["version"]:
-        identity += f" (build {release['build']})"
+        version_label += f" (build {release['build']})"
     renderer = shutil.which(inkscape)
     if renderer is None:
         raise FileNotFoundError("Inkscape CLI is required; put it on PATH or set --inkscape")
@@ -324,8 +327,14 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
         for edition, names in packages.items():
             settings = theme["editions"][edition]
             edition_name = settings["name"]
+            identity = f"Future Cursors {version_label}"
+            authorship = f"{edition_name}\n\nFork by Constantine Travkin.\n"
+            upstream_credit = "Future cursors by yeyushengfan258"
             outline = None
             if edition == "poise":
+                identity = f"Poise Cursor {version_label}"
+                authorship = f"\nPoise redesign by {settings['author']}.\n"
+                upstream_credit = "Derived from Future Cursors by yeyushengfan258"
                 width = settings["outline_width"] if poise_outline_width is None else poise_outline_width
                 reference = ARTWORK / settings["artwork_base"] / "Amber" / "default.svg"
                 outline = PoiseOutline(width, renderer, working / "poise-geometry", reference)
@@ -338,9 +347,8 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                 (stage / "Credits.txt").write_text(
                     f"{identity}\n"
                     "Build source: https://github.com/CTravkin/Future_Cursors\n"
-                    f"{edition_name}\n\n"
-                    "Fork by Constantine Travkin.\n"
-                    "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
+                    f"{authorship}"
+                    f"{upstream_credit}, based on Capitaine Cursors by Keefer Rourke.\n"
                     "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
                     + (f"Poise outline width: {outline.width:g} px on the 32 px canvas\n"
                        if outline is not None and outline.width != 1 else ""),

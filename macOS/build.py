@@ -81,7 +81,7 @@ def build_variant(
         for source in dict.fromkeys(roles.values())
     }
     cape = {
-        "Author": "yeyushengfan258",
+        "Author": variant.get("author", "yeyushengfan258"),
         "CapeName": variant["name"],
         "CapeVersion": 1.0,
         "Cloud": False,

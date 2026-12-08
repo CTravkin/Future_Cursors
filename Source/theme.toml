@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.7.2"
-build = 28
+version = "1.7.3"
+build = 29
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -61,6 +61,7 @@ pencil = [2.375, 29.375]
 
 [editions.poise]
 name = "Poise"
+author = "Constantine Travkin"
 artwork_base = "Poise"
 outline_width = 0.875
 

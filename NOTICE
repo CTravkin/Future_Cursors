@@ -2,11 +2,10 @@ Future Cursors
 
 Copyright (c) 2026 Constantine Travkin (changes in this fork).
 This fork adds Windows and macOS ports and platform packaging as of 2026-12-06.
-Poise is derived from Future Original with the drop-shadow layers removed as of 2026-12-07.
 The fork is distributed under the GNU General Public License, version 3.
 See LICENSE for the full terms.
 
-Original Future Cursors by yeyushengfan258, distributed under the GNU GPL v3.
+Derived from Future Cursors by yeyushengfan258 (GNU GPL v3).
 Source snapshot: https://github.com/yeyushengfan258/Future-cursors/tree/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36
 
 Future Cursors is based on Capitaine Cursors, which is based on KDE Breeze.

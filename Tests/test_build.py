@@ -254,6 +254,24 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(cape["CapeName"], "Future")
             self.assertEqual(cape["Identifier"], "com.github.ctravkin.future-cursors.amber")
 
+    def test_mousecape_credits_the_author_of_each_edition(self):
+        theme = self.builder.load_theme()
+        adapter = importlib.import_module("macOS.build")
+        authors = {"original": "yeyushengfan258", "legacy": "yeyushengfan258", "poise": "Constantine Travkin"}
+
+        def render(_source, size):
+            return Image.new("RGBA", (size, size))
+
+        with tempfile.TemporaryDirectory() as workspace:
+            for edition, author in authors.items():
+                with self.subTest(edition=edition):
+                    variant = self.builder.edition_variants(theme, edition)[0]
+                    artwork, _ = self.builder.edition_artwork(theme, edition, variant)
+                    configuration = self.builder.edition_theme(theme, edition, variant["artwork"], platform="macOS")
+                    adapter.build_variant(configuration, variant, artwork, Path(workspace), render)
+                    cape = plistlib.loads((Path(workspace) / f"{variant['name']}.cape").read_bytes())
+                    self.assertEqual(cape["Author"], author)
+
 
 if __name__ == '__main__':
     unittest.main()
