@@ -20,17 +20,24 @@
 
 </details>
 
+<details>
+<summary><strong>Poise</strong></summary>
+
+![Указатели Poise и состояния загрузки из пяти точек в десяти темах](Assets/Previews/Poise/Poise_Cursors.png)
+
+</details>
+
 ## Функции
 
 - **Три серии.** Future Original использует последнюю графику автора, Future Legacy возвращает девять форм, перерисованных в марте 2021 года, а Poise использует графику без теней в тех же десяти цветовых вариантах. Серии можно установить одновременно.
-- **Анимации загрузки.** В цветных темах Future Original и Poise оттенки сегментов рассчитываются из акцента темы по шести ступеням светлоты.
+- **Анимации загрузки.** В цветных темах Future Original используются шесть оттенков акцента. В Poise пять однотонных точек вращаются и плавно пульсируют.
 - **Десять тем в каждой серии.** Белый указатель доступен с акцентами Amber, Graphite, Cyan, Scarlet и Violet, черный — с серым, Amber, Cyan, Scarlet и Violet.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
 - **Сборщики.** Скрипты для [Linux](Linux/), [Windows](Windows/) и [macOS](macOS/).
 - **Превью**
   - **Future Original** · [Полные превью](Assets/Previews/Future%20Original/) · [Миниатюры](Assets/Previews/Future%20Original/Thumbnails/)
   - **Future Legacy** · [Полные превью](Assets/Previews/Future%20Legacy/) · [Миниатюры](Assets/Previews/Future%20Legacy/Thumbnails/)
-  - **Poise** · [Эскизы стрелки](Source/Artwork/Poise/Drafts/)
+  - **Poise** · [Полные превью](Assets/Previews/Poise/) · [Миниатюры](Assets/Previews/Poise/Thumbnails/) · [Эскизы стрелки](Source/Artwork/Poise/Drafts/)
 
 ## Платформы
 
@@ -40,7 +47,7 @@
 | Windows | `.cur`, `.ani` | 17 курсоров (15 статичных, 2 анимированных) | 20 размеров от 32 до 256 px для статичных и 9 размеров от 32 до 144 px для анимированных |
 | macOS | Mousecape `.cape` | 44 привязки для 36 курсоров | 32 px (1×) и 64 px (2×) |
 
-Курсор ожидания и указатель с индикатором фоновой работы содержат по 23 кадра. Точные размеры и назначения указаны в [конфигурации тем](Source/theme.toml).
+В Future Original и Future Legacy каждая анимация загрузки содержит 23 кадра. В Poise один цикл длится 2,15 секунды на всех трех платформах и содержит 129 кадров в Windows и Linux и 24 в Mousecape. Точные размеры и назначения указаны в [конфигурации тем](Source/theme.toml).
 
 ## Эксплуатация
 

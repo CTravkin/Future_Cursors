@@ -49,16 +49,15 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(poise["id"], f"poise.{original['id']}")
                 self.assertEqual(poise.get("accent"), original.get("accent"))
                 self.assertFalse(poise.get("windows_reuses_name"))
-                self.assertEqual(
-                    self.builder.edition_loader_ramp(theme, "poise", poise),
-                    self.builder.edition_loader_ramp(theme, "original", original),
-                )
+                self.assertEqual(self.builder.edition_loader_ramp(theme, "poise", poise), {})
                 artwork, overrides = self.builder.edition_artwork(theme, "poise", poise)
                 self.assertEqual(artwork, self.root / "Source" / "Artwork" / "Poise" / original["artwork"])
                 self.assertEqual(overrides, {})
                 artwork_bases.add(artwork)
 
-        used_frames = {frame for cursor in theme["cursors"].values() for frame in cursor["frames"]}
+        loader_roles = theme["editions"]["poise"]["loader"]["roles"]
+        used_frames = {frame for role, cursor in theme["cursors"].items() if role not in loader_roles
+                       for frame in cursor["frames"]}
         for artwork in artwork_bases:
             for frame in used_frames:
                 with self.subTest(artwork=artwork.name, frame=frame):
@@ -117,7 +116,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_poise_arrow_variants_preserve_the_approved_geometry(self):
         theme = self.builder.load_theme()
-        pointer_with_indicator = ("alias", "context-menu", "copy", "help", "no-drop", "progress")
+        pointer_with_indicator = ("alias", "context-menu", "copy", "help", "no-drop")
         for variant in {variant["artwork"]: variant for variant in theme["variants"]}.values():
             artwork, _ = self.builder.edition_artwork(theme, "poise", variant)
 

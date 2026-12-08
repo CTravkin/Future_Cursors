@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.6.6"
-build = 25
+version = "1.7.0"
+build = 26
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -62,8 +62,29 @@ pencil = [2.375, 29.375]
 [editions.poise]
 name = "Poise"
 artwork_base = "Poise"
-loader_ramp_from = "original"
 outline_width = 0.875
+
+[editions.poise.loader]
+cycle_ms = 2150
+frames = 129
+mousecape_frames = 24
+
+[editions.poise.loader.accents]
+Amber = "#ffb900"
+Cyan = "#23afc8"
+Dark = "#a0a0a0"
+Black = "#a0a0a0"
+
+[editions.poise.loader.roles.progress]
+arrow = "default.svg"
+center = [21.75, 22.5625]
+diameter = 15
+dot_diameters = [4.2, 5]
+
+[editions.poise.loader.roles.wait]
+center = [16, 16]
+diameter = 26
+dot_diameters = [7.3, 8.7]
 
 # Move the arrow inside its canvas and carry its hotspot with it.
 # Badge and spinner artwork stays in its own coordinate system.

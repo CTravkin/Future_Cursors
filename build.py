@@ -17,6 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 from loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
+from poise_loader import animation_sources, animation_theme
 from poise_outline import PoiseOutline
 
 
@@ -66,7 +67,7 @@ def edition_artwork(theme, edition, variant):
     return base, overrides
 
 
-def edition_theme(theme, edition, artwork=None):
+def edition_theme(theme, edition, artwork=None, *, platform=None):
     settings = theme["editions"][edition]
     arrow_shifts = settings.get("arrow_shifts_32", {})
     hotspots = {
@@ -87,7 +88,10 @@ def edition_theme(theme, edition, artwork=None):
         }
         if shift:
             cursors[role]["authored_hotspot_x_32"] = x
-    return {**theme, "cursors": cursors}
+    themed = {**theme, "cursors": cursors}
+    if settings.get("loader"):
+        return animation_theme(themed, settings["loader"], platform)
+    return themed
 
 
 def edition_loader_ramp(theme, edition, variant):
@@ -182,7 +186,7 @@ def _arrow_render_sources(target, sizes, placement):
 
 class InkscapeFrames:
     def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None, outline=None,
-                 placements=None):
+                 placements=None, generated=None):
         working.mkdir()
         profile = working / "profile"
         profile.mkdir()
@@ -197,8 +201,10 @@ class InkscapeFrames:
             self.svg_sources[filename] = target
             needs_accent = variant and "accent" in variant
             needs_ramp = ramp and filename.startswith(("wait-", "progress-"))
-            if needs_accent or needs_ramp:
-                svg = source.read_text(encoding="utf-8")
+            svg = generated.get(filename) if generated else None
+            if svg is not None or needs_accent or needs_ramp:
+                if svg is None:
+                    svg = source.read_text(encoding="utf-8")
                 if needs_accent:
                     svg = apply_accent(svg, variant)
                 if needs_ramp:
@@ -309,7 +315,6 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
     if renderer is None:
         raise FileNotFoundError("Inkscape CLI is required; put it on PATH or set --inkscape")
     renderer = str(Path(renderer).resolve())
-    plan = render_plan(theme, platforms)
     adapters = {platform: importlib.import_module(f"{platform}.build") for platform in platforms}
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -344,16 +349,30 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
 
             for variant in edition_variants(theme, edition):
                 print(f"{edition_name}: rendering {variant['name']}", flush=True)
-                edition_config = edition_theme(theme, edition, variant["artwork"])
                 artwork, overrides = edition_artwork(theme, edition, variant)
                 colors = edition_loader_colors(theme, edition, variant)
+                configurations = {
+                    platform: edition_theme(theme, edition, variant["artwork"], platform=platform)
+                    for platform in platforms
+                }
+                plan = {}
+                placements = {}
+                for platform, configuration in configurations.items():
+                    placements.update(arrow_placements(configuration))
+                    for filename, sizes in render_plan(configuration, (platform,)).items():
+                        plan.setdefault(filename, set()).update(sizes)
+                generated = None
+                if loader := settings.get("loader"):
+                    generated = animation_sources(loader, configurations.values(), variant, artwork)
                 render = InkscapeFrames(
                     renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors, outline=outline,
-                    placements=arrow_placements(edition_config),
+                    placements=placements, generated=generated,
                 )
                 for platform, adapter in adapters.items():
                     options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}
-                    links = adapter.build_variant(edition_config, variant, artwork, stages[platform], render, **options)
+                    links = adapter.build_variant(
+                        configurations[platform], variant, artwork, stages[platform], render, **options,
+                    )
                     if links:
                         aliases[platform].update({f"{edition_name}/{name}": target for name, target in links.items()})
 

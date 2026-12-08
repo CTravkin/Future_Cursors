@@ -20,17 +20,24 @@ This project is based on [yeyushengfan258's original repository](https://github.
 
 </details>
 
+<details>
+<summary><strong>Poise</strong></summary>
+
+![Poise pointers and five-dot loading states across ten themes](Assets/Previews/Poise/Poise_Cursors.png)
+
+</details>
+
 ## Features
 
 - **Three editions.** Future Original uses the final upstream artwork. Future Legacy restores the nine cursor shapes redesigned in March 2021. Poise uses shadowless artwork in the same ten color variants. The editions can be installed side by side.
-- **Loading animations.** The colored themes in Future Original and Poise use six lightness steps derived from each theme’s accent.
+- **Loading animations.** Colored Future Original spinners use six shades of the theme accent. Poise uses five solid dots that rotate and pulse.
 - **Ten themes per edition.** The white pointer comes in Amber, Graphite, Cyan, Scarlet, and Violet. The black pointer comes in Gray, Amber, Cyan, Scarlet, and Violet.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
 - **Build scripts.** Scripts for [Linux](Linux/), [Windows](Windows/), and [macOS](macOS/).
 - **Previews**
   - **Future Original** · [Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)
   - **Future Legacy** · [Full previews](Assets/Previews/Future%20Legacy/) · [Thumbnails](Assets/Previews/Future%20Legacy/Thumbnails/)
-  - **Poise** · [Pointer drafts](Source/Artwork/Poise/Drafts/)
+  - **Poise** · [Full previews](Assets/Previews/Poise/) · [Thumbnails](Assets/Previews/Poise/Thumbnails/) · [Pointer drafts](Source/Artwork/Poise/Drafts/)
 
 ## Platforms
 
@@ -40,7 +47,7 @@ This project is based on [yeyushengfan258's original repository](https://github.
 | Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px and 9 animated sizes from 32 to 144 px |
 | macOS | Mousecape `.cape` | 44 role mappings for 36 cursors | 32 px (1×) and 64 px (2×) |
 
-The busy cursor and the pointer with a busy indicator each use 23 frames. The [theme configuration](Source/theme.toml) lists the exact sizes and role mappings.
+Future Original and Future Legacy use 23 frames per loading animation. Poise uses 129 frames on Windows and Linux and 24 on Mousecape, with a 2.15-second cycle on all three platforms. The [theme configuration](Source/theme.toml) lists the exact sizes and role mappings.
 
 ## Operations
 

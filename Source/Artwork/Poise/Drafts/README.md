@@ -111,6 +111,10 @@ when inspecting cursor swaps, and check the full canvas for placement.
   nib, or lens center as the hotspot. The closed hand and its prohibited
   variant use the same point in the palm.
 - Keep the `dnd-no-drop` badge separate from the hand. Its center is
-  (23.25, 23.25) and its radius is 5.75 px. The `progress` spinner fits the
-  same margins as the other arrow badges with a scale of 0.875. Its arrow
-  and hotspot are shared with `default`.
+  (23.25, 23.25) and its radius is 5.75 px.
+
+### Five-dot loading states
+
+On the 32 px canvas, the `progress` spinner is centered at (21.75, 22.5625) and shares its arrow and hotspot with `default`. The `wait` spinner is centered at its (16, 16) hotspot. The expanded overall diameters are 15 and 26 px. The dot diameters range from 4.2 to 5 px in `progress` and 7.3 to 8.7 px in `wait`.
+
+Both use a 2.15 second uniform clockwise turn and two smooth contractions to 84% of their expanded footprint. Progress and wait each use five dots in the theme's single loader color. These settings are shared by all ten palettes.

@@ -109,8 +109,9 @@ request in that thread, credit the author, and link to the relevant release.
 - Keep Windows installation per user and preserve the scheme names and
   identifiers. The plain Original theme installs as `Future`, and Legacy
   names use the `Future Legacy` prefix. Keep Windows role order and HiDPI
-  sizes, Mousecape IDs and density representations, and the 23 ordered frames
-  and timing for both loading animations.
+  sizes, and Mousecape IDs and density representations. Original and Legacy
+  retain their 23 ordered frames and timing. Poise samples its own 2.15 s
+  loader cycle at 129 frames on Windows and Linux and 24 on Mousecape.
 
 ### Checks
 

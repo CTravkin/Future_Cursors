@@ -8,14 +8,22 @@ The [pointer drafts](Drafts/) record the arrow geometry studies. The build uses 
 
 The main, centered and mirrored arrows share the same body and accent geometry. They carry the outline into the arrow variants with badges and all progress frames. The build enlarges their inner fills while retaining the outer shape. The same setting drives the help, shortcut, copy and menu badge rims, the copy plus and the menu bars. The inserted question mark, shortcut arrow and prohibition symbol retain their own geometry.
 
-The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horizontally on the 32 px canvas. The mirrored arrow shifts in the opposite direction. At each raster size the arrow follows the displacement of the rounded hotspot. The prepared scalable SVG retains the authored displacement and fractional hotspot. Badges and the progress spinner keep their positions on the canvas.
+The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horizontally on the 32 px canvas. The mirrored arrow shifts in the opposite direction. At each raster size the arrow follows the displacement of the rounded hotspot. The prepared scalable SVG retains the authored displacement and fractional hotspot. Badges and the independently positioned progress spinner stay anchored to the canvas.
 
 For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. The zoom plus and minus follow the outline width. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The pencil and color picker expand only the exterior subpath of the inner fill, preserving their cutouts.
 
 The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess. Each text-cursor stem has three equal bands that follow the setting. The endcaps determine the overall dimensions and stay fixed when the stem narrows.
 
-The standalone prohibition, pirate, Wayland and X cursor artwork and the wait spinner keep their authored shapes.
+The standalone prohibition, pirate, Wayland and X cursor artwork keep their authored shapes.
 
 The source SVGs render as the 1 px reference in a vector editor. Authoring attributes on the matching elements identify the geometry that follows the setting. The prepared files contain ordinary SVG paths and explicit dimensions for the raster builders and KDE scalable cursors.
+
+### Loading animations
+
+The build generates both Poise spinners from the loader settings in [theme.toml](../../theme.toml). Five solid dots make one clockwise turn in 2.15 seconds, with two smooth contractions per turn. The progress spinner uses the default arrow and hotspot. Its outer diameter ranges from 12.6 to 15 px, with 4.2 to 5 px dots. Wait remains centered on (16, 16), with an outer diameter of 21.84 to 26 px and 7.3 to 8.7 px dots. The dot outlines scale with the dots.
+
+Windows and Linux sample 129 phases per turn. Mousecape samples 24 evenly spaced phases, the maximum supported by Mousecape, with the same cycle duration. The closing phase wraps to the first frame.
+
+The motion draws on [Abanoub Magdy's loader](https://uiverse.io/AbanoubMagdy1/evil-bullfrog-30).
 
 Source and licensing details are in [NOTICE](../../../NOTICE).
