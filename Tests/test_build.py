@@ -133,6 +133,22 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(ET.tostring(right[0]).strip(), ET.tostring(default).strip())
             self.assertEqual(ET.tostring(arrow("center_ptr.svg")).strip(), ET.tostring(default[0]).strip())
 
+    def test_poise_arrow_badges_share_the_progress_indicator_center(self):
+        theme = self.builder.load_theme()
+        expected = tuple(theme["editions"]["poise"]["loader"]["roles"]["progress"]["center"])
+        roles = ("alias", "context-menu", "copy", "help", "no-drop")
+        artwork_bases = {self.builder.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
+        for artwork in sorted(artwork_bases):
+            for role in roles:
+                with self.subTest(artwork=artwork.name, role=role):
+                    frame, = theme["cursors"][role]["frames"]
+                    svg = ET.parse(artwork / frame)
+                    badge = svg.find("./*[@id='badge']")
+                    outline = badge.find("./*[@id='badge-outline']")
+                    dx, dy = map(float, badge.get("transform").removeprefix("translate(").removesuffix(")").split())
+                    center = (float(outline.get("cx")) + dx, float(outline.get("cy")) + dy)
+                    self.assertEqual(center, expected)
+
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)

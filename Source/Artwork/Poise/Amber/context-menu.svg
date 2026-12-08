@@ -54,7 +54,7 @@
     </g>
   </g>
   </g>
- <g id="badge" transform="translate(0 -1)">
+ <g id="badge" transform="translate(0.25 -0.9375)">
   <circle id="badge-outline" cx="21.5" cy="23.5" r="6.5" fill="#181818"/>
   <circle id="badge-face" cx="21.5" cy="23.5" r="5.5" fill="#ffb900" data-poise-outline="ring"/>
   <rect id="top-bar" x="18" y="21" width="7" height="1" fill="#f8f7f4" data-poise-outline="bar"/>

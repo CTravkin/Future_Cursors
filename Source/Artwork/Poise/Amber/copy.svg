@@ -38,7 +38,7 @@
     </g>
   </g>
   </g>
- <g id="badge" transform="translate(0 -1)">
+ <g id="badge" transform="translate(0.25 -0.9375)">
   <circle id="badge-outline" cx="21.5" cy="23.5" r="6.5" fill="#181818"/>
   <circle id="badge-face" cx="21.5" cy="23.5" r="5.5" fill="#ffb900" data-poise-outline="ring"/>
   <path id="plus" d="m21 20v3h-3v1h3v3h1v-3h3v-1h-3v-3z" fill="#f8f7f4" data-poise-outline="cross" data-poise-cross="21.5 23.5 7"/>

@@ -54,7 +54,7 @@
     </g>
   </g>
   </g>
- <g id="badge" transform="translate(0 -1)">
+ <g id="badge" transform="translate(0.25 -0.9375)">
   <circle id="badge-outline" cx="21.5" cy="23.5" r="6.5" fill="#181818"/>
   <circle id="badge-face" cx="21.5" cy="23.5" r="5.5" fill="#23afc8" data-poise-outline="ring"/>
   <path id="shortcut" d="m 37,31 v 2 h -2 c -2,0 -4,3.5 -1,5.5 V 36 c 0,-1 1,-1 1,-1 h 2 v 2 l 3.5,-3 z" fill="#f8f7f4" transform="translate(-14.5 -11)"/>

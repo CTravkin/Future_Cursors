@@ -76,6 +76,8 @@ The shared arrow placement shifts the arrow and its hotspot left by 1 px on the 
 
 ### Round badge placement
 
+The five badges that accompany the default arrow share the `progress` spinner center at (21.75, 22.5625) on the 32 px canvas. Each badge retains its 13 px outer diameter.
+
 The copy studies pair the x = 4.50 pointer with a 13 px circular badge. The plus comes from the original copy artwork. Both circles share the same center, and the badge stays on the pixel grid at 32 px. Margins are measured at half opacity, in left, top, right, bottom order.
 
 | Draft | Badge center | Draft hotspot | Margins at 32 px | Gap between shapes |
