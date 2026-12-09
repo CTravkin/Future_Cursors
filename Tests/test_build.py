@@ -1,5 +1,4 @@
 import importlib
-import math
 import plistlib
 import re
 import tarfile
@@ -168,18 +167,21 @@ class DistributionTests(unittest.TestCase):
                         shortcut = badge.find("./*[@id='shortcut']")
                         self.assertIsNotNone(shortcut)
                         self.assertIsNone(shortcut.get("stroke"))
-                        arcs = re.findall(r"\bA ([\d.]+) ([\d.]+) 0 0 ([01]) (-?[\d.]+) (-?[\d.]+)", shortcut.get("d"))
-                        self.assertEqual(len(arcs), 5)
-                        self.assertEqual([arc[:3] for arc in arcs[1:4]], [
-                            ("2.95", "2.95", "0"), (".75", ".75", "1"), ("4.45", "4.45", "1"),
-                        ])
-                        for index, radius in ((1, 2.95), (3, 4.45)):
-                            start, end = [tuple(map(float, arc[3:])) for arc in arcs[index - 1:index + 1]]
-                            for x, y in (start, end):
-                                self.assertAlmostEqual(math.hypot(x - float(circle.get("cx")),
-                                                                  y - float(circle.get("cy"))), radius)
-                            cross = start[0] * end[1] - start[1] * end[0]
-                            self.assertEqual(cross > 0, arcs[index][2] == "1")
+                        path = shortcut.get("d")
+                        outer_x, outer_top = map(float, path.split()[1:3])
+                        inner_top, inner_x = map(float, re.search(r" V (\S+) H (\S+) A ", path).groups())
+                        arcs = re.findall(r"\bA (\S+) (\S+) 0 0 ([01]) (\S+) (\S+)", path)
+                        self.assertEqual(len(arcs), 3)
+                        self.assertEqual([int(arc[2]) for arc in arcs], [0, 1, 1])
+                        inner, cap, outer = [tuple(map(float, arc[:2] + arc[3:])) for arc in arcs]
+                        self.assertEqual([inner_x, inner[2], cap[2], outer[2]], [outer_x] * 4)
+                        self.assertEqual(outer[3], outer_top)
+                        for (rx, ry, _, _), diameter in (
+                            (inner, inner[3] - inner_top), (cap, cap[3] - inner[3]), (outer, cap[3] - outer_top),
+                        ):
+                            self.assertEqual(rx, ry)
+                            self.assertAlmostEqual(2 * rx, diameter)
+                        self.assertAlmostEqual(outer[0] - inner[0], 1.5)
 
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:

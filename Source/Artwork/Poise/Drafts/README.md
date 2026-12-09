@@ -78,7 +78,7 @@ The shared arrow placement shifts the arrow and its hotspot left by 1 px on the 
 
 The five badges that accompany the default arrow share the `progress` spinner center at (21.75, 22.5625) on the 32 px canvas. Each badge retains its 13 px outer diameter.
 
-The help dot and plus share the 1.5 px weight of the help curve and shortcut shaft. The shortcut retains the sketch's filled arrowhead and hooked return. Its arrowhead is about 3.5 × 6.1 px, close to Future Original's 3.5 × 6 px. The lower return arc shares the badge center and has outer and inner radii of 4.45 and 2.95 px. The outer edge maintains a 2.05 px gap to the badge rim along that arc. A tangent transition joins the return to the horizontal shaft.
+The help dot and plus share the 1.5 px weight of the help curve and shortcut shaft. The filled shortcut arrowhead is about 3.5 × 6.1 px, close to Future Original's 3.5 × 6 px. The return follows the sketch's 180° semicircle, tangent to the shaft at the top and ending with a 0.75 px round cap. Its outer and inner radii are 2.959 and 1.459 px around a shared center at (-1.222, 0.94) relative to the badge center.
 
 The minimum clearances to the badge edge are about 1.76 px for help, 2.21 px for the menu, 2.4 px for copy and 1.82 px at the shortcut arrowhead.
 
