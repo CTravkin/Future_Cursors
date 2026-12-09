@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.8.0"
-build = 36
+version = "1.8.1"
+build = 37
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -110,14 +110,15 @@ cell = [16, 16]
 center_ptr = [15, 7]
 "color-picker" = [7.875, 24.4375]
 copy = [6.125, 4.75]
-"dnd-no-drop" = [12, 11]
+"dnd-no-drop" = [16, 16]
 "down-arrow" = [16, 22.25]
 draft = [8.28125, 24]
 help = [6.125, 4.75]
 "left-arrow" = [9.75, 16]
 "no-drop" = [6.125, 4.75]
 pencil = [6.25, 26]
-pointer = [15, 8.5]
+openhand = [15.046875, 15]
+pointer = [13.4375, 8]
 progress = [6.125, 4.75]
 "right-arrow" = [22.25, 16]
 right_ptr = [25.875, 4.75]
