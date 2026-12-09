@@ -1,4 +1,5 @@
 import importlib
+import math
 import plistlib
 import re
 import tarfile
@@ -134,10 +135,11 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(ET.tostring(right[0]).strip(), ET.tostring(default).strip())
             self.assertEqual(ET.tostring(arrow("center_ptr.svg")).strip(), ET.tostring(default[0]).strip())
 
-    def test_poise_arrow_badges_share_the_progress_indicator_center(self):
+    def test_poise_badges_preserve_layout_and_stroke_weights(self):
         theme = self.builder.load_theme()
         expected = tuple(theme["editions"]["poise"]["loader"]["roles"]["progress"]["center"])
-        roles = ("alias", "context-menu", "copy", "help", "no-drop")
+        roles = ("alias", "context-menu", "copy", "help", "no-drop", "dnd-no-drop", "not-allowed")
+        prohibition_diameters = {"no-drop": 13, "dnd-no-drop": 11.5, "not-allowed": 22}
         strokes = {"help": ("question", "1.5"), "copy": ("plus", "1.5"),
                    "context-menu": ("menu-bars", "1.25")}
         artwork_bases = {self.builder.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
@@ -149,15 +151,23 @@ class DistributionTests(unittest.TestCase):
                     badge = svg.find("./*[@id='badge']")
                     circle = badge.find("./*[@id='badge-face']")
                     diameter = 2 * float(circle.get("r"))
-                    if role == "no-drop":
+                    outer_diameter = prohibition_diameters.get(role, 13)
+                    if role in prohibition_diameters:
                         symbol = badge.find("./*[@id='prohibition']")
-                        self.assertEqual(symbol.get("stroke-width"), "2.25")
-                        self.assertEqual(symbol.find("./*[@id='prohibition-ring']").get("r"), circle.get("r"))
-                        diameter += float(symbol.get("stroke-width"))
-                    self.assertEqual(diameter, 13)
+                        width = float(symbol.get("stroke-width"))
+                        self.assertAlmostEqual(width, 2.25 * outer_diameter / 13)
+                        ring, slash = symbol
+                        for name in ("cx", "cy", "r"):
+                            self.assertEqual(ring.get(name), circle.get(name))
+                        _, x1, y1, _, x2, y2 = slash.get("d").split()
+                        reach = float(ring.get("r")) / math.sqrt(2)
+                        for actual, coordinate in zip((x1, y1, x2, y2), (-reach, reach, reach, -reach), strict=True):
+                            self.assertAlmostEqual(float(actual), coordinate)
+                        diameter += width
+                    self.assertAlmostEqual(diameter, outer_diameter)
                     dx, dy = map(float, badge.get("transform").removeprefix("translate(").removesuffix(")").split())
                     center = (float(circle.get("cx")) + dx, float(circle.get("cy")) + dy)
-                    self.assertEqual(center, expected)
+                    self.assertEqual(center, (16, 16) if role == "not-allowed" else expected)
                     if role in strokes:
                         glyph, width = strokes[role]
                         mark = badge.find(f"./*[@id='{glyph}']")
