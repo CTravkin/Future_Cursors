@@ -39,7 +39,7 @@
   </g>
  <g id="badge" transform="translate(21.75 22.5625)">
   <circle id="badge-face" cx="0" cy="0" r="5.375" fill="#f8f7f4"/>
-  <g id="prohibition" fill="none" stroke="#ed1515" stroke-width="2.25">
+  <g id="prohibition" fill="none" stroke="#d90813" stroke-width="2.25">
    <circle id="prohibition-ring" cx="0" cy="0" r="5.375"/>
    <path id="prohibition-slash" d="M -3.80069894888 3.80069894888 L 3.80069894888 -3.80069894888"/>
   </g>

@@ -154,6 +154,7 @@ class DistributionTests(unittest.TestCase):
                     outer_diameter = prohibition_diameters.get(role, 13)
                     if role in prohibition_diameters:
                         symbol = badge.find("./*[@id='prohibition']")
+                        self.assertEqual(symbol.get("stroke"), "#d90813")
                         width = float(symbol.get("stroke-width"))
                         self.assertAlmostEqual(width, 2.25 * outer_diameter / 13)
                         ring, slash = symbol
