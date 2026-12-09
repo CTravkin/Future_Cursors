@@ -1,5 +1,7 @@
 import importlib
+import math
 import plistlib
+import re
 import tarfile
 import tempfile
 import unittest
@@ -166,7 +168,18 @@ class DistributionTests(unittest.TestCase):
                         shortcut = badge.find("./*[@id='shortcut']")
                         self.assertIsNotNone(shortcut)
                         self.assertIsNone(shortcut.get("stroke"))
-                        self.assertRegex(shortcut.get("d"), r"\bA 5 5\b.*\bA \.75 \.75\b.*\bA 6\.5 6\.5\b")
+                        arcs = re.findall(r"\bA ([\d.]+) ([\d.]+) 0 0 ([01]) (-?[\d.]+) (-?[\d.]+)", shortcut.get("d"))
+                        self.assertEqual(len(arcs), 5)
+                        self.assertEqual([arc[:3] for arc in arcs[1:4]], [
+                            ("2.95", "2.95", "0"), (".75", ".75", "1"), ("4.45", "4.45", "1"),
+                        ])
+                        for index, radius in ((1, 2.95), (3, 4.45)):
+                            start, end = [tuple(map(float, arc[3:])) for arc in arcs[index - 1:index + 1]]
+                            for x, y in (start, end):
+                                self.assertAlmostEqual(math.hypot(x - float(circle.get("cx")),
+                                                                  y - float(circle.get("cy"))), radius)
+                            cross = start[0] * end[1] - start[1] * end[0]
+                            self.assertEqual(cross > 0, arcs[index][2] == "1")
 
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:
