@@ -31,8 +31,7 @@
      transform="translate(15.57112,-0.86255793)">
     <g
        transform="translate(-82.57112,3.3884359)">
-      <circle id="accent-outline" cx="82" cy="17.37511991" r="4" fill="#f8f7f4"/>
-      <circle id="accent-face" cx="82" cy="17.37511991" r="3" fill="#646464" data-poise-outline="ring"/>
+      <circle id="accent-face" cx="82" cy="17.37511991" r="4" fill="#646464"/>
       <path
          style="fill:#181818;fill-opacity:1;stroke:#f8f7f4;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
          d="M 82 3.3188079
@@ -55,8 +54,7 @@
   </g>
   </g>
  <g id="badge" transform="translate(0.25 -0.9375)">
-  <circle id="badge-outline" cx="21.5" cy="23.5" r="6.5" fill="#f8f7f4"/>
-  <circle id="badge-face" cx="21.5" cy="23.5" r="5.5" fill="#646464" data-poise-outline="ring"/>
+  <circle id="badge-face" cx="21.5" cy="23.5" r="6.5" fill="#646464"/>
   <path id="question" d="m 21.279,19.002 c -1.0663,0.05171 -2.092,0.51077 -2.3633,1.2441 l 0.46484,1.1484 c 1.9653,-2.4213 3.8299,-0.39102 2.7168,0.64062 -2.037,1.888 -1.4805,3.1172 -1.4805,3.1172 h 1.3262 c 0,0 -0.24257,-0.22847 0.2207,-1.2168 0.33145,-0.70711 2.5887,-1.9559 1.7246,-3.7344 -0.43536,-0.89603 -1.5431,-1.2509 -2.6094,-1.1992 z m 0.03516,7.1211 c -0.518921,-1.82e-4 -0.939637,0.420529 -0.93946,0.93945 -1.77e-4,0.518917 0.420533,0.939627 0.93945,0.93945 0.518155,-8.99e-4 0.937677,-0.421294 0.9375,-0.93945 1.77e-4,-0.518156 -0.419345,-0.938551 -0.9375,-0.93945 z" fill="#f8f7f4"/>
  </g>
 </svg>

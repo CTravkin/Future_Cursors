@@ -86,14 +86,11 @@ class PoiseOutlineTests(unittest.TestCase):
             arrow_entry, = json.loads(narrower_metadata)
             self.assertEqual((arrow_entry["hotspot_x"], arrow_entry["hotspot_y"]), (5.125, 4.75))
             self.assertTrue(narrower_arrow.find(".//*[@id='arrow']").get("transform").startswith("translate(-1 0) "))
-            original_outline = original_arrow.find(".//*[@id='accent-outline']")
-            narrower_outline = narrower_arrow.find(".//*[@id='accent-outline']")
-            self.assertEqual(original_outline.attrib, narrower_outline.attrib)
-            self.assertEqual((narrower_outline.get("cx"), narrower_outline.get("cy"), narrower_outline.get("r")),
-                             ("82", "17.37511991", "4"))
-            for pointer, radius in ((original_arrow, "3"), (narrower_arrow, "3.125")):
-                face = pointer.find(".//*[@id='accent-face']")
-                self.assertEqual((face.get("cx"), face.get("cy"), face.get("r")), ("82", "17.37511991", radius))
+            for pointer in (original_arrow, narrower_arrow):
+                accent, = pointer.iter(f"{SVG}circle")
+                self.assertEqual(accent.attrib,
+                                 {"id": "accent-face", "cx": "82", "cy": "17.37511991",
+                                  "r": "4", "fill": "#ffb900"})
 
             original, original_metadata = cursor(1, "context-menu")
             narrower, narrower_metadata = cursor(0.875, "context-menu")
@@ -103,7 +100,7 @@ class PoiseOutlineTests(unittest.TestCase):
             self.assertGreater(len(narrower.findall(f".//{SVG}path")),
                                len(original.findall(f".//{SVG}path")))
             self.assertEqual([el.get("r") for el in narrower.find(".//*[@id='badge']").iter(f"{SVG}circle")],
-                             ["6.5", "5.625"])
+                             ["6.5"])
             bars = [el for el in narrower.iter(f"{SVG}rect") if el.get("width") == "7"]
             self.assertEqual([(el.get("y"), el.get("height")) for el in bars],
                              [("21.0625", "0.875"), ("23.0625", "0.875"), ("25.0625", "0.875")])

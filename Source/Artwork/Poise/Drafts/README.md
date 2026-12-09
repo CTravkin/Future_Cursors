@@ -92,7 +92,7 @@ Poise uses the x = 4.50 pointer for `default`, `alias`, `context-menu`, `copy`, 
 
 ### Circular accent
 
-The main, centered, and mirrored arrows and the arrow in each badge and `progress` frame use an 8 px outer circle on the 32 px canvas. The circle is centered on the axis of the upright arrow at the former square's center, with zero axial offset. The face radius is 3.125 px at the default 0.875 px outline width. The circle's outer radius stays at 4 px when the build changes the outline width.
+The main, centered, and mirrored arrows and the arrow in each badge and `progress` frame use an 8 px solid circle on the 32 px canvas. The circle is centered on the axis of the upright arrow at the former square's center, with zero axial offset.
 
 ## Placement of the remaining cursors
 
@@ -118,7 +118,5 @@ when inspecting cursor swaps, and check the full canvas for placement.
 ### Five-dot loading states
 
 On the 32 px canvas, the `progress` spinner is centered at (21.75, 22.5625) and shares its arrow and hotspot with `default`. The `wait` spinner is centered at its (16, 16) hotspot. The expanded overall diameters are 15 and 26 px. The dot diameters range from 4.2 to 5 px in `progress` and 7.3 to 8.7 px in `wait`.
-
-Both spinners use the outline color of the default arrow's round accent. Poise Dark and its color variants use the light outline.
 
 Both use a 2.15 second uniform clockwise turn and two smooth contractions to 84% of their expanded footprint. Progress and wait each use five dots in the theme's single loader color. These settings are shared by all ten palettes.

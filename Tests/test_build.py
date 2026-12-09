@@ -144,9 +144,10 @@ class DistributionTests(unittest.TestCase):
                     frame, = theme["cursors"][role]["frames"]
                     svg = ET.parse(artwork / frame)
                     badge = svg.find("./*[@id='badge']")
-                    outline = badge.find("./*[@id='badge-outline']")
+                    circle, = badge.findall("{http://www.w3.org/2000/svg}circle")
+                    self.assertEqual(circle.get("r"), "6.5")
                     dx, dy = map(float, badge.get("transform").removeprefix("translate(").removesuffix(")").split())
-                    center = (float(outline.get("cx")) + dx, float(outline.get("cy")) + dy)
+                    center = (float(circle.get("cx")) + dx, float(circle.get("cy")) + dy)
                     self.assertEqual(center, expected)
 
     def test_linux_archive_preserves_relative_aliases(self):

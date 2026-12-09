@@ -187,8 +187,6 @@ class PoiseOutline:
                     parent.insert(list(parent).index(element) + 1, self._expanded_perimeter(element))
                 elif mode == "edge":
                     element.set("stroke-width", _svg_number(2 * (1 - self.width)))
-                elif mode == "ring":
-                    element.set("r", _svg_number(float(element.attrib["r"]) + 1 - self.width))
                 elif mode == "bar":
                     element.set("y", _svg_number(float(element.attrib["y"]) + (1 - self.width) / 2))
                     element.set("height", _svg_number(self.width))

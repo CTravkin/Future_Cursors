@@ -31,8 +31,7 @@
      transform="translate(15.57112,-0.86255793)">
     <g
        transform="translate(-82.57112,3.3884359)">
-      <circle id="accent-outline" cx="82" cy="17.37511991" r="4" fill="#f8f7f4"/>
-      <circle id="accent-face" cx="82" cy="17.37511991" r="3" fill="#646464" data-poise-outline="ring"/>
+      <circle id="accent-face" cx="82" cy="17.37511991" r="4" fill="#646464"/>
       <path
          style="fill:#181818;fill-opacity:1;stroke:#f8f7f4;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
          d="M 82 3.3188079
@@ -55,8 +54,7 @@
   </g>
   </g>
  <g id="badge" transform="translate(0.25 -0.9375)">
-  <circle id="badge-outline" cx="21.5" cy="23.5" r="6.5" fill="#f8f7f4"/>
-  <circle id="badge-face" cx="21.5" cy="23.5" r="5.5" fill="#646464" data-poise-outline="ring"/>
+  <circle id="badge-face" cx="21.5" cy="23.5" r="6.5" fill="#646464"/>
   <path id="plus" d="m 21,20 v 3 h -3 v 1 h 3 v 3 h 1 v -3 h 3 v -1 h -3 v -3 z" fill="#f8f7f4" data-poise-outline="cross" data-poise-cross="21.5 23.5 7"/>
  </g>
 </svg>

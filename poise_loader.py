@@ -28,7 +28,7 @@ def animation_theme(theme, settings, platform):
     return {**theme, "cursors": cursors}
 
 
-def _draw_dots(root, role, color, outline, phase):
+def _draw_dots(root, role, color, phase):
     openness = (1 - math.cos(2 * math.tau * phase)) / 2
     diameter = role["diameter"] * (0.84 + 0.16 * openness)
     closed, opened = role["dot_diameters"]
@@ -42,8 +42,7 @@ def _draw_dots(root, role, color, outline, phase):
             "cx": f"{center_x + orbit * math.cos(angle):.8f}",
             "cy": f"{center_y + orbit * math.sin(angle):.8f}",
         }
-        for r, fill in ((radius, outline), (0.8 * radius, color)):
-            ET.SubElement(spinner, SVG + "circle", {**center, "r": f"{r:.8f}", "fill": fill})
+        ET.SubElement(spinner, SVG + "circle", {**center, "r": f"{radius:.8f}", "fill": color})
     return spinner
 
 
@@ -52,7 +51,6 @@ def animation_sources(settings, themes, variant, artwork):
     color = variant.get("accent") or settings["accents"][variant["artwork"]]
     arrows = {name: ET.parse(artwork / role["arrow"]).getroot()
               for name, role in settings["roles"].items() if "arrow" in role}
-    outline = arrows["progress"].find(".//*[@id='accent-outline']").attrib["fill"]
     material = {}
     for name, role in settings["roles"].items():
         root = arrows.get(name)
@@ -61,7 +59,7 @@ def animation_sources(settings, themes, variant, artwork):
         sequences = dict.fromkeys(tuple(theme["cursors"][name]["frames"]) for theme in themes)
         for sequence in sequences:
             for index, filename in enumerate(sequence):
-                spinner = _draw_dots(root, role, color, outline, 0.25 + index / len(sequence))
+                spinner = _draw_dots(root, role, color, 0.25 + index / len(sequence))
                 material[filename] = ET.tostring(root, encoding="unicode")
                 root.remove(spinner)
     return material

@@ -6,7 +6,7 @@ The [pointer drafts](Drafts/) record the arrow geometry studies. The build uses 
 
 `[editions.poise].outline_width` in [theme.toml](../../theme.toml) sets the width on the 32 px canvas. The default is 0.875 px. Use `--edition poise --poise-outline-width 1` to build the reference version. The supported range is 0.5–1 px. The lower bound keeps expanded fills inside the authored silhouette where the reference border varies slightly around a shape.
 
-The main, centered and mirrored arrows share the same body and accent geometry. They carry the outline into the arrow variants with badges and all progress frames. The build enlarges their inner fills while retaining the outer shape. The same setting drives the help, shortcut, copy and menu badge rims, the copy plus and the menu bars. The inserted question mark, shortcut arrow and prohibition symbol retain their own geometry.
+The main, centered and mirrored arrows share the same body outline and solid circular accent. The build enlarges the arrow body fill inside its outline. The same width sets the copy plus and the menu bars. The circular badges fill their entire 13 px diameter. The question mark, shortcut arrow and prohibition symbol retain their own geometry.
 
 The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horizontally on the 32 px canvas. The mirrored arrow shifts in the opposite direction. At each raster size the arrow follows the displacement of the rounded hotspot. The prepared scalable SVG retains the authored displacement and fractional hotspot. Badges and the independently positioned progress spinner stay anchored to the canvas.
 
@@ -20,7 +20,7 @@ The source SVGs render as the 1 px reference in a vector editor. Authoring attri
 
 ### Loading animations
 
-The build generates both Poise spinners from the loader settings in [theme.toml](../../theme.toml). Five solid dots make one clockwise turn in 2.15 seconds, with two smooth contractions per turn. The progress spinner uses the default arrow and hotspot. Its outer diameter ranges from 12.6 to 15 px, with 4.2 to 5 px dots. Wait remains centered on (16, 16), with an outer diameter of 21.84 to 26 px and 7.3 to 8.7 px dots. The dot outlines scale with the dots.
+The build generates both Poise spinners from the loader settings in [theme.toml](../../theme.toml). Five solid dots make one clockwise turn in 2.15 seconds, with two smooth contractions per turn. The progress spinner uses the default arrow and hotspot. Its outer diameter ranges from 12.6 to 15 px, with 4.2 to 5 px dots. Wait remains centered on (16, 16), with an outer diameter of 21.84 to 26 px and 7.3 to 8.7 px dots.
 
 Windows and Linux sample 129 phases per turn. Mousecape samples 24 evenly spaced phases, the maximum supported by Mousecape, with the same cycle duration. The closing phase wraps to the first frame.
 

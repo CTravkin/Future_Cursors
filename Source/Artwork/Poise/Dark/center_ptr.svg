@@ -61,8 +61,7 @@
      transform="translate(15.57112,-0.86255793)">
     <g
        transform="translate(-82.57112,3.3884359)">
-      <circle id="accent-outline" cx="82" cy="17.37511991" r="4" fill="#181818"/>
-      <circle id="accent-face" cx="82" cy="17.37511991" r="3" fill="#646464" data-poise-outline="ring"/>
+      <circle id="accent-face" cx="82" cy="17.37511991" r="4" fill="#646464"/>
       <path
          style="fill:#f8f7f4;fill-opacity:1;stroke:#181818;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
          d="M 82 3.3188079

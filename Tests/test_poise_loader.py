@@ -55,21 +55,21 @@ class PoiseLoaderTests(unittest.TestCase):
             "wait": ((26, 8.7), (21.84, 7.3), (16, 16)),
         }
         cases = {
-            "poise.amber": ("#ffb900", "#181818"),
-            "poise.cyan": ("#23afc8", "#181818"),
-            "poise.dark": ("#a0a0a0", "#181818"),
-            "poise.scarlet": ("#ef3b21", "#181818"),
-            "poise.violet": ("#6441eb", "#181818"),
-            "poise.black": ("#a0a0a0", "#f8f7f4"),
-            "poise.black-amber": ("#ffbc18", "#f8f7f4"),
-            "poise.black-cyan": ("#2db9d0", "#f8f7f4"),
-            "poise.black-scarlet": ("#f8432a", "#f8f7f4"),
-            "poise.black-violet": ("#6f4df1", "#f8f7f4"),
+            "poise.amber": "#ffb900",
+            "poise.cyan": "#23afc8",
+            "poise.dark": "#a0a0a0",
+            "poise.scarlet": "#ef3b21",
+            "poise.violet": "#6441eb",
+            "poise.black": "#a0a0a0",
+            "poise.black-amber": "#ffbc18",
+            "poise.black-cyan": "#2db9d0",
+            "poise.black-scarlet": "#f8432a",
+            "poise.black-violet": "#6f4df1",
         }
         variants = [v for v in build.edition_variants(manifest, "poise") if v["id"] in cases]
         self.assertEqual(len(variants), len(cases))
         for variant in variants:
-            face_color, outline_color = cases[variant["id"]]
+            color = cases[variant["id"]]
             theme = build.edition_theme(manifest, "poise", variant["artwork"], platform="macOS")
             artwork, _ = build.edition_artwork(manifest, "poise", variant)
             sources = animation_sources(settings, [theme], variant, artwork)
@@ -86,11 +86,11 @@ class PoiseLoaderTests(unittest.TestCase):
                         else:
                             self.assertIsNone(arrow)
                         circles = image.findall(f"{SVG}g[@id='spinner']/{SVG}circle")
-                        self.assertEqual(len(circles), 10)
-                        for edge, face in zip(circles[::2], circles[1::2], strict=True):
-                            self.assertEqual(face.get("fill").lower(), face_color)
-                            self.assertEqual(edge.get("fill"), outline_color)
-                            x, y, radius = (float(edge.get(prop)) for prop in ("cx", "cy", "r"))
+                        self.assertEqual(len(circles), 5)
+                        for circle in circles:
+                            self.assertEqual(circle.get("fill").lower(), color)
+                            self.assertIsNone(circle.get("stroke"))
+                            x, y, radius = (float(circle.get(prop)) for prop in ("cx", "cy", "r"))
                             self.assertAlmostEqual(radius * 2, dot, places=6)
                             self.assertAlmostEqual(2 * (radius + math.hypot(x - center[0], y - center[1])),
                                                    extent, places=6)
