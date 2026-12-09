@@ -10,7 +10,6 @@
   </rdf:RDF>
  </metadata>
  <g id="badge" transform="translate(16 16)">
-  <circle id="badge-face" cx="0" cy="0" r="9.09615384615" fill="#f8f7f4"/>
   <g id="prohibition" fill="none" stroke="#d90813" stroke-width="3.80769230769">
    <circle id="prohibition-ring" cx="0" cy="0" r="9.09615384615"/>
    <path id="prohibition-slash" d="M -6.43195206733 6.43195206733 L 6.43195206733 -6.43195206733"/>

@@ -150,22 +150,22 @@ class DistributionTests(unittest.TestCase):
                     svg = ET.parse(artwork / frame)
                     badge = svg.find("./*[@id='badge']")
                     circle = badge.find("./*[@id='badge-face']")
-                    diameter = 2 * float(circle.get("r"))
                     outer_diameter = prohibition_diameters.get(role, 13)
+                    width = 0
                     if role in prohibition_diameters:
+                        self.assertIsNone(circle)
                         symbol = badge.find("./*[@id='prohibition']")
+                        self.assertEqual(symbol.get("fill"), "none")
                         self.assertEqual(symbol.get("stroke"), "#d90813")
                         width = float(symbol.get("stroke-width"))
                         self.assertAlmostEqual(width, 2.25 * outer_diameter / 13)
                         ring, slash = symbol
-                        for name in ("cx", "cy", "r"):
-                            self.assertEqual(ring.get(name), circle.get(name))
+                        circle = ring
                         _, x1, y1, _, x2, y2 = slash.get("d").split()
                         reach = float(ring.get("r")) / math.sqrt(2)
                         for actual, coordinate in zip((x1, y1, x2, y2), (-reach, reach, reach, -reach), strict=True):
                             self.assertAlmostEqual(float(actual), coordinate)
-                        diameter += width
-                    self.assertAlmostEqual(diameter, outer_diameter)
+                    self.assertAlmostEqual(2 * float(circle.get("r")) + width, outer_diameter)
                     dx, dy = map(float, badge.get("transform").removeprefix("translate(").removesuffix(")").split())
                     center = (float(circle.get("cx")) + dx, float(circle.get("cy")) + dy)
                     self.assertEqual(center, (16, 16) if role == "not-allowed" else expected)

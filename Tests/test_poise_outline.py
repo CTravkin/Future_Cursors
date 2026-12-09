@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import shutil
 import tarfile
@@ -19,6 +20,56 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 
 class PoiseOutlineTests(unittest.TestCase):
+    def test_prohibition_sectors_are_transparent_even_over_the_closed_hand(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for cursor transparency verification")
+        theme = build.load_theme()
+        bases = {build.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
+        cases = {
+            "not-allowed": (16, 16, 22),
+            "no-drop": (21.75, 22.5625, 13),
+            "dnd-no-drop": (21.75, 22.5625, 11.5),
+        }
+        sizes = theme["pixel_sizes"]
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            generated = {}
+            samples = []
+            for width in (0.5, theme["editions"]["poise"]["outline_width"], 1):
+                reference = build.ARTWORK / "Poise" / "Amber" / "default.svg"
+                outline = PoiseOutline(width, inkscape, work / f"outline-{width}", reference)
+                for base in sorted(bases):
+                    for role in cases:
+                        name = f"{base.name}-{role}-{width}.svg"
+                        generated[name] = outline.apply((base / f"{role}.svg").read_text(encoding="utf-8"))
+                        samples.append((name, role))
+            render = build.InkscapeFrames(
+                inkscape, work, work / "rendered", dict.fromkeys(generated, sizes), generated=generated,
+            )
+            for name, role in samples:
+                cx, cy, diameter = cases[role]
+                radius = diameter / 2
+                stroke = 2.25 * diameter / 13
+                pixel_radius = math.sqrt(0.5)
+                for size in sizes:
+                    with self.subTest(artwork=name, size=size):
+                        scale = size / 32
+                        x_center, y_center = cx * scale, cy * scale
+                        inner_radius = (radius - stroke) * scale - pixel_radius
+                        diagonal_clearance = (stroke * scale / 2 + pixel_radius) * math.sqrt(2)
+                        image = render(Path(name), size)
+                        # Sample full pixel squares away from the antialiased ring and slash.
+                        for direction in (-1, 1):
+                            alphas = {
+                                image.getpixel((x, y))[3]
+                                for x in range(size)
+                                for y in range(size)
+                                if math.hypot(x + 0.5 - x_center, y + 0.5 - y_center) < inner_radius
+                                and direction * (x + y + 1 - x_center - y_center) > diagonal_clearance
+                            }
+                            self.assertEqual(alphas, {0}, f"sector {direction}")
+
     def test_width_stays_within_the_supported_layered_geometry_range(self):
         for width in (0.499, 1.001, float("nan"), True):
             with self.subTest(width=width), self.assertRaisesRegex(ValueError, "between 0.5 and 1 px"):

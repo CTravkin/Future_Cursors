@@ -16,7 +16,7 @@ The four hand cursors align the bottom of the wrist at y = 24, with the wrist mi
 
 The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess. Each text-cursor stem has three equal bands that follow the setting. The endcaps determine the overall dimensions and stay fixed when the stem narrows.
 
-The prohibition ring and rising diagonal use #D90813 and share a 2.25 px stroke in the 13 px badge next to the arrow. The standalone and drag-and-drop versions scale that width by their respective diameters of 22 and 11.5 px. The red ring is the outer edge in all three contexts. The badge next to the closed hand uses the same canvas center as the arrow's badges, at (21.75, 22.5625).
+The prohibition ring and rising diagonal use #D90813 and share a 2.25 px stroke in the 13 px badge next to the arrow. The standalone and drag-and-drop versions scale that width by their respective diameters of 22 and 11.5 px. The red ring is the outer edge in all three contexts, with transparent sectors inside the ring. The closed hand has a circular cutout beneath the badge, at the radius of the ring centerline. The badge next to the closed hand uses the same canvas center as the arrow's badges, at (21.75, 22.5625).
 
 The pirate skull uses the same solid #D90813 as the prohibition symbols. The pirate, Wayland and X cursors retain their authored shapes.
 
