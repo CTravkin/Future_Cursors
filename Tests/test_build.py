@@ -194,6 +194,15 @@ class DistributionTests(unittest.TestCase):
                             self.assertAlmostEqual(2 * rx, diameter)
                         self.assertAlmostEqual(outer[0] - inner[0], 1.5)
 
+    def test_poise_pirate_uses_the_prohibition_color(self):
+        theme = self.builder.load_theme()
+        bases = {self.builder.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
+        for artwork in sorted(bases):
+            with self.subTest(artwork=artwork.name):
+                svg = ET.parse(artwork / "pirate.svg")
+                self.assertEqual(svg.find(".//*[@id='skull']").get("fill"), "#d90813")
+                self.assertIsNone(svg.find(".//*[@id='skull-gradient']"))
+
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
