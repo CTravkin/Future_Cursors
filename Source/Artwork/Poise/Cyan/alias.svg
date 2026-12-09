@@ -53,8 +53,8 @@
     </g>
   </g>
   </g>
- <g id="badge" transform="translate(0.25 -0.9375)">
-  <circle id="badge-face" cx="21.5" cy="23.5" r="6.5" fill="#23afc8"/>
-  <path id="shortcut" d="m 37,31 v 2 h -2 c -2,0 -4,3.5 -1,5.5 V 36 c 0,-1 1,-1 1,-1 h 2 v 2 l 3.5,-3 z" fill="#f8f7f4" transform="translate(-14.5 -11)"/>
+ <g id="badge" transform="translate(21.75 22.5625)">
+  <circle id="badge-face" cx="0" cy="0" r="6.5" fill="#23afc8"/>
+  <path id="shortcut" transform="translate(-0.385327656671 1.25)" fill="#f8f7f4" d="M .8 -2 H 0.85 V -5.68 Q 0.85 -6.31 1.33 -5.81 L 4.805 -1.54 Q 5.115 -1.25 4.805 -.96 L 1.33 3.31 Q 0.85 3.81 0.85 3.18 V -.5 H .8 A 5 5 0 0 0 -2.88638668405 1.12204896192 A .75 .75 0 0 1 -3.99230268927 0.108663650498 A 6.5 6.5 0 0 1 .8 -2 Z"/>
  </g>
 </svg>

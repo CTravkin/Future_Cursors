@@ -53,8 +53,8 @@
     </g>
   </g>
   </g>
- <g id="badge" transform="translate(0.25 -0.9375)">
-  <circle id="badge-face" cx="21.5" cy="23.5" r="6.5" fill="#646464"/>
-  <path id="plus" d="m 21,20 v 3 h -3 v 1 h 3 v 3 h 1 v -3 h 3 v -1 h -3 v -3 z" fill="#f8f7f4" data-poise-outline="cross" data-poise-cross="21.5 23.5 7"/>
+ <g id="badge" transform="translate(21.75 22.5625)">
+  <circle id="badge-face" cx="0" cy="0" r="6.5" fill="#646464"/>
+  <path id="plus" fill="none" stroke="#f8f7f4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M -3.35 0 H 3.35 M 0 -3.35 V 3.35"/>
  </g>
 </svg>

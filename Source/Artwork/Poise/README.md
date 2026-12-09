@@ -6,7 +6,7 @@ The [pointer drafts](Drafts/) record the arrow geometry studies. The build uses 
 
 `[editions.poise].outline_width` in [theme.toml](../../theme.toml) sets the width on the 32 px canvas. The default is 0.875 px. Use `--edition poise --poise-outline-width 1` to build the reference version. The supported range is 0.5–1 px. The lower bound keeps expanded fills inside the authored silhouette where the reference border varies slightly around a shape.
 
-The main, centered and mirrored arrows share the same body outline and solid circular accent. The build enlarges the arrow body fill inside its outline. The same width sets the copy plus and the menu bars. The circular badges fill their entire 13 px diameter. The question mark, shortcut arrow and prohibition symbol retain their own geometry.
+The main, centered and mirrored arrows share the same body outline and solid circular accent. The build enlarges the arrow body fill inside its outline. The circular badges fill their entire 13 px diameter. The help and copy marks use a fixed 1.5 px stroke. The menu uses three round-ended 1.25 px strokes in a 6.25 px square, and the shortcut has a filled arrowhead that joins its return arc through a 1.5 px shaft.
 
 The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horizontally on the 32 px canvas. The mirrored arrow shifts in the opposite direction. At each raster size the arrow follows the displacement of the rounded hotspot. The prepared scalable SVG retains the authored displacement and fractional hotspot. Badges and the independently positioned progress spinner stay anchored to the canvas.
 
@@ -14,7 +14,9 @@ For layered artwork, the setting expands the inner painted shapes and leaves the
 
 The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess. Each text-cursor stem has three equal bands that follow the setting. The endcaps determine the overall dimensions and stay fixed when the stem narrows.
 
-The standalone prohibition, pirate, Wayland and X cursor artwork keep their authored shapes.
+The prohibition ring and rising diagonal share one width, 2.25 px in the 13 px badge next to the arrow. The standalone and drag-and-drop versions scale that width by their respective diameters of 22 and 11.5 px. The red ring is the outer edge in all three contexts.
+
+The pirate, Wayland and X cursor artwork keep their authored shapes.
 
 The source SVGs render as the 1 px reference in a vector editor. Authoring attributes on the matching elements identify the geometry that follows the setting. The prepared files contain ordinary SVG paths and explicit dimensions for the raster builders and KDE scalable cursors.
 

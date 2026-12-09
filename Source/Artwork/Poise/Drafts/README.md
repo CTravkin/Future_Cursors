@@ -78,6 +78,10 @@ The shared arrow placement shifts the arrow and its hotspot left by 1 px on the 
 
 The five badges that accompany the default arrow share the `progress` spinner center at (21.75, 22.5625) on the 32 px canvas. Each badge retains its 13 px outer diameter.
 
+The help dot and plus share the 1.5 px weight of the help curve and shortcut shaft. The shortcut's outer return edge uses the badge radius of 6.5 px. Its concentric inner edge has a 5 px radius. Both meet the horizontal shaft tangentially and terminate with a round cap. The centered silhouette spans approximately 9.2 × 9.5 px. The minimum clearances to the badge edge are about 1.76 px for help, 2.21 px for the menu, 2.4 px for copy and 1.5 px for the shortcut.
+
+The 6.25 px square menu has 1.25 px strokes and 1.25 px gaps. Its mark sits 0.1875 px below the geometric center so the three lines have equal raster thickness at 32 and 48 px. The prohibition keeps the approved outer diameters, with a rising 45° diagonal equal in weight to its red ring.
+
 The copy studies pair the x = 4.50 pointer with a 13 px circular badge. The plus comes from the original copy artwork. Both circles share the same center, and the badge stays on the pixel grid at 32 px. Margins are measured at half opacity, in left, top, right, bottom order.
 
 | Draft | Badge center | Draft hotspot | Margins at 32 px | Gap between shapes |

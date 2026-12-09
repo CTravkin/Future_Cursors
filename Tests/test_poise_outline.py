@@ -101,9 +101,10 @@ class PoiseOutlineTests(unittest.TestCase):
                                len(original.findall(f".//{SVG}path")))
             self.assertEqual([el.get("r") for el in narrower.find(".//*[@id='badge']").iter(f"{SVG}circle")],
                              ["6.5"])
-            bars = [el for el in narrower.iter(f"{SVG}rect") if el.get("width") == "7"]
-            self.assertEqual([(el.get("y"), el.get("height")) for el in bars],
-                             [("21.0625", "0.875"), ("23.0625", "0.875"), ("25.0625", "0.875")])
+            bars = narrower.find(".//*[@id='menu-bars']")
+            self.assertEqual(bars.get("stroke-width"), "1.25")
+            self.assertEqual(bars.get("transform"), "translate(0 .1875)")
+            self.assertEqual(bars.attrib, original.find(".//*[@id='menu-bars']").attrib)
 
             original_warning, _ = cursor(1, "no-drop")
             narrower_warning, _ = cursor(0.875, "no-drop")

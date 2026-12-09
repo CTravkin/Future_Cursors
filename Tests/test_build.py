@@ -137,6 +137,8 @@ class DistributionTests(unittest.TestCase):
         theme = self.builder.load_theme()
         expected = tuple(theme["editions"]["poise"]["loader"]["roles"]["progress"]["center"])
         roles = ("alias", "context-menu", "copy", "help", "no-drop")
+        strokes = {"help": ("question", "1.5"), "copy": ("plus", "1.5"),
+                   "context-menu": ("menu-bars", "1.25")}
         artwork_bases = {self.builder.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
         for artwork in sorted(artwork_bases):
             for role in roles:
@@ -144,11 +146,27 @@ class DistributionTests(unittest.TestCase):
                     frame, = theme["cursors"][role]["frames"]
                     svg = ET.parse(artwork / frame)
                     badge = svg.find("./*[@id='badge']")
-                    circle, = badge.findall("{http://www.w3.org/2000/svg}circle")
-                    self.assertEqual(circle.get("r"), "6.5")
+                    circle = badge.find("./*[@id='badge-face']")
+                    diameter = 2 * float(circle.get("r"))
+                    if role == "no-drop":
+                        symbol = badge.find("./*[@id='prohibition']")
+                        self.assertEqual(symbol.get("stroke-width"), "2.25")
+                        self.assertEqual(symbol.find("./*[@id='prohibition-ring']").get("r"), circle.get("r"))
+                        diameter += float(symbol.get("stroke-width"))
+                    self.assertEqual(diameter, 13)
                     dx, dy = map(float, badge.get("transform").removeprefix("translate(").removesuffix(")").split())
                     center = (float(circle.get("cx")) + dx, float(circle.get("cy")) + dy)
                     self.assertEqual(center, expected)
+                    if role in strokes:
+                        glyph, width = strokes[role]
+                        mark = badge.find(f"./*[@id='{glyph}']")
+                        self.assertIsNotNone(mark)
+                        self.assertEqual(mark.get("stroke-width"), width)
+                    if role == "alias":
+                        shortcut = badge.find("./*[@id='shortcut']")
+                        self.assertIsNotNone(shortcut)
+                        self.assertIsNone(shortcut.get("stroke"))
+                        self.assertRegex(shortcut.get("d"), r"\bA 5 5\b.*\bA \.75 \.75\b.*\bA 6\.5 6\.5\b")
 
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:
