@@ -164,6 +164,8 @@ The [smaller cap study](closed-fist-small-cap.svg) rounds the little finger with
 
 The [reshaped little finger study](closed-fist-rounded-pinky.svg) restores the width from the tapered wrist study and rounds the left shoulder under a flatter crown. It keeps the crown height and groove, as well as the 3.48 px wrist radius from the smaller cap study. The [drag prohibition version](closed-fist-rounded-pinky-no-drop.svg) shares the same cap. All three gaps remain visible across the same 21 raster sizes.
 
+The [rounder wrist study](closed-fist-rounder-wrist.svg) narrows the reshaped little finger by 0.5 px from the outer edge on the 32 px canvas. Its crown height and groove are preserved. The outer wrist radius grows from 3.48 to 4.28 px and stays tangent to the wrist baseline and the outer flank. The [drag prohibition version](closed-fist-rounder-wrist-no-drop.svg) uses the same hand geometry with its circular cutout. All three gaps remain visible across the same 21 raster sizes.
+
 ### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
