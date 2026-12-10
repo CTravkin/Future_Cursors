@@ -187,6 +187,9 @@ The revised studies use one convex side curve between the rounded wrist corner a
 | 0.25 px | 14.97 px | [Study](closed-fist-vertical-025.svg) | [With prohibition](closed-fist-vertical-025-no-drop.svg) |
 | 0.45 px | 14.77 px | [Study](closed-fist-vertical-045.svg) | [With prohibition](closed-fist-vertical-045-no-drop.svg) |
 | 0.65 px | 14.57 px | [Study](closed-fist-vertical-065.svg) | [With prohibition](closed-fist-vertical-065-no-drop.svg) |
+| 0.85 px | 14.37 px | [Study](closed-fist-vertical-085.svg) | [With prohibition](closed-fist-vertical-085-no-drop.svg) |
+| 1.05 px | 14.17 px | [Study](closed-fist-vertical-105.svg) | [With prohibition](closed-fist-vertical-105-no-drop.svg) |
+| 1.25 px | 13.97 px | [Study](closed-fist-vertical-125.svg) | [With prohibition](closed-fist-vertical-125-no-drop.svg) |
 
 ### Windows hand badges
 
