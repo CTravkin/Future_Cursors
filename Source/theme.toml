@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.8.2"
-build = 38
+version = "1.8.3"
+build = 39
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -64,6 +64,10 @@ name = "Poise"
 author = "Constantine Travkin"
 artwork_base = "Poise"
 outline_width = 0.875
+
+[editions.poise.windows.additional_animation_sizes]
+# These frames keep the Arrow hotspot at the intermediate Windows sizes too.
+progress = [160, 192, 200, 256]
 
 [editions.poise.loader]
 cycle_ms = 2150

@@ -19,6 +19,7 @@ from PIL import Image
 from loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
 from poise_loader import animation_sources, animation_theme
 from poise_outline import PoiseOutline
+from Windows.build import cursor_sizes as windows_cursor_sizes
 
 
 ROOT = Path(__file__).resolve().parent
@@ -72,6 +73,8 @@ def edition_artwork(theme, edition, variant):
 
 def edition_theme(theme, edition, artwork=None, *, platform=None):
     settings = theme["editions"][edition]
+    if windows := settings.get("windows"):
+        theme = {**theme, "windows": {**theme["windows"], **windows}}
     arrow_shifts = settings.get("arrow_shifts_32", {})
     hotspots = {
         **theme.get("hotspots_32", {}),
@@ -117,21 +120,17 @@ def render_plan(theme, platforms):
     cursors = theme["cursors"]
     plan = {}
     for platform in platforms:
-        if platform == "Linux":
-            sources = cursors
-            static_sizes = animation_sizes = theme["pixel_sizes"]
-        elif platform == "Windows":
+        if platform == "Windows":
             sources = set(theme["windows"]["roles"].values())
-            static_sizes = theme["windows"]["static_sizes"]
-            animation_sizes = theme["windows"]["animation_sizes"]
+            source_sizes = ((name, windows_cursor_sizes(theme, name)) for name in sources)
+        elif platform == "Linux":
+            source_sizes = ((name, theme["pixel_sizes"]) for name in cursors)
         else:
             sources = set(theme["macos"]["roles"].values())
-            static_sizes = animation_sizes = theme["macos"]["pixel_sizes"]
+            source_sizes = ((name, theme["macos"]["pixel_sizes"]) for name in sources)
 
-        for name in sources:
-            frames = cursors[name]["frames"]
-            sizes = animation_sizes if len(frames) > 1 else static_sizes
-            for filename in frames:
+        for name, sizes in source_sizes:
+            for filename in cursors[name]["frames"]:
                 plan.setdefault(filename, set()).update(sizes)
     return plan
 

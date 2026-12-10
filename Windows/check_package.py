@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 from build import edition_theme, edition_variants, load_theme
-from Windows.build import cursor_hotspots
+from Windows.build import cursor_hotspots, cursor_sizes
 
 
 ROLE_ORDER = (
@@ -67,9 +67,18 @@ def check_scheme(directory: Path, theme: dict | None = None) -> None:
 
     for role, name in zip(ROLE_ORDER, names, strict=True):
         path = directory / name
-        largest = 144 if path.suffix == ".ani" else 256
-        sizes = [32, 48, 64, largest]
-        hotspots = cursor_hotspots(theme, theme["windows"]["roles"][role], sizes) if theme else [None] * len(sizes)
+        if theme:
+            windows = theme["windows"]
+            source = windows["roles"][role]
+            if source in windows.get("additional_animation_sizes", {}):
+                sizes = windows["static_sizes"]
+            else:
+                sizes = [32, 48, 64, max(cursor_sizes(theme, source))]
+            hotspots = cursor_hotspots(theme, source, sizes)
+        else:
+            largest = 144 if path.suffix == ".ani" else 256
+            sizes = [32, 48, 64, largest]
+            hotspots = [None] * len(sizes)
         for size, expected_hotspot in zip(sizes, hotspots, strict=True):
             try:
                 is_icon, hotspot = load_native_cursor(path, size)

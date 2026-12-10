@@ -42,7 +42,7 @@ Poise is a cursor theme for Linux, Windows, and macOS, derived from [yeyushengfa
 | Platform | Format | Per theme | Cursor sizes |
 | --- | --- | --- | --- |
 | Linux | Xcursor and KDE SVG | 47 cursors, 66 aliases in each format | Scalable SVG. Xcursor nominal sizes 24, 30, 36, and 48 with frames at 32, 40, 48, and 64 px |
-| Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px and 9 animated sizes from 32 to 144 px |
+| Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px<br>13 sizes from 32 to 256 px for Poise's working-in-background cursor<br>9 sizes from 32 to 144 px for the other animations |
 | macOS | Mousecape `.cape` | 44 role mappings for 36 cursors | 32 px (1×) and 64 px (2×) |
 
 Poise uses 129 frames per loading animation on Windows and Linux and 24 on Mousecape, with a 2.15-second cycle on all three platforms. Future Original and Future Legacy use 23 frames per loading animation. The [theme configuration](Source/theme.toml) lists the exact sizes and role mappings.
@@ -65,6 +65,8 @@ Each theme includes scalable SVG cursors for Plasma 6.2 or later on Wayland and 
 
 1. Extract `Poise_Windows_X.Y.Z.zip`, `Future_Original_Windows_X.Y.Z.zip`, or `Future_Legacy_Windows_X.Y.Z.zip`.
 2. Open the folder for the theme you want and run `install.cmd`. The script installs and applies the theme for your Windows account using standard user permissions.
+
+If installation fails, the script restores the previous registration, active scheme, and any cursor files it changed.
 
 To remove a theme, run `uninstall.cmd` from its folder. The script restores the Windows default pointers if that theme is active. When removing a 1.0.1 installation, it unregisters the theme for your account and preserves the shared cursor files for other accounts.
 
