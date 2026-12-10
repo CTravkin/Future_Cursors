@@ -125,14 +125,16 @@ when inspecting cursor swaps, and check the full canvas for placement.
 
 ### Closed hand finger heights
 
-The Amber studies use the current hand position, (16, 16) hotspot, and outline settings. Changes are confined to the index and ring finger crowns and their shoulders. The matching drag prohibition studies retain the same hand placement and the existing cutout and badge.
+The [current closed hand study](closed-fist-middle.svg) raises the middle finger by 0.44 px and lowers the ring finger by 0.44 px, measured at the outer peaks on the 32 px canvas. The index and little finger peaks stay at their original heights. The [matching drag prohibition study](closed-fist-middle-no-drop.svg) uses the same adjustment and retains its cutout and badge.
+
+The following earlier Amber studies explored raising the index finger. All studies use the current hand position, (16, 16) hotspot, and outline settings.
 
 | Draft | Plain hand | Drag prohibition | Index rise | Ring drop |
 | --- | --- | --- | --- | --- |
 | Soft | [Closed hand](closed-fist-soft.svg) | [With prohibition](closed-fist-soft-no-drop.svg) | 0.82 px | 0.54 px |
 | Higher index | [Closed hand](closed-fist-higher.svg) | [With prohibition](closed-fist-higher-no-drop.svg) | 1.06 px | 0.67 px |
 
-The measurements use the outer finger peaks on the 32 px canvas. The soft study keeps the middle finger highest. In the higher index study, the index is about 0.09 px higher than the middle finger.
+The table uses the same 32 px measurements.
 
 ### Windows hand badges
 
