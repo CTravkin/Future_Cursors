@@ -148,6 +148,10 @@ These studies retain the adjusted finger heights, wrist, thumb, and hotspot. The
 
 Compared with Even gaps, Clearer gaps adds about 0.21 px to the width and depth. Smoother gaps raises the outer valleys by 0.24–0.29 px and tapers the inner grooves. All three gaps remain distinguishable in raster checks at 21 sizes from 32 to 256 px.
 
+### Rounded closed hand wrist
+
+The [plain hand](closed-fist-rounded-wrist.svg) starts the wrist curve about 1.06 px earlier on the 32 px canvas. The curve is tangent to the bottom of the wrist and rejoins the original side. The outer thumb extends 0.53 px farther left while retaining its rounded tip. The [drag prohibition hand](closed-fist-rounded-wrist-no-drop.svg) uses the same outline and face, cut along the existing badge ring centerline.
+
 ### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
