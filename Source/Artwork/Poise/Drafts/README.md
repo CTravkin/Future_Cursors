@@ -168,6 +168,8 @@ The [rounder wrist study](closed-fist-rounder-wrist.svg) narrows the reshaped li
 
 The [sketched wrist study](closed-fist-sketch-curve.svg) follows the drawn contour with a single smooth curve from the middle of the right edge to the wrist. The curve meets the existing baseline about 1.44 px farther left on the 32 px canvas. The little finger keeps the rounder wrist study's shape. The [drag prohibition version](closed-fist-sketch-curve-no-drop.svg) cuts the same hand contour around the unchanged badge.
 
+The [restored palm study](closed-fist-original-palm.svg) uses the original wrist bend and moves it inward by 0.30 px from the right on the 32 px canvas. The retained curve joins the revised fingers smoothly and keeps the original wrist height. The [drag prohibition version](closed-fist-original-palm-no-drop.svg) uses the same contour and badge position.
+
 ### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
