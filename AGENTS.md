@@ -6,7 +6,7 @@
 
 Maintain the direct GitHub fork of yeyushengfan258's Future Cursors for Linux,
 Windows, and macOS. Future Original uses the final upstream shapes. Future
-Legacy restores nine early shapes with the same theme families. Poise is the
+Legacy restores eleven early shapes with the same theme families. Poise is the
 shadowless derivative developed on `feature/poise`; include it in a release
 only when Constantine selects it for publication.
 

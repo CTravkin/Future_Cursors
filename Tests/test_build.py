@@ -37,11 +37,11 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(old["id"], f"legacy.{base['id']}")
             self.assertFalse(old.get("windows_reuses_name"))
 
-    def test_legacy_replaces_nine_static_frames_for_each_artwork_base(self):
+    def test_legacy_replaces_historical_static_frames_for_each_artwork_base(self):
         theme = self.builder.load_theme()
         expected = {
             "col-resize", "crosshair", "fleur", "pencil", "row-resize",
-            "size_bdiag", "size_fdiag", "size_hor", "size_ver",
+            "size_bdiag", "size_fdiag", "size_hor", "size_ver", "text", "vertical-text",
         }
         for variant in self.builder.edition_variants(theme, "legacy"):
             with self.subTest(variant=variant["id"]):
