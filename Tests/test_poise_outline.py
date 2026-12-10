@@ -26,6 +26,7 @@ class PoiseOutlineTests(unittest.TestCase):
         model = runpy.run_path(str(root / "Drafts/closed_fist.py"))
         for role, draft in model["REFERENCES"].items():
             expected = model["hand_paths"](ET.parse(root / "Drafts" / draft))
+            contours = {}
             for name, path in expected.items():
                 for base in ("Amber", "Black", "Cyan", "Dark"):
                     svg = ET.parse(root / base / role)
@@ -33,30 +34,64 @@ class PoiseOutlineTests(unittest.TestCase):
                         actual = svg.find(f".//*[@id='{name}']").get("d")
                         self.assertEqual(actual.split(), path.split())
 
-                # Recover entry and exit tangents independently from the exported arc flags.
+                # Recover tangent directions and circle centers from the shipped arc flags.
                 segments = [s.split() for s in path.splitlines()]
                 start = complex(*map(float, segments[0][-2:]))
-                last_palm_curve = max(i for i, s in enumerate(segments) if s[0] == "C")
-                position = complex(*map(float, segments[last_palm_curve + 1][-2:]))
-                heading = -1 + 0j  # the little finger's horizontal crown
-                for segment in segments[last_palm_curve + 2:] + [segments[1]]:
+                little_join = max(i for i, s in enumerate(segments[:-2]) if s[0] == "C")
+                palm = segments[little_join - 1]
+                position = complex(*map(float, palm[-2:]))
+                heading = position - complex(*map(float, segments[little_join - 2][-2:]))
+                caps = []
+                for offset, segment in enumerate(segments[little_join:]):
                     end = start if segment[0] == "Z" else complex(*map(float, segment[-2:]))
                     chord = end - position
                     entry = exit_tangent = chord
+                    if segment[0] == "C":
+                        entry = complex(*map(float, segment[1:3])) - position
+                        exit_tangent = end - complex(*map(float, segment[3:5]))
+                        if offset == 0:
+                            # Both controls leave the wall vertically. The ordered control
+                            # directions keep the transition convex up to the circular crown.
+                            middle = (end - exit_tangent) - (position + entry)
+                            self.assertAlmostEqual(entry.real, 0, places=5)
+                            self.assertAlmostEqual(middle.real, 0, places=5)
+                            self.assertLess(entry.imag, 0)
+                            self.assertLess(middle.imag, 0)
+                            self.assertLess(exit_tangent.real, 0)
+                            self.assertLess(exit_tangent.imag, 0)
+                            shoulder_curvature = (2 / 3) * (exit_tangent.conjugate() *
+                                                            (-middle)).imag / abs(exit_tangent)**3
                     if segment[0] == "A":
                         rx, ry, rotation, large, sweep = map(float, segment[1:6])
                         self.assertEqual((rx, rotation), (ry, 0))
-                        # For a circle the chord's perpendicular bisector contains the center.
                         rise = math.sqrt(rx**2 - abs(chord)**2 / 4)
                         sign = 1 if large != sweep else -1
                         center = (position + end) / 2 + sign * 1j * chord / abs(chord) * rise
                         direction = 1j if sweep else -1j
                         entry = direction * (position - center)
                         exit_tangent = direction * (end - center)
+                        if not sweep:
+                            caps.append((center, rx))
+                            if len(caps) == 1:
+                                self.assertAlmostEqual(shoulder_curvature, -1 / rx, places=3)
+                            if name == "hand-face":
+                                # The little finger's outside shoulder blends into the palm
+                                # earlier. Every crown shares the inner side taper.
+                                left = (end - center) / rx
+                                self.assertAlmostEqual(left.imag, -math.sin(math.radians(4.25)), places=4)
+                                if len(caps) > 1:
+                                    self.assertAlmostEqual((position + end).real / 2, center.real, places=4)
+                                    self.assertAlmostEqual(position.imag, end.imag, places=4)
                     turn = entry / heading
                     with self.subTest(role=role, path=name, end=end):
                         self.assertLess(abs(math.degrees(math.atan2(turn.imag, turn.real))), .01)
                     position, heading = end, exit_tangent
+                self.assertEqual(len(caps), 4)
+                self.assertEqual(len({radius for _, radius in caps}), 1)
+                contours[name] = caps
+            for (outer, radius), (inner, face_radius) in zip(contours["hand-outline"], contours["hand-face"]):
+                self.assertLess(abs(outer - inner), .0001)
+                self.assertAlmostEqual(radius - face_radius, .70)
 
     def test_closed_hand_keeps_the_selected_wrist_thumb_and_badge(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
@@ -79,8 +114,8 @@ class PoiseOutlineTests(unittest.TestCase):
                     with self.subTest(role=name, size=size):
                         reference = render(Path(draft), size)
                         actual = render(Path(name), size)
-                        # The construction joins the existing palm above this band.
-                        band = (0, math.ceil(12.5 * size / 32), size, size)
+                        # The new shoulder runs into the straight side above this band.
+                        band = (0, math.ceil(13 * size / 32), size, size)
                         self.assertEqual(actual.crop(band).tobytes(), reference.crop(band).tobytes())
 
     def test_closed_finger_faces_keep_a_visible_border_at_the_shoulders(self):
