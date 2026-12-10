@@ -172,6 +172,14 @@ The [restored palm study](closed-fist-original-palm.svg) uses the original wrist
 
 The [original right contour study](closed-fist-original-flank.svg) translates the full right silhouette from the wrist to the approved little finger. Its outer curve moves inward by 0.87 px on the 32 px canvas, 0.57 px farther than the restored palm study at the wrist. The finger contours and wrist height are preserved. The [drag prohibition version](closed-fist-original-flank-no-drop.svg) uses the same right contour with the existing badge cutout.
 
+The following studies move the lower part of that same curve farther left and bring the upper join toward the little finger. Each keeps the authored finger contours, wrist height, and tangents at the upper join. Distances refer to the 32 px canvas.
+
+| Additional inset | Upper join y | Plain hand | Drag prohibition |
+| --- | --- | --- | --- |
+| 0.25 px | 18.83 px | [Study](closed-fist-shift-025.svg) | [With prohibition](closed-fist-shift-025-no-drop.svg) |
+| 0.45 px | 18.43 px | [Study](closed-fist-shift-045.svg) | [With prohibition](closed-fist-shift-045-no-drop.svg) |
+| 0.65 px | 18.03 px | [Study](closed-fist-shift-065.svg) | [With prohibition](closed-fist-shift-065-no-drop.svg) |
+
 ### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
