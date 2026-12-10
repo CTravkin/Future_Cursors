@@ -191,7 +191,7 @@ The revised studies use one convex side curve between the rounded wrist corner a
 | 1.05 px | 14.17 px | [Study](closed-fist-vertical-105.svg) | [With prohibition](closed-fist-vertical-105-no-drop.svg) |
 | 1.25 px | 13.97 px | [Study](closed-fist-vertical-125.svg) | [With prohibition](closed-fist-vertical-125-no-drop.svg) |
 
-All four Poise artwork bases use the 1.25 px study for `dnd-move` and `dnd-no-drop`. The final paths retain the wrist curve and finger heights. The outer finger arcs follow the centers of the inner caps and meet at tangent fillets with a 0.22-unit radius in hand coordinates. This keeps a continuous border at the shoulders of the fingers in both hand roles.
+The selected [1.25 px hand](closed-fist-vertical-125.svg) and [drag prohibition hand](closed-fist-vertical-125-no-drop.svg) are the visual references for all four bases. The production paths retain the thumb fold, finger heights, groove tips, little finger silhouette and wrist. Local shoulder adjustments keep the middle and ring finger borders visible. The face uses the hand's original outline weight. Both roles share a hotspot at (16, 16).
 
 ### Windows hand badges
 

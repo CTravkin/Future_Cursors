@@ -20,6 +20,31 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 
 class PoiseOutlineTests(unittest.TestCase):
+    def test_closed_hand_keeps_the_selected_wrist_thumb_and_badge(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for the approved-hand comparison")
+        root = build.ARTWORK / "Poise"
+        expected = {"dnd-move.svg": "closed-fist-vertical-125.svg",
+                    "dnd-no-drop.svg": "closed-fist-vertical-125-no-drop.svg"}
+        sizes = [32, 48, 64, 96, 128]
+        width = build.load_theme()["editions"]["poise"]["outline_width"]
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            outline = PoiseOutline(width, inkscape, work / "outline", root / "Amber/default.svg")
+            plan = dict.fromkeys([*expected, *expected.values()], sizes)
+            references = {name: root / "Drafts" / name for name in expected.values()}
+            render = build.InkscapeFrames(inkscape, root / "Amber", work / "renders", plan,
+                                          overrides=references, outline=outline)
+            for name, draft in expected.items():
+                for size in sizes:
+                    with self.subTest(role=name, size=size):
+                        reference = render(Path(draft), size)
+                        actual = render(Path(name), size)
+                        # Only the upper finger shoulders and pinky crease were retouched.
+                        band = (0, math.ceil(12.5 * size / 32), size, size)
+                        self.assertEqual(actual.crop(band).tobytes(), reference.crop(band).tobytes())
+
     def test_closed_finger_faces_keep_a_visible_border_at_the_shoulders(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
