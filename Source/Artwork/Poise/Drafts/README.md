@@ -156,7 +156,9 @@ The earlier [wrist study](closed-fist-rounded-wrist.svg) and its [drag prohibiti
 
 ### Closed hand little finger and outer side
 
-The [new study](closed-fist-rounded-side.svg) brings the little finger about 0.6 px toward the ring finger, keeping the crown height. A continuous curved flank joins its narrower cap to the wrist. The face follows the flank as an inset, and the wrist retains its tangent join. The [drag prohibition version](closed-fist-rounded-side-no-drop.svg) shares the hand shape and its circular cutout. All three finger gaps remain visible in the 21 raster sizes checked.
+The [rounded side study](closed-fist-rounded-side.svg) brings the little finger about 0.6 px toward the ring finger, keeping the crown height. A continuous curved flank joins its narrower cap to the wrist. The face follows the flank as an inset, and the wrist retains its tangent join. The [drag prohibition version](closed-fist-rounded-side-no-drop.svg) shares the hand shape and its circular cutout.
+
+The [tapered wrist study](closed-fist-tapered-wrist.svg) returns to the localized wrist silhouette. The little finger is 10% narrower horizontally, and its groove is shortened to the depth of the neighboring grooves. The right wrist arc keeps its radius and moves 0.53 px inward on the 32 px canvas. The [drag prohibition version](closed-fist-tapered-wrist-no-drop.svg) follows the same outline and face. All three gaps remain visible in 21 raster sizes from 32 to 256 px.
 
 ### Windows hand badges
 
