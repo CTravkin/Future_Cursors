@@ -180,6 +180,14 @@ The following studies move the lower part of that same curve farther left and br
 | 0.45 px | 18.43 px | [Study](closed-fist-shift-045.svg) | [With prohibition](closed-fist-shift-045-no-drop.svg) |
 | 0.65 px | 18.03 px | [Study](closed-fist-shift-065.svg) | [With prohibition](closed-fist-shift-065-no-drop.svg) |
 
+The revised studies use one convex side curve between the rounded wrist corner and the straight side below the little finger. At the upper join the tangent is vertical and the curvature reaches zero. The original outer contour reaches its vertical tangent at y = 15.22 px in Poise coordinates. All measurements refer to the 32 px canvas.
+
+| Wrist inset | Vertical join y, from the top | Plain hand | Drag prohibition |
+| --- | --- | --- | --- |
+| 0.25 px | 14.97 px | [Study](closed-fist-vertical-025.svg) | [With prohibition](closed-fist-vertical-025-no-drop.svg) |
+| 0.45 px | 14.77 px | [Study](closed-fist-vertical-045.svg) | [With prohibition](closed-fist-vertical-045-no-drop.svg) |
+| 0.65 px | 14.57 px | [Study](closed-fist-vertical-065.svg) | [With prohibition](closed-fist-vertical-065-no-drop.svg) |
+
 ### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
