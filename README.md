@@ -22,7 +22,7 @@ This edition is based on [yeyushengfan258's original repository](https://github.
 
 ## Features
 
-- **Two editions.** Future Original uses the final upstream artwork. Future Legacy restores the nine cursor shapes redesigned in March 2021. Both editions can be installed side by side.
+- **Two editions.** Future Original uses the final upstream shapes, including the text cursors with triangular ends. Future Legacy restores nine shapes redesigned in March 2021 and the two classic text cursors for horizontal and vertical writing. Both editions can be installed side by side.
 - **Loading animations.** Future Original uses six lightness steps for its loading segments. Future Legacy uses a single accent color across its loading segments.
 - **Ten themes per edition.** The white pointer comes in Amber, Graphite, Cyan, Scarlet, and Violet. The black pointer comes in Gray, Amber, Cyan, Scarlet, and Violet.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
@@ -36,7 +36,7 @@ This edition is based on [yeyushengfan258's original repository](https://github.
 | Platform | Format | Per theme | Cursor sizes |
 | --- | --- | --- | --- |
 | Linux | Xcursor in `cursors/` and KDE SVG in `cursors_scalable/` | 47 cursors, 66 aliases in each format | Scalable SVG. Xcursor nominal sizes 24, 30, 36, and 48 with frames at 32, 40, 48, and 64 px |
-| Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px and 9 animated sizes from 32 to 144 px |
+| Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px<br>12 sizes from 32 to 256 px for Future Original’s working-in-background cursor<br>9 sizes from 32 to 144 px for the other animations |
 | macOS | Mousecape `.cape` | 44 role mappings for 36 cursors | 32 px (1×) and 64 px (2×) |
 
 The busy cursor and the pointer with a busy indicator each use 23 frames. The [theme configuration](Source/theme.toml) lists the exact sizes and role mappings.
@@ -59,6 +59,8 @@ Install the entire theme folder with both cursor directories. Plasma 6.2 or late
 
 1. Download and extract `Future_Original_Windows_X.Y.Z.zip` or `Future_Legacy_Windows_X.Y.Z.zip`.
 2. Open the folder for the theme you want and run `install.cmd`. The script installs and applies the theme for your Windows account using standard user permissions.
+
+If installation fails, the script restores the previous registration, active scheme, and any cursor files it changed.
 
 To remove a theme, run `uninstall.cmd` from its folder. The script restores the Windows default pointers if that theme is active. When removing a 1.0.1 installation, it unregisters the theme for your account and preserves the shared cursor files for other accounts.
 

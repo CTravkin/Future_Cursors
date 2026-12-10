@@ -16,6 +16,7 @@ from pathlib import Path
 from PIL import Image
 
 from loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
+from Windows.build import cursor_sizes as windows_cursor_sizes
 
 
 ROOT = Path(__file__).resolve().parent
@@ -65,10 +66,13 @@ def edition_artwork(theme, edition, variant):
 
 
 def edition_theme(theme, edition, artwork=None):
+    settings = theme["editions"][edition]
+    if windows := settings.get("windows"):
+        theme = {**theme, "windows": {**theme["windows"], **windows}}
     hotspots = {
         **theme.get("hotspots_32", {}),
         **theme.get("artwork_hotspots_32", {}).get(artwork, {}),
-        **theme["editions"][edition].get("hotspots_32", {}),
+        **settings.get("hotspots_32", {}),
     }
     if not hotspots:
         return theme
@@ -101,21 +105,17 @@ def render_plan(theme, platforms):
     cursors = theme["cursors"]
     plan = {}
     for platform in platforms:
-        if platform == "Linux":
-            sources = cursors
-            static_sizes = animation_sizes = theme["pixel_sizes"]
-        elif platform == "Windows":
+        if platform == "Windows":
             sources = set(theme["windows"]["roles"].values())
-            static_sizes = theme["windows"]["static_sizes"]
-            animation_sizes = theme["windows"]["animation_sizes"]
+            source_sizes = ((name, windows_cursor_sizes(theme, name)) for name in sources)
+        elif platform == "Linux":
+            source_sizes = ((name, theme["pixel_sizes"]) for name in cursors)
         else:
             sources = set(theme["macos"]["roles"].values())
-            static_sizes = animation_sizes = theme["macos"]["pixel_sizes"]
+            source_sizes = ((name, theme["macos"]["pixel_sizes"]) for name in sources)
 
-        for name in sources:
-            frames = cursors[name]["frames"]
-            sizes = animation_sizes if len(frames) > 1 else static_sizes
-            for filename in frames:
+        for name, sizes in source_sizes:
+            for filename in cursors[name]["frames"]:
                 plan.setdefault(filename, set()).update(sizes)
     return plan
 
@@ -250,7 +250,6 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
     if renderer is None:
         raise FileNotFoundError("Inkscape CLI is required; put it on PATH or set --inkscape")
     renderer = str(Path(renderer).resolve())
-    plan = render_plan(theme, platforms)
     adapters = {platform: importlib.import_module(f"{platform}.build") for platform in platforms}
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -280,6 +279,7 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
                 edition_config = edition_theme(theme, edition, variant["artwork"])
                 artwork, overrides = edition_artwork(theme, edition, variant)
                 colors = edition_loader_colors(theme, edition, variant)
+                plan = render_plan(edition_config, platforms)
                 render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors)
                 for platform, adapter in adapters.items():
                     options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}

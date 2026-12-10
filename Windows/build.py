@@ -88,6 +88,15 @@ def cursor_hotspots(theme: dict, source: str, sizes: list[int]) -> list[tuple[in
     ]
 
 
+def cursor_sizes(theme: dict, source: str) -> list[int]:
+    settings = theme["windows"]
+    if len(theme["cursors"][source]["frames"]) == 1:
+        return settings["static_sizes"]
+    extra_sizes = settings.get("additional_animation_sizes", {}).get(source, ())
+    sizes = settings["animation_sizes"]
+    return sorted(set(sizes).union(extra_sizes)) if extra_sizes else sizes
+
+
 def build_variant(
     theme: dict,
     variant: dict,
@@ -111,7 +120,7 @@ def build_variant(
         files.append(filename)
 
         if source not in encoded:
-            sizes = settings["animation_sizes" if animated else "static_sizes"]
+            sizes = cursor_sizes(theme, source)
             hotspots = cursor_hotspots(theme, source, sizes)
             frames = [
                 _encode_cur([
