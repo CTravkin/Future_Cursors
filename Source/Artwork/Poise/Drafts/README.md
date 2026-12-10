@@ -154,6 +154,10 @@ The [localized wrist study](closed-fist-local-wrist.svg) uses tangent circular a
 
 The earlier [wrist study](closed-fist-rounded-wrist.svg) and its [drag prohibition version](closed-fist-rounded-wrist-no-drop.svg) used a longer curve and a 0.53 px thumb extension.
 
+### Closed hand little finger and outer side
+
+The [new study](closed-fist-rounded-side.svg) brings the little finger about 0.6 px toward the ring finger, keeping the crown height. A continuous curved flank joins its narrower cap to the wrist. The face follows the flank as an inset, and the wrist retains its tangent join. The [drag prohibition version](closed-fist-rounded-side-no-drop.svg) shares the hand shape and its circular cutout. All three finger gaps remain visible in the 21 raster sizes checked.
+
 ### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
