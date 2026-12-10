@@ -123,6 +123,17 @@ when inspecting cursor swaps, and check the full canvas for placement.
   `dnd-move`. Both hand paths have a circular cutout at the ring centerline
   so the two open sectors show the background throughout the overlap.
 
+### Closed hand finger heights
+
+The Amber studies use the current hand position, (16, 16) hotspot, and outline settings. Changes are confined to the index and ring finger crowns and their shoulders. The matching drag prohibition studies retain the same hand placement and the existing cutout and badge.
+
+| Draft | Plain hand | Drag prohibition | Index rise | Ring drop |
+| --- | --- | --- | --- | --- |
+| Soft | [Closed hand](closed-fist-soft.svg) | [With prohibition](closed-fist-soft-no-drop.svg) | 0.82 px | 0.54 px |
+| Higher index | [Closed hand](closed-fist-higher.svg) | [With prohibition](closed-fist-higher-no-drop.svg) | 1.06 px | 0.67 px |
+
+The measurements use the outer finger peaks on the 32 px canvas. The soft study keeps the middle finger highest. In the higher index study, the index is about 0.09 px higher than the middle finger.
+
 ### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
