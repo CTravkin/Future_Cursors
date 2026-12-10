@@ -150,7 +150,9 @@ Compared with Even gaps, Clearer gaps adds about 0.21 px to the width and depth.
 
 ### Rounded closed hand wrist
 
-The [plain hand](closed-fist-rounded-wrist.svg) starts the wrist curve about 1.06 px earlier on the 32 px canvas. The curve is tangent to the bottom of the wrist and rejoins the original side. The outer thumb extends 0.53 px farther left while retaining its rounded tip. The [drag prohibition hand](closed-fist-rounded-wrist-no-drop.svg) uses the same outline and face, cut along the existing badge ring centerline.
+The [localized wrist study](closed-fist-local-wrist.svg) uses tangent circular arcs in the lower right corner, with radii of 2.57 px on the outer path and 1.66 px on the face. The little finger and upper side keep their original geometry. The thumb extends 0.28 px to the left on the 32 px canvas. The [drag prohibition study](closed-fist-local-wrist-no-drop.svg) uses the same outline and face, cut along the existing badge ring centerline.
+
+The earlier [wrist study](closed-fist-rounded-wrist.svg) and its [drag prohibition version](closed-fist-rounded-wrist-no-drop.svg) used a longer curve and a 0.53 px thumb extension.
 
 ### Windows hand badges
 
