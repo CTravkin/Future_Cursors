@@ -136,6 +136,17 @@ The following earlier Amber studies explored raising the index finger. All studi
 
 The table uses the same 32 px measurements.
 
+### Closed hand knuckle contours
+
+Both studies retain the adjusted finger heights, wrist, thumb, and hotspot. The three edited finger crowns use a 1.2 px inner radius on the 32 px canvas, close to the little finger's existing roundness. Each inner crown follows the center of its outer crown.
+
+| Draft | Plain hand | Drag prohibition |
+| --- | --- | --- |
+| Even gaps | [Closed hand](closed-fist-knuckles-even.svg) | [With prohibition](closed-fist-knuckles-even-no-drop.svg) |
+| Clearer gaps | [Closed hand](closed-fist-knuckles-clear.svg) | [With prohibition](closed-fist-knuckles-clear-no-drop.svg) |
+
+The clearer gaps are about 0.21 px wider and deeper at the groove. All three gaps remain distinguishable in raster checks at 21 sizes from 32 to 256 px.
+
 ### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
