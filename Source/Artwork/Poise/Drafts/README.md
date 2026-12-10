@@ -123,6 +123,12 @@ when inspecting cursor swaps, and check the full canvas for placement.
   `dnd-move`. Both hand paths have a circular cutout at the ring centerline
   so the two open sectors show the background throughout the overlap.
 
+### Windows hand badges
+
+Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
+
+The Person Select head is 4.1 px wide with a 1.35 px gap below it. The torso has 0.625 px top corner radii and a 4.4 px lower arc concentric with the disc. Location Select keeps the Fluent Filled outer silhouette and enlarges the circular cutout from about 2.5 to 3 px. Dimensions refer to the 32 px canvas.
+
 ### Five-dot loading states
 
 On the 32 px canvas, the `progress` spinner is centered at (21.75, 22.5625) and shares its arrow and hotspot with `default`. The `wait` spinner is centered at its (16, 16) hotspot. The expanded overall diameters are 15 and 26 px. The dot diameters range from 4.2 to 5 px in `progress` and 7.3 to 8.7 px in `wait`.

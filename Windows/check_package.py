@@ -64,6 +64,8 @@ def check_scheme(directory: Path, theme: dict | None = None) -> None:
         files_literal = "@(" + ", ".join(f"'{name}'" for name in names) + ")"
         if f"$action = '{action}'" not in script or f"$scheme = '{scheme}'" not in script or files_literal not in script:
             raise ValueError(f"{directory}: {action}.cmd does not match the theme files")
+        if theme and theme["windows"].get("role_artwork") and "$applySelection = $true" not in script:
+            raise ValueError(f"{directory}: {action}.cmd does not apply the dedicated selection cursors")
 
     for role, name in zip(ROLE_ORDER, names, strict=True):
         path = directory / name
@@ -73,7 +75,7 @@ def check_scheme(directory: Path, theme: dict | None = None) -> None:
             if source in windows.get("additional_animation_sizes", {}):
                 sizes = windows["static_sizes"]
             else:
-                sizes = [32, 48, 64, max(cursor_sizes(theme, source))]
+                sizes = cursor_sizes(theme, source)
             hotspots = cursor_hotspots(theme, source, sizes)
         else:
             largest = 144 if path.suffix == ".ani" else 256
@@ -106,8 +108,8 @@ def main() -> None:
             raise ValueError(f"{root}: expected scheme directories {', '.join(schemes)}")
         for variant in variants:
             scheme = variant["name"]
-            check_scheme(root / scheme, edition_theme(theme, args.edition, variant["artwork"]))
-            print(f"{scheme}: 17 cursors loaded at four sizes, setup scripts verified")
+            check_scheme(root / scheme, edition_theme(theme, args.edition, variant["artwork"], platform="Windows"))
+            print(f"{scheme}: 17 cursors loaded at all configured sizes, setup scripts verified")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

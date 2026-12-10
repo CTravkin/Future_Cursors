@@ -12,7 +12,9 @@ The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horiz
 
 For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. The zoom plus and minus follow the outline width. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The pencil and color picker expand only the exterior subpath of the inner fill, preserving their cutouts.
 
-The four hand cursors align the bottom of the wrist at y = 24, with the wrist midpoint near x = 17.35. The closed hand and drag prohibition share the same hand position and hotspot at (16, 16). The pointing hand and open palm carry their hotspots with the artwork.
+The four base hand cursors align the bottom of the wrist at y = 24, with the wrist midpoint near x = 17.35. The closed hand and drag prohibition share the same hand position and hotspot at (16, 16). The pointing hand and open palm carry their hotspots with the artwork.
+
+Windows Location Select and Person Select reuse the pointing hand and its hotspot, with the 13 px badge centered at (21.75, 22.5625). Location Select adapts the [Fluent Location 16 Filled icon](https://github.com/microsoft/fluentui-system-icons/blob/main/assets/Location/SVG/ic_fluent_location_16_filled.svg) by enlarging the cutout. The Windows package includes the [Microsoft MIT license](Fluent-MIT.txt).
 
 The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess. Each text-cursor stem has three equal bands that follow the setting. The endcaps determine the overall dimensions and stay fixed when the stem narrows.
 

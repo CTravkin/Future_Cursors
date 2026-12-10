@@ -6,15 +6,44 @@ exit /b %ERRORLEVEL%
 # PowerShell
 $ErrorActionPreference = 'Stop'
 
-function Reload-Cursors {
+function Reload-Cursors([bool]$applySelection = $false) {
     if (-not ('FutureCursorSettings' -as [type])) {
         Add-Type @'
 using System;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 
 public static class FutureCursorSettings {
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
     public static extern bool Reload(uint action, uint parameter, IntPtr data, uint flags);
+
+    [DllImport("user32.dll", EntryPoint = "LoadCursorW")]
+    private static extern IntPtr LoadSystemCursor(IntPtr instance, IntPtr resource);
+
+    [DllImport("user32.dll", EntryPoint = "LoadImageW", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr LoadImage(IntPtr instance, string path, uint type, int width, int height, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetSystemCursor(IntPtr cursor, uint resource);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyCursor(IntPtr cursor);
+
+    public static void ApplySelection(string path, uint resource, int baseSize) {
+        if (LoadSystemCursor(IntPtr.Zero, new IntPtr(resource)) == IntPtr.Zero) return;
+        int width = Math.Max(baseSize, GetSystemMetrics(13));   // SM_CXCURSOR
+        int height = Math.Max(baseSize, GetSystemMetrics(14));  // SM_CYCURSOR
+        IntPtr cursor = LoadImage(IntPtr.Zero, path, 2, width, height, 0x10); // IMAGE_CURSOR, LR_LOADFROMFILE
+        if (cursor == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
+        if (!SetSystemCursor(cursor, resource)) {
+            int error = Marshal.GetLastWin32Error();
+            DestroyCursor(cursor);
+            throw new Win32Exception(error);
+        }
+    }
 }
 '@
     }
@@ -22,6 +51,17 @@ public static class FutureCursorSettings {
     if (-not [FutureCursorSettings]::Reload(0x57, 0, [IntPtr]::Zero, 2)) {
         throw [ComponentModel.Win32Exception]::new(
             [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+    }
+    if ($applySelection) {
+        # Some Windows versions reload the classic roles but leave Pin and Person at their defaults.
+        $settings = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Cursors')
+        try {
+            $size = [int]$settings.GetValue('CursorBaseSize', 0)
+            $pin = [string]$settings.GetValue('Pin')
+            $person = [string]$settings.GetValue('Person')
+            if ([IO.File]::Exists($pin)) { [FutureCursorSettings]::ApplySelection($pin, 32671, $size) }
+            if ([IO.File]::Exists($person)) { [FutureCursorSettings]::ApplySelection($person, 32672, $size) }
+        } finally { $settings.Dispose() }
     }
 }
 
@@ -307,6 +347,7 @@ try {
     $scheme = @SCHEME@
     $files = @FILES@
     $reusesName = @REUSES_NAME@
+    $applySelection = @APPLY_SELECTION@
     $source = [IO.Path]::GetDirectoryName($env:FUTURE_CURSOR_SCRIPT)
     $localAppData = [Environment]::GetFolderPath('LocalApplicationData')
     $windows = [Environment]::GetFolderPath('Windows')
@@ -321,7 +362,7 @@ try {
             $locked = $true
         }
         if (-not $locked) { throw 'Another cursor setup is still running for this Windows account.' }
-        Invoke-CursorSetup $action $scheme $files $source $localAppData $windows $registry { Reload-Cursors } $reusesName
+        Invoke-CursorSetup $action $scheme $files $source $localAppData $windows $registry { Reload-Cursors $applySelection } $reusesName
     } finally {
         if ($locked) { $mutex.ReleaseMutex() }
         $mutex.Dispose()

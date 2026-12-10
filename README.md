@@ -45,6 +45,8 @@ Poise is a cursor theme for Linux, Windows, and macOS, derived from [yeyushengfa
 | Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px<br>13 sizes from 32 to 256 px for Poise's working-in-background cursor<br>9 sizes from 32 to 144 px for the other animations |
 | macOS | Mousecape `.cape` | 44 role mappings for 36 cursors | 32 px (1×) and 64 px (2×) |
 
+On Windows, Poise has dedicated pointers for Location Select and Person Select. If Windows restores the default images for these roles after signing in or switching schemes, run the Poise theme's `install.cmd` to reapply them in the current session.
+
 Poise uses 129 frames per loading animation on Windows and Linux and 24 on Mousecape, with a 2.15-second cycle on all three platforms. Future Original and Future Legacy use 23 frames per loading animation. The [theme configuration](Source/theme.toml) lists the exact sizes and role mappings.
 
 ## Operations

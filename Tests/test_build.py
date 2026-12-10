@@ -102,6 +102,41 @@ class DistributionTests(unittest.TestCase):
             expected_up = [(16, 10), (64, 39), (128, 78)] if edition == "poise" else [(16, 9), (64, 35), (128, 70)]
             self.assertEqual(cursor_hotspots(dark, "up-arrow", [32, 128, 256]), expected_up)
 
+    def test_poise_selection_roles_inherit_the_hand_hotspot_on_windows(self):
+        from Windows.build import cursor_hotspots, cursor_sizes
+
+        manifest = self.builder.load_theme()
+        for variant in self.builder.edition_variants(manifest, "poise"):
+            artwork, _ = self.builder.edition_artwork(manifest, "poise", variant)
+            for platform in ("Windows", "Linux", "macOS"):
+                config = self.builder.edition_theme(manifest, "poise", variant["artwork"], platform=platform)
+                plan = self.builder.render_plan(config, (platform,))
+                with self.subTest(artwork=artwork.name, platform=platform):
+                    for role in ("pin", "person"):
+                        frame = f"pointer-{role}.svg"
+                        if platform != "Windows":
+                            self.assertNotIn(frame, plan)
+                            self.assertEqual(config["windows"]["roles"][role], "pointer")
+                            continue
+                        source = config["windows"]["roles"][role]
+                        self.assertEqual(config["cursors"][source]["frames"], [frame])
+                        sizes = cursor_sizes(config, "pointer")
+                        self.assertEqual(set(sizes), plan[frame])
+                        self.assertEqual(cursor_hotspots(config, source, sizes),
+                                         cursor_hotspots(config, "pointer", sizes))
+                        svg = ET.parse(artwork / frame).getroot()
+                        hand = ET.parse(artwork / "pointer.svg").getroot()
+                        self.assertEqual([ET.tostring(child).strip() for child in svg if child.get("id") != "badge"],
+                                         [ET.tostring(child).strip() for child in hand])
+                        badge = svg.find("./*[@id='badge']")
+                        self.assertEqual(badge.get("transform"), "translate(21.75 22.5625)")
+                        circle = badge.find("./*[@id='badge-face']")
+                        self.assertEqual(circle.get("r"), "6.5")
+
+        for edition in ("original", "legacy"):
+            config = self.builder.edition_theme(manifest, edition, platform="Windows")
+            self.assertEqual([config["windows"]["roles"][role] for role in ("pin", "person")], ["pointer", "pointer"])
+
     def test_poise_arrow_variants_have_hotspots_at_their_tips(self):
         theme = self.builder.load_theme()
         roles = ("alias", "context-menu", "copy", "help", "no-drop", "progress")

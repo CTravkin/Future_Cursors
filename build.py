@@ -94,6 +94,12 @@ def edition_theme(theme, edition, artwork=None, *, platform=None):
         }
         if shift:
             cursors[role]["authored_hotspot_x_32"] = x
+    if platform in (None, "Windows") and (role_artwork := theme["windows"].get("role_artwork")):
+        roles = theme["windows"]["roles"].copy()
+        for role, frame in role_artwork.items():
+            cursors[role] = {**cursors[roles[role]], "frames": [frame]}
+            roles[role] = role
+        theme = {**theme, "windows": {**theme["windows"], "roles": roles}}
     themed = {**theme, "cursors": cursors}
     if settings.get("loader"):
         return animation_theme(themed, settings["loader"], platform)
@@ -339,10 +345,13 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                 outline = PoiseOutline(width, renderer, working / "poise-geometry", reference)
             stages = {platform: working / edition / platform / edition_name for platform in platforms}
             aliases = {platform: {} for platform in platforms}
-            for stage in stages.values():
+            for platform, stage in stages.items():
                 stage.mkdir(parents=True)
                 for name in ("LICENSE", "NOTICE"):
                     shutil.copyfile(ROOT / name, stage / name)
+                if edition == "poise" and platform == "Windows":
+                    license_path = ARTWORK / settings["artwork_base"] / "Fluent-MIT.txt"
+                    shutil.copyfile(license_path, stage / license_path.name)
                 (stage / "Credits.txt").write_text(
                     f"{identity}\n"
                     "Build source: https://github.com/CTravkin/Future_Cursors\n"
