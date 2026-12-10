@@ -7,7 +7,8 @@ exit /b %ERRORLEVEL%
 $ErrorActionPreference = 'Stop'
 
 function Reload-Cursors {
-    Add-Type @'
+    if (-not ('FutureCursorSettings' -as [type])) {
+        Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 
@@ -16,6 +17,7 @@ public static class FutureCursorSettings {
     public static extern bool Reload(uint action, uint parameter, IntPtr data, uint flags);
 }
 '@
+    }
     # SPI_SETCURSORS with SPIF_SENDCHANGE.
     if (-not [FutureCursorSettings]::Reload(0x57, 0, [IntPtr]::Zero, 2)) {
         throw [ComponentModel.Win32Exception]::new(
@@ -104,7 +106,7 @@ function Assert-CursorDirectory([string]$directory) {
     }
 }
 
-function Update-CursorFiles([string]$action, [string]$source, [string]$directory, [string[]]$files) {
+function Update-CursorFiles([string]$action, [string]$source, [string]$directory, [string[]]$files, $rollback = $null) {
     Assert-CursorDirectory $directory
     if ($action -eq 'install') {
         foreach ($name in $files) {
@@ -122,9 +124,16 @@ function Update-CursorFiles([string]$action, [string]$source, [string]$directory
                     if ([IO.File]::GetAttributes($file) -band [IO.FileAttributes]::ReparsePoint) {
                         throw "Cannot replace a cursor file link: $file"
                     }
-                    [IO.File]::Replace($temporary, $file, [NullString]::Value)
+                    if ($null -eq $rollback) {
+                        [IO.File]::Replace($temporary, $file, [NullString]::Value)
+                    } else {
+                        [void][IO.Directory]::CreateDirectory($rollback.Directory)
+                        $backup = [IO.Path]::Combine($rollback.Directory, $name)
+                        [IO.File]::Replace($temporary, $file, $backup)
+                    }
                 } else {
                     [IO.File]::Move($temporary, $file)
+                    if ($null -ne $rollback) { $rollback.NewFiles.Add($file) }
                 }
             } finally {
                 [IO.File]::Delete($temporary)
@@ -141,6 +150,108 @@ function Update-CursorFiles([string]$action, [string]$source, [string]$directory
     }
 }
 
+function Install-CursorTheme(
+    [string]$scheme, [string[]]$files, [string]$source, [string]$directory,
+    [string]$key, $registry, [scriptblock]$reload, [bool]$reusesName
+) {
+    $directoryExisted = [IO.Directory]::Exists($directory)
+    $rollback = @{
+        Directory = "$directory.$([Guid]::NewGuid().ToString('N')).rollback"
+        NewFiles = [Collections.Generic.List[string]]::new()
+        ReloadAttempted = $false
+    }
+    $reloadTheme = $reload
+    $schemes = $null
+    $settings = $null
+    $registrationChanged = $false
+    $previous = $null
+    $keepBackups = $false
+    try {
+        $settings = $registry.OpenSubKey($key, $true)
+        if (-not $settings) { throw 'The active cursor settings are unavailable.' }
+        Update-CursorFiles 'install' $source $directory $files $rollback
+        $stamp = [IO.Path]::Combine($directory, '.future-cursors-install')
+        if ($reusesName -and -not [IO.File]::Exists($stamp)) {
+            $stream = [IO.File]::Open($stamp, 'CreateNew')
+            $rollback.NewFiles.Add($stamp)
+            $stream.Dispose()
+        }
+        $paths = @($files | ForEach-Object { [IO.Path]::Combine($directory, $_) })
+        $schemes = $registry.CreateSubKey("$key\Schemes")
+        if ($scheme -in $schemes.GetValueNames()) {
+            $previous = @{
+                Value = $schemes.GetValue($scheme, $null, 'DoNotExpandEnvironmentNames')
+                Kind = $schemes.GetValueKind($scheme)
+            }
+        }
+        $registrationChanged = $true
+        $schemes.SetValue($scheme, ($paths -join ','), 'ExpandString')
+
+        Set-ActiveCursorTheme $settings $scheme 1 $paths @() {
+            $rollback.ReloadAttempted = $true
+            & $reloadTheme
+        }
+    } catch {
+        $failure = $_
+        $rollbackErrors = [Collections.Generic.List[string]]::new()
+        if ([IO.Directory]::Exists($rollback.Directory)) {
+            foreach ($backup in [IO.Directory]::GetFiles($rollback.Directory)) {
+                $file = [IO.Path]::Combine($directory, [IO.Path]::GetFileName($backup))
+                try {
+                    if ([IO.File]::Exists($file)) {
+                        [IO.File]::Replace($backup, $file, [NullString]::Value)
+                    } else {
+                        [IO.File]::Move($backup, $file)
+                    }
+                } catch {
+                    $rollbackErrors.Add($_.Exception.Message)
+                    $keepBackups = $true
+                }
+            }
+        }
+        foreach ($file in $rollback.NewFiles) {
+            try { [IO.File]::Delete($file) } catch { $rollbackErrors.Add($_.Exception.Message) }
+        }
+        if ($registrationChanged) {
+            try {
+                if ($null -ne $previous) {
+                    $schemes.SetValue($scheme, $previous.Value, $previous.Kind)
+                } else {
+                    $schemes.DeleteValue($scheme, $false)
+                }
+            } catch { $rollbackErrors.Add($_.Exception.Message) }
+        }
+        if ($rollback.ReloadAttempted) {
+            # Set-ActiveCursorTheme has restored the registry. Reload after restoring the files.
+            try { & $reloadTheme } catch { $rollbackErrors.Add($_.Exception.Message) }
+        }
+        if (-not $directoryExisted -and [IO.Directory]::Exists($directory)) {
+            try {
+                if ([IO.Directory]::GetFileSystemEntries($directory).Count -eq 0) {
+                    [IO.Directory]::Delete($directory)
+                }
+            } catch { $rollbackErrors.Add($_.Exception.Message) }
+        }
+        if ($rollbackErrors.Count) {
+            $message = "Cursor installation failed: $($failure.Exception.Message)`nRollback failed: $($rollbackErrors -join ' | ')"
+            if ($keepBackups) { $message += "`nRecovery files: $($rollback.Directory)" }
+            throw [InvalidOperationException]::new($message, $failure.Exception)
+        }
+        throw
+    } finally {
+        if ($settings) { $settings.Dispose() }
+        if ($schemes) { $schemes.Dispose() }
+        if (-not $keepBackups -and [IO.Directory]::Exists($rollback.Directory)) {
+            try {
+                foreach ($backup in [IO.Directory]::GetFiles($rollback.Directory)) {
+                    [IO.File]::Delete($backup)
+                }
+                [IO.Directory]::Delete($rollback.Directory)
+            } catch { Write-Warning "Could not remove temporary files at $($rollback.Directory): $($_.Exception.Message)" }
+        }
+    }
+}
+
 function Invoke-CursorSetup(
     [string]$action, [string]$scheme, [string[]]$files, [string]$source,
     [string]$localAppData, [string]$windows, $registry, [scriptblock]$reload, [bool]$reusesName = $false
@@ -153,23 +264,7 @@ function Invoke-CursorSetup(
     $stamp = [IO.Path]::Combine($directory, $stampName)
     $key = 'Control Panel\Cursors'
     if ($action -eq 'install') {
-        Update-CursorFiles $action $source $directory $files
-        if ($reusesName -and -not [IO.File]::Exists($stamp)) {
-            [IO.File]::Open($stamp, 'CreateNew').Dispose()
-        }
-        $paths = @($files | ForEach-Object { [IO.Path]::Combine($directory, $_) })
-        $schemes = $registry.CreateSubKey("$key\Schemes")
-        try {
-            $schemes.SetValue($scheme, ($paths -join ','), 'ExpandString')
-        } finally {
-            $schemes.Dispose()
-        }
-        $settings = $registry.OpenSubKey($key, $true)
-        try {
-            Set-ActiveCursorTheme $settings $scheme 1 $paths @() $reload
-        } finally {
-            $settings.Dispose()
-        }
+        Install-CursorTheme $scheme $files $source $directory $key $registry $reload $reusesName
         return
     }
 
@@ -216,7 +311,21 @@ try {
     $localAppData = [Environment]::GetFolderPath('LocalApplicationData')
     $windows = [Environment]::GetFolderPath('Windows')
     $registry = [Microsoft.Win32.Registry]::CurrentUser
-    Invoke-CursorSetup $action $scheme $files $source $localAppData $windows $registry { Reload-Cursors } $reusesName
+    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    $mutex = [Threading.Mutex]::new($false, "Global\FutureCursorsSetup-$sid")
+    $locked = $false
+    try {
+        try {
+            $locked = $mutex.WaitOne([TimeSpan]::FromSeconds(30))
+        } catch [Threading.AbandonedMutexException] {
+            $locked = $true
+        }
+        if (-not $locked) { throw 'Another cursor setup is still running for this Windows account.' }
+        Invoke-CursorSetup $action $scheme $files $source $localAppData $windows $registry { Reload-Cursors } $reusesName
+    } finally {
+        if ($locked) { $mutex.ReleaseMutex() }
+        $mutex.Dispose()
+    }
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
     exit 1

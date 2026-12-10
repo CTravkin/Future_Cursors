@@ -188,3 +188,62 @@ Invoke-CursorSetup 'uninstall' 'Future' @($cursorFile) $source $profileA $window
 Assert-True ($sameAccount.Settings.GetValue('') -eq 'Future Legacy') 'The other edition stopped being active'
 Assert-True ($sameAccount.Schemes.GetValue('Future Legacy') -eq $legacyEditionPath) 'The other edition lost its registration'
 Assert-True ([IO.File]::Exists($legacyEditionPath)) 'The other edition lost its cursor files'
+
+# Updating a currently applied scheme must restore its files before reloading the old pointers.
+$rollbackAccount = [TestCursorRegistry]::new()
+$rollbackScheme = 'Poise Rollback'
+$rollbackDirectory = Join-Path $profileA "Future Cursors\$rollbackScheme"
+$rollbackArrow = Join-Path $rollbackDirectory $cursorFile
+[IO.File]::WriteAllText((Join-Path $source $cursorFile), 'previous cursor')
+Invoke-CursorSetup 'install' $rollbackScheme @($cursorFile) $source $profileA $windows $rollbackAccount {}
+$oldRegistration = $rollbackAccount.Schemes.GetValue($rollbackScheme)
+[IO.File]::WriteAllText((Join-Path $source $cursorFile), 'replacement cursor')
+$newRole = 'future_busy.ani'
+[IO.File]::WriteAllText((Join-Path $source $newRole), 'new animation')
+$reloads = @{ Bytes = @() }
+$caught = $false
+try {
+    Invoke-CursorSetup 'install' $rollbackScheme @($cursorFile, $newRole) $source $profileA $windows $rollbackAccount {
+        $reloads.Bytes += [IO.File]::ReadAllText($rollbackArrow)
+        if ($reloads.Bytes.Count -eq 1) { throw 'Cursor reload failed during update' }
+    }
+} catch {
+    $caught = $_.Exception.Message -eq 'Cursor reload failed during update'
+}
+Assert-True $caught 'The failed update must be reported to the caller'
+Assert-True ([IO.File]::ReadAllText($rollbackArrow) -eq 'previous cursor') 'A failed update left the replacement cursor on disk'
+Assert-True (-not [IO.File]::Exists((Join-Path $rollbackDirectory $newRole))) 'A failed update left a newly added file'
+Assert-True ($rollbackAccount.Schemes.GetValue($rollbackScheme) -eq $oldRegistration) 'A failed update overwrote the saved registration'
+Assert-True ($rollbackAccount.Settings.GetValue('Arrow') -eq $rollbackArrow) 'A failed update changed the active cursor path'
+Assert-True (($reloads.Bytes -join ',') -eq 'replacement cursor,previous cursor') 'The previous files were not restored before reapplying the previous scheme'
+
+# A failure after replacing a file, but before applying registry settings, must also restore it.
+[void][IO.Directory]::CreateDirectory((Join-Path $rollbackDirectory $newRole))
+$failed = $false
+try {
+    Invoke-CursorSetup 'install' $rollbackScheme @($cursorFile, $newRole) $source $profileA $windows $rollbackAccount {
+        throw 'The update should not attempt to reload when a file cannot be replaced'
+    }
+} catch {
+    $failed = $_.Exception -is [IO.IOException] -or $_.Exception.InnerException -is [IO.IOException]
+    if (-not $failed) { throw }
+}
+Assert-True $failed 'The installer did not report a blocked cursor path'
+Assert-True ([IO.File]::ReadAllText($rollbackArrow) -eq 'previous cursor') 'An interrupted file update left the replacement cursor on disk'
+Assert-True ([IO.Directory]::Exists((Join-Path $rollbackDirectory $newRole))) 'Rollback removed an unrelated directory'
+Assert-True ($rollbackAccount.Schemes.GetValue($rollbackScheme) -eq $oldRegistration) 'The interrupted update changed the saved scheme'
+
+# Failed first-time setup must leave no scheme directory or saved entry.
+$freshScheme = 'Poise Fresh Failure'
+$failed = $false
+try {
+    Invoke-CursorSetup 'install' $freshScheme @($cursorFile) $source $profileA $windows $rollbackAccount -reusesName $true -reload {
+        if ($rollbackAccount.Settings.GetValue('') -eq $freshScheme) { throw 'Cannot activate the new scheme' }
+    }
+} catch {
+    $failed = $_.Exception.Message -eq 'Cannot activate the new scheme'
+}
+Assert-True $failed 'The installer did not report the fresh installation failure'
+Assert-True (-not [IO.Directory]::Exists((Join-Path $profileA "Future Cursors\$freshScheme"))) 'A failed first installation left theme files behind'
+Assert-True ($null -eq $rollbackAccount.Schemes.GetValue($freshScheme)) 'A failed first installation left a registered scheme behind'
+Assert-True ($rollbackAccount.Settings.GetValue('') -eq $rollbackScheme) 'A failed first installation changed the active theme'
