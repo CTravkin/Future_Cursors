@@ -229,6 +229,36 @@ class DistributionTests(unittest.TestCase):
                             self.assertAlmostEqual(2 * rx, diameter)
                         self.assertAlmostEqual(outer[0] - inner[0], 1.5)
 
+    def test_shortcut_arrowhead_joins_are_tangent(self):
+        for path in (self.root / "Source/Artwork/Poise").glob("*/alias.svg"):
+            with self.subTest(path=path):
+                glyph = ET.parse(path).find(".//*[@id='shortcut']").get("d")
+                # From the top of the shaft to its underside, the head has three rounded corners.
+                head = glyph.split(" H ", 2)[1].split()
+                x, _, y, *commands = head
+                point = complex(float(x), float(y))
+                tangents = [(-1j, -1j)]
+                tokens = iter(commands)
+                for command in tokens:
+                    if command == "V":
+                        direction = complex(0, float(next(tokens)) - point.imag)
+                        tangents.append((direction, direction))
+                        break
+                    self.assertIn(command, ("L", "Q"))
+                    target = complex(float(next(tokens)), float(next(tokens)))
+                    start = end = target - point
+                    if command == "Q":
+                        control = target
+                        target = complex(float(next(tokens)), float(next(tokens)))
+                        end = target - control
+                    tangents.append((start, end))
+                    point = target
+                self.assertEqual(len(tangents), 7)
+                for (_, left), (right, _) in zip(tangents, tangents[1:]):
+                    alignment = (left.conjugate() * right) / (abs(left) * abs(right))
+                    self.assertAlmostEqual(alignment.imag, 0, places=6)
+                    self.assertGreater(alignment.real, 0)
+
     def test_poise_pirate_uses_the_prohibition_color(self):
         theme = self.builder.load_theme()
         bases = {self.builder.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}

@@ -78,9 +78,9 @@ The shared arrow placement shifts the arrow and its hotspot left by 1 px on the 
 
 The five badges that accompany the default arrow share the `progress` spinner center at (21.75, 22.5625) on the 32 px canvas. Each badge retains its 13 px outer diameter.
 
-The help dot and plus share the 1.5 px weight of the help curve and shortcut shaft. The filled shortcut arrowhead is about 3.5 × 6.1 px, close to Future Original's 3.5 × 6 px. The return follows the sketch's 180° semicircle, tangent to the shaft at the top and ending with a 0.75 px round cap. Its outer and inner radii are 2.959 and 1.459 px around a shared center at (-1.222, 0.94) relative to the badge center.
+The help dot and plus share the 1.5 px weight of the help curve and shortcut shaft. The filled shortcut arrowhead measures 3.45 × 6.24 px, close to Future Original's 3.5 × 6 px. Its three rounded corners meet both adjacent straight edges tangentially. The return follows the sketch's 180° semicircle, tangent to the shaft at the top and ending with a 0.75 px round cap. Its outer and inner radii are 2.959 and 1.459 px around a shared center at (-1.222, 0.94) relative to the badge center.
 
-The minimum clearances to the badge edge are about 1.76 px for help, 2.21 px for the menu, 2.4 px for copy and 1.82 px at the shortcut arrowhead.
+The minimum clearances to the badge edge are about 1.76 px for help, 2.21 px for the menu, 2.4 px for copy and 1.87 px at the shortcut arrowhead.
 
 The 6.25 px square menu has 1.25 px strokes and 1.25 px gaps. Its mark sits 0.1875 px below the geometric center so the three lines have equal raster thickness at 32 and 48 px. The prohibition keeps the approved outer diameters, with a rising 45° diagonal equal in weight to its red ring.
 
@@ -194,6 +194,8 @@ The revised studies use one convex side curve between the rounded wrist corner a
 The selected [1.25 px hand](closed-fist-vertical-125.svg) and [drag prohibition hand](closed-fist-vertical-125-no-drop.svg) supply the four crown heights, palm, wrist, thumb and badge cutout. Both roles share a hotspot at (16, 16). The [knuckle construction](closed_fist.py) uses four 1.54-unit circular crowns with concentric 0.84-unit faces in the hand's local coordinates. The three creases have vertical axes, 4.25° of taper on each side and round tips. The little finger meets the right wall through a convex cubic on each contour. Its curvature matches the circular shoulder at one end and reaches zero at the straight side. Run `python Source/Artwork/Poise/Drafts/closed_fist.py` from the repository root to regenerate both roles in all four artwork bases.
 
 ### Windows hand badges
+
+The pointing hand and its two badged variants share three folded fingers. From the middle to the little finger, the arc centers step 2.3965 px right and 0.75 px down on the 32 px canvas. Each finger has a 1.26 px face radius and a concentric 2.05882 px outer radius in the source. Small reverse arcs soften the joins between fingers.
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
 
