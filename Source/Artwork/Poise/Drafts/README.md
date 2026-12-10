@@ -193,9 +193,13 @@ The revised studies use one convex side curve between the rounded wrist corner a
 
 The selected [1.25 px hand](closed-fist-vertical-125.svg) and [drag prohibition hand](closed-fist-vertical-125-no-drop.svg) supply the four crown heights, palm, wrist, thumb and badge cutout. Both roles share a hotspot at (16, 16). The [knuckle construction](closed_fist.py) uses four 1.54-unit circular crowns with concentric 0.84-unit faces in the hand's local coordinates. The three creases have vertical axes, 4.25° of taper on each side and round tips. The little finger meets the right wall through a convex cubic on each contour. Its curvature matches the circular shoulder at one end and reaches zero at the straight side. Run `python Source/Artwork/Poise/Drafts/closed_fist.py` from the repository root to regenerate both roles in all four artwork bases.
 
-### Windows hand badges
+### Open and pointing hands
 
-The pointing hand and its two badged variants share three folded fingers. From the middle to the little finger, the arc centers step 2.3965 px right and 0.75 px down on the 32 px canvas. Each finger has a 1.26 px face radius and a concentric 2.05882 px outer radius in the source. Small reverse arcs soften the joins between fingers.
+On the 32 px canvas, the four open fingers have circular caps with a face diameter of 2.3965 px. The middle cap is about 0.69 px higher than the ring cap. The little finger leans 9.5° from vertical, with its outer edge tangent to the palm.
+
+The three folded fingers on the pointing hand use the same face diameter as its extended index. Their concentric outer caps have a source radius of 1.99707 px. From middle to ring to little finger, the caps descend by 0.91 and 1.17 px, with small reverse arcs between them. Both hand silhouettes retain the ends and tangent directions of the thumb-to-wrist curve, with a 0.33 px inward shift midway along the bend.
+
+### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
 

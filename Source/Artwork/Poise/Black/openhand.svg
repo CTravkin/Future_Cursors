@@ -53,11 +53,71 @@
      id="hand">
     <path
        style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#f8f7f4;fill-opacity:1;fill-rule:nonzero;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1;stroke:none;opacity:1"
-       d="M 44.071,9.9621 C 43.75338,9.61109 43.3464,9.36689 42.8355,9.40414 h -0.0199 c -0.93424,0.084001 -1.5948,0.929 -1.4348,1.8532 l 0.79709,4.7626 c -0.3017,-0.21253 -0.66754,-0.57692 -0.93658,-0.69746 -0.6235,-0.27934 -1.1943,-0.31455 -1.654,-0.17934 -0.9194,0.27041 -1.1956,1.1558 -1.1956,1.1558 l -0.15942,0.45833 0.39855,0.27898 c 0.87779,0.59265 1.7691,2.0294 2.6105,3.3677 0.42067,0.66914 0.83896,1.3021 1.3152,1.8134 0.47624,0.51125 1.0471,0.94127 1.7735,0.93658 l 5.6394,-0.0199 h 0.61775 l 0.01989,-0.61775 c 0,0 0.05682,-1.1127 0.15942,-2.4311 0.10263,-1.3185 0.26141,-2.8554 0.4384,-3.567 l 0.95651,-3.846 c 0.27584,-1.0565 -0.56501,-2.0735 -1.654,-1.9927 -0.3342,0.01913 -0.62892,0.16655 -0.8768,0.35869 l 0.01997,-0.57789 c 0.06236,-0.96525 -0.72857,-1.7562 -1.6938,-1.6938 -0.54304,0.033605 -0.91432,0.3839 -1.1757,0.81702 -0.28519,-1.0644 -2.3059,-1.1299 -2.7101,0.37862 z"
+       d="M 42.17789 16.01994
+       C 41.87619 15.80741 41.51035 15.44302 41.24131 15.32248
+       C 40.61781 15.04314 40.04701 15.00793 39.58731 15.14314
+       C 38.66791 15.41355 38.39171 16.29894 38.39171 16.29894
+       L 38.23229 16.75727
+       L 38.63084 17.03625
+       C 38.8502875 17.1844125 39.0695898 17.3853312 39.3017996 17.6242789
+       C 39.5340095 17.8632266 39.7822029 18.1402031 40.04313 18.4404812
+       C 40.3040571 18.7407594 40.5757184 19.0643391 40.8265856 19.396493
+       C 41.0774528 19.7286469 41.3039619 20.069375 41.4971834 20.40395
+       C 41.6903903 20.73852 41.8553074 21.064045 42.0269617 21.36984
+       C 42.1986159 21.675635 42.3799129 21.9617 42.5933432 22.21735
+       C 43.0202088 22.7286 43.60364 23.15862 44.33004 23.15393
+       L 49.96944 23.13403
+       L 50.58719 23.13403
+       L 50.60708 22.51628
+       C 50.60708 22.51628 50.6639 21.40358 50.7665 20.08518
+       C 50.86913 18.76668 51.086113 17.2414038 51.2071392 16.51818
+       L 51.8716719 12.5470893
+       A 1.595657 1.595657 0 0 0 49.7517999 10.7844311
+       A 0.085 0.085 0 0 1 49.637813 10.7003701
+       L 49.6502085 10.4494494
+       A 1.595657 1.595657 0 0 0 47.0576551 9.1263568
+       A 0.085 0.085 0 0 1 46.928652 9.0985418
+       A 1.595657 1.595657 0 0 0 43.9251773 9.6021536
+       A 0.085 0.085 0 0 1 43.7953415 9.6622186
+       A 1.595657 1.595657 0 0 0 42.6693096 9.4356142
+       A 1.595657 1.595657 0 0 0 41.365855 11.2776912
+       Z"
        id="outline" />
     <path data-poise-outline="face" data-poise-face-width="0.63767"
        style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#181818;fill-opacity:1;fill-rule:nonzero;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1;stroke:none;opacity:1"
-       d="m 45.446,9.4042 c -0.50114,0.030417 -0.92898,0.51527 -0.89673,1.0163 l 0.25906,4.5235 c 0.01294,0.22592 -0.19043,0.27229 -0.2192,0.09964 l -0.69746,-4.1847 c -0.06852,-0.47331 -0.53932,-0.85179 -1.0163,-0.81702 -0.5248,0.04719 -0.94675,0.59672 -0.85687,1.1159 l 0.95651,5.7391 c 0.0032,0.08097 0.01652,0.16154 0.03985,0.23913 -0.03743,0.1517 -0.05975,0.25906 -0.05975,0.25906 -3.1884,-3.1884 -3.9655,-0.89673 -3.9655,-0.89673 2.1666,1.4628 3.4808,6.03 5.3405,6.018 l 5.6394,-0.0199 c 0,0 0.21019,-4.4989 0.61775,-6.1376 l 0.95651,-3.846 c 0.15307,-0.58628 -0.3921,-1.2405 -0.99636,-1.1956 -0.40875,0.0234 -0.78361,0.33864 -0.8768,0.73731 l -0.81702,3.2481 c -0.04432,0.17628 -0.08689,0.10559 -0.07971,-0.03985 l 0.23913,-4.8423 c 0.03495,-0.54089 -0.4754,-1.0512 -1.0163,-1.0163 -0.46756,0.02895 -0.87806,0.44858 -0.89673,0.91666 l -0.2192,4.4239 c -0.01116,0.22479 -0.16582,0.2292 -0.17935,-0.0199 L 46.46231,10.321 C 46.442095,9.81305 45.95336,9.37222 45.44601,9.40434 Z"
+       d="M 42.97501 16.89692
+       C 42.97821 16.97789 42.99153 17.05846 43.01486 17.13605
+       C 42.97743 17.28775 42.95511 17.39511 42.95511 17.39511
+       C 39.76671 14.20671 38.98961 16.49838 38.98961 16.49838
+       C 39.260435 16.68123 39.517581 16.9125863 39.7817979 17.1774417
+       C 40.0460149 17.4422972 40.3201829 17.7406519 40.5960058 18.0574988
+       C 40.8718286 18.3743456 41.1455766 18.7096847 41.386995 19.0485089
+       C 41.6284133 19.3873331 41.8348347 19.7296425 42.0129336 20.06043
+       C 42.1910325 20.3912175 42.3444495 20.7104831 42.5069493 21.0032198
+       C 42.6694491 21.2959566 42.8431571 21.5621644 43.0361883 21.7868363
+       C 43.2292195 22.0115081 43.4389191 22.1946441 43.656084 22.321237
+       C 43.873249 22.44783 44.0976475 22.51788 44.33011 22.51638
+       L 49.96951 22.49648
+       C 49.96951 22.49648 50.3085571 18.0243432 50.58726 16.35888
+       L 51.2427471 12.4418434
+       A 0.9579869 0.9579869 0 0 0 50.4560119 11.3388813
+       A 0.9579869 0.9579869 0 0 0 49.3530498 12.1256166
+       L 48.8659051 15.0366786
+       A 0.0404645 0.0404645 0 0 1 48.7855803 15.0280035
+       L 49.0133151 10.4179869
+       A 0.9579869 0.9579869 0 0 0 48.1037619 9.4138999
+       A 0.9579869 0.9579869 0 0 0 47.0996749 10.3234531
+       L 46.8823056 14.7236413
+       A 0.07380022 0.07380022 0 0 1 46.7349064 14.7240529
+       L 46.4623312 9.7681402
+       A 0.9579869 0.9579869 0 0 0 45.4531802 8.8642088
+       A 0.9579869 0.9579869 0 0 0 44.5492488 9.8733598
+       L 44.8275482 14.9333498
+       A 0.121095 0.121095 0 0 1 44.5872783 14.9604381
+       L 43.8828646 10.8466932
+       A 0.9579869 0.9579869 0 0 0 42.776934 10.0641362
+       A 0.9579869 0.9579869 0 0 0 41.9943771 11.1700668
+       Z"
        id="face" />
   </g>
   <rect
