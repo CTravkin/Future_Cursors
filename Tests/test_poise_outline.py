@@ -20,6 +20,37 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 
 class PoiseOutlineTests(unittest.TestCase):
+    def test_closed_finger_faces_keep_a_visible_border_at_the_shoulders(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for finger outline verification")
+        artwork = build.ARTWORK / "Poise" / "Amber"
+        roles = ("dnd-move.svg", "dnd-no-drop.svg")
+        size = 256
+        scale = size // 32
+        default_width = build.load_theme()["editions"]["poise"]["outline_width"]
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            for width in (0.5, default_width):
+                outline = PoiseOutline(width, inkscape, work / f"outline-{width}", artwork / "default.svg")
+                render = build.InkscapeFrames(inkscape, artwork, work / f"render-{width}",
+                                              dict.fromkeys(roles, [size]), outline=outline)
+                for role in roles:
+                    with self.subTest(width=width, role=role):
+                        image = render(Path(role), size)
+                        alpha = image.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+                        face = ImageChops.multiply(image.getchannel("R"), alpha).point(lambda r: 255 if r > 136 else 0)
+                        caps = (0, 0, size, 12 * scale)
+                        self.assertIsNotNone(face.crop(caps).getbbox())
+                        # Measure in a disk so diagonal and horizontal shoulders get the same clearance.
+                        clearance = 2 * width * scale / 3
+                        offsets = range(-math.floor(clearance), math.floor(clearance) + 1)
+                        for dx in offsets:
+                            for dy in offsets:
+                                if math.hypot(dx, dy) <= clearance:
+                                    inside = ImageChops.offset(alpha, dx, dy)
+                                    self.assertIsNone(ImageChops.subtract(face, inside).crop(caps).getbbox())
+
     def test_prohibition_sectors_are_transparent_even_over_the_closed_hand(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
