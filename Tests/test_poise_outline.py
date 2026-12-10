@@ -1,6 +1,7 @@
 import json
 import math
 import os
+import runpy
 import shutil
 import tarfile
 import tempfile
@@ -20,6 +21,43 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 
 class PoiseOutlineTests(unittest.TestCase):
+    def test_closed_knuckles_follow_the_tangent_construction(self):
+        root = build.ARTWORK / "Poise"
+        model = runpy.run_path(str(root / "Drafts/closed_fist.py"))
+        for role, draft in model["REFERENCES"].items():
+            expected = model["hand_paths"](ET.parse(root / "Drafts" / draft))
+            for name, path in expected.items():
+                for base in ("Amber", "Black", "Cyan", "Dark"):
+                    svg = ET.parse(root / base / role)
+                    with self.subTest(role=role, path=name, base=base):
+                        actual = svg.find(f".//*[@id='{name}']").get("d")
+                        self.assertEqual(actual.split(), path.split())
+
+                # Recover entry and exit tangents independently from the exported arc flags.
+                segments = [s.split() for s in path.splitlines()]
+                start = complex(*map(float, segments[0][-2:]))
+                last_palm_curve = max(i for i, s in enumerate(segments) if s[0] == "C")
+                position = complex(*map(float, segments[last_palm_curve + 1][-2:]))
+                heading = -1 + 0j  # the little finger's horizontal crown
+                for segment in segments[last_palm_curve + 2:] + [segments[1]]:
+                    end = start if segment[0] == "Z" else complex(*map(float, segment[-2:]))
+                    chord = end - position
+                    entry = exit_tangent = chord
+                    if segment[0] == "A":
+                        rx, ry, rotation, large, sweep = map(float, segment[1:6])
+                        self.assertEqual((rx, rotation), (ry, 0))
+                        # For a circle the chord's perpendicular bisector contains the center.
+                        rise = math.sqrt(rx**2 - abs(chord)**2 / 4)
+                        sign = 1 if large != sweep else -1
+                        center = (position + end) / 2 + sign * 1j * chord / abs(chord) * rise
+                        direction = 1j if sweep else -1j
+                        entry = direction * (position - center)
+                        exit_tangent = direction * (end - center)
+                    turn = entry / heading
+                    with self.subTest(role=role, path=name, end=end):
+                        self.assertLess(abs(math.degrees(math.atan2(turn.imag, turn.real))), .01)
+                    position, heading = end, exit_tangent
+
     def test_closed_hand_keeps_the_selected_wrist_thumb_and_badge(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
@@ -41,7 +79,7 @@ class PoiseOutlineTests(unittest.TestCase):
                     with self.subTest(role=name, size=size):
                         reference = render(Path(draft), size)
                         actual = render(Path(name), size)
-                        # Only the upper finger shoulders and pinky crease were retouched.
+                        # The construction joins the existing palm above this band.
                         band = (0, math.ceil(12.5 * size / 32), size, size)
                         self.assertEqual(actual.crop(band).tobytes(), reference.crop(band).tobytes())
 

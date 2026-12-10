@@ -191,7 +191,7 @@ The revised studies use one convex side curve between the rounded wrist corner a
 | 1.05 px | 14.17 px | [Study](closed-fist-vertical-105.svg) | [With prohibition](closed-fist-vertical-105-no-drop.svg) |
 | 1.25 px | 13.97 px | [Study](closed-fist-vertical-125.svg) | [With prohibition](closed-fist-vertical-125-no-drop.svg) |
 
-The selected [1.25 px hand](closed-fist-vertical-125.svg) and [drag prohibition hand](closed-fist-vertical-125-no-drop.svg) are the visual references for all four bases. The production paths retain the thumb fold, finger heights, groove tips, little finger silhouette and wrist. Local shoulder adjustments keep the middle and ring finger borders visible. The face uses the hand's original outline weight. Both roles share a hotspot at (16, 16).
+The selected [1.25 px hand](closed-fist-vertical-125.svg) and [drag prohibition hand](closed-fist-vertical-125-no-drop.svg) supply the palm, wrist, thumb and badge cutout. Both roles share a hotspot at (16, 16). The [knuckle construction](closed_fist.py) fits circular caps to the four crown heights. The middle and ring finger borders use concentric arcs. Small tangent arcs join the outer crowns, and common tangents run from the inner crowns to three rounded crease tips. The flat top of the little finger and the sloping side of the index form the two end tangents. Run `python Source/Artwork/Poise/Drafts/closed_fist.py` from the repository root to regenerate the hand paths in both roles and all four artwork bases.
 
 ### Windows hand badges
 
