@@ -138,14 +138,15 @@ The table uses the same 32 px measurements.
 
 ### Closed hand knuckle contours
 
-Both studies retain the adjusted finger heights, wrist, thumb, and hotspot. The three edited finger crowns use a 1.2 px inner radius on the 32 px canvas, close to the little finger's existing roundness. Each inner crown follows the center of its outer crown.
+These studies retain the adjusted finger heights, wrist, thumb, and hotspot. The three edited finger crowns use a 1.2 px inner radius on the 32 px canvas, close to the little finger's existing roundness. Each inner crown follows the center of its outer crown.
 
 | Draft | Plain hand | Drag prohibition |
 | --- | --- | --- |
 | Even gaps | [Closed hand](closed-fist-knuckles-even.svg) | [With prohibition](closed-fist-knuckles-even-no-drop.svg) |
 | Clearer gaps | [Closed hand](closed-fist-knuckles-clear.svg) | [With prohibition](closed-fist-knuckles-clear-no-drop.svg) |
+| Smoother gaps | [Closed hand](closed-fist-knuckles-gentle.svg) | [With prohibition](closed-fist-knuckles-gentle-no-drop.svg) |
 
-The clearer gaps are about 0.21 px wider and deeper at the groove. All three gaps remain distinguishable in raster checks at 21 sizes from 32 to 256 px.
+Compared with Even gaps, Clearer gaps adds about 0.21 px to the width and depth. Smoother gaps raises the outer valleys by 0.24–0.29 px and tapers the inner grooves. All three gaps remain distinguishable in raster checks at 21 sizes from 32 to 256 px.
 
 ### Windows hand badges
 
