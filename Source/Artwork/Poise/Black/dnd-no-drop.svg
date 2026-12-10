@@ -1,69 +1,63 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
-   xmlns:dc="http://purl.org/dc/elements/1.1/"
-   xmlns:cc="http://creativecommons.org/ns#"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   width="32"
-   height="32"
-   version="1.1"
-   viewBox="0 0 32 32"
-   id="cursor"
-   sodipodi:docname="dnd-no-drop.svg"
-   inkscape:version="1.0.2 (e86c870879, 2021-01-15, custom)">
-  <sodipodi:namedview
-     pagecolor="#c8c8c8"
-     bordercolor="#666666"
-     borderopacity="1"
-     objecttolerance="10"
-     gridtolerance="10"
-     guidetolerance="10"
-     inkscape:pageopacity="0"
-     inkscape:pageshadow="2"
-     inkscape:window-width="1920"
-     inkscape:window-height="957"
-     id="namedview"
-     showgrid="false"
-     inkscape:zoom="18.185903"
-     inkscape:cx="12.674212"
-     inkscape:cy="18.617145"
-     inkscape:window-x="0"
-     inkscape:window-y="40"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="cursor" />
-  <metadata>
-    <rdf:RDF>
-      <cc:Work
-         rdf:about="">
-        <dc:format>image/svg+xml</dc:format>
-        <dc:type
-           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
-      </cc:Work>
-    </rdf:RDF>
-  </metadata>
-  <g
-     transform="translate(0 1)"
-     id="hand">
-    <g
-       transform="matrix(1.3333,0,0,1.3333,-35.314,-7.0319)">
-      <path
-         style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#f8f7f4;fill-opacity:1;fill-rule:nonzero;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1;stroke:none;opacity:1"
-         d="M 40.580078 10.525391 C 40.527657 10.523578 40.470498 10.523901 40.416016 10.527344 C 39.920891 10.55851 39.530217 10.814301 39.232422 11.162109 C 38.701632 10.632729 38.134284 10.696682 37.958984 10.701172 C 37.300804 10.741032 36.865456 11.184589 36.597656 11.730469 C 36.296066 11.548099 35.968881 11.396128 35.587891 11.423828 C 35.580591 11.423716 35.573706 11.423716 35.566406 11.423828 C 34.545106 11.515418 33.846313 12.432953 34.007812 13.439453 L 34.007812 13.460938 L 34.183594 14.621094 C 34.168704 14.628094 34.153072 14.634798 34.138672 14.642578 C 33.801762 14.895648 33.292936 15.235754 32.910156 15.802734 C 32.527376 16.369664 32.33598 17.206347 32.625 18.123047 C 32.94055 19.123947 33.532678 20.165934 34.205078 20.990234 C 34.541278 21.402364 34.90403 21.742771 35.28125 22.019531 C 35.65847 22.296291 36.052468 22.526657 36.554688 22.523438 L 39.396484 22.513672 A 3.566195 3.566195 0 0 1 39.232422 21.447266 A 3.566195 3.566195 0 0 1 42.798828 17.880859 A 3.566195 3.566195 0 0 1 44.371094 18.244141 C 44.491267 17.106716 44.535436 15.676546 44.412109 13.919922 L 44.412109 13.898438 C 44.279389 12.381037 43.770584 11.658069 42.589844 11.730469 C 42.582144 11.730939 42.575939 11.729902 42.568359 11.730469 C 42.392059 11.742589 42.265512 11.868584 42.107422 11.927734 C 41.929128 11.169934 41.375861 10.552914 40.580078 10.525391 z "
-         id="hand-outline" />
-      <path data-poise-outline="face" data-poise-face-width="0.70146"
-         style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#181818;fill-opacity:1;fill-rule:nonzero;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1;stroke:none;opacity:1"
-         d="M 40.46875 11.226562 C 39.95374 11.258363 39.501039 11.720175 39.480469 12.234375 L 39.363281 13.285156 C 39.335891 13.530896 39.180966 13.537322 39.166016 13.263672 L 39.119141 12.419922 C 39.096871 11.861902 38.55889 11.376809 38 11.412109 C 37.44799 11.445519 36.976169 11.978857 37.011719 12.529297 L 37.080078 13.505859 C 37.097358 13.753859 36.864811 13.805634 36.837891 13.615234 L 36.753906 13.011719 C 36.678436 12.491759 36.160206 12.075081 35.634766 12.113281 C 35.056686 12.165121 34.590403 12.769484 34.689453 13.339844 L 35.060547 15.650391 C 35.064047 15.739331 35.039062 16.197266 35.039062 16.197266 L 34.556641 15.212891 C 33.851241 15.742751 32.824275 16.420922 33.296875 17.919922 C 33.856215 19.694022 35.528434 21.830819 36.552734 21.824219 L 39.251953 21.814453 A 3.566195 3.566195 0 0 1 39.232422 21.447266 A 3.566195 3.566195 0 0 1 42.798828 17.880859 A 3.566195 3.566195 0 0 1 43.705078 17.998047 C 43.795513 16.833863 43.736335 15.780242 43.730469 14.90625 L 43.722656 13.744141 C 43.718456 13.078491 43.29058 12.382341 42.625 12.431641 C 42.17476 12.457351 41.762806 12.802264 41.660156 13.240234 L 41.537109 13.898438 C 41.525562 13.959766 41.507948 13.99648 41.494141 14.009766 L 41.492188 14.011719 L 41.490234 14.011719 L 41.488281 14.013672 L 41.486328 14.013672 L 41.484375 14.013672 L 41.482422 14.013672 L 41.480469 14.013672 L 41.478516 14.013672 L 41.476562 14.013672 L 41.474609 14.011719 L 41.472656 14.009766 L 41.470703 14.009766 L 41.46875 14.007812 C 41.45159 13.988104 41.442337 13.930141 41.449219 13.855469 L 41.587891 12.34375 C 41.626381 11.74954 41.0646 11.188162 40.46875 11.226562 z "
-         id="hand-face" />
-    </g>
-  </g>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="cursor" width="32" height="32" viewBox="0 0 32 32" version="1.1">
+ <g id="hand" transform="translate(0 1) matrix(1.3333 0 0 1.3333 -35.314 -7.0319)">
+  <path id="hand-outline" fill="#f8f7f4"
+     d="M 34.00759 13.43856
+       L 34.18319 14.62072
+       C 33.82737 14.88799 33.08287 15.2359 32.70009 15.80288
+       C 32.31731 16.36981 32.12572 17.20668 32.41474 18.12338
+       C 32.73029 19.12428 33.53274 20.16688 34.20514 20.99118
+       C 34.54134 21.40331 34.90352 21.74332 35.28074 22.02008
+       C 35.65796 22.29684 36.05162 22.52681 36.55384 22.52359
+       L 39.39595085 22.51241609
+       A 3.56619492 3.56619492 0 0 1 43.62588241 17.97731217
+       C 43.76482999 16.98486651 43.76482999 15.99242084 43.76482999 14.99997518
+       L 43.76482999 14.21843
+       C 43.76482999 14.11176333 43.76482999 14.00509667 43.7576916 13.89843
+       C 43.66096 12.453 43.376808 11.73113 42.6196365 11.73113
+       L 42.3346338 11.73113
+       C 41.9432867 11.73113 41.8539575 11.99 41.62 11.99
+       C 41.3 11.99 41.1336 10.851 40.34 10.851
+       C 39.6208 10.851 39.47 11.4 39.18 11.4
+       C 38.885 11.4 38.7316 10.365 38 10.365
+       C 37.2932 10.365 37.145 11.82 36.86 11.82
+       C 36.565 11.82 36.4116 11.421 35.68 11.421
+       C 34.76 11.421 33.90064 12.71856 34.00759 13.43856
+       Z" />
+  <path id="hand-face" fill="#181818" data-poise-outline="face" data-poise-face-width="0.70146"
+     d="M 34.69018 13.33947
+       L 35.06086 15.65047
+       C 35.07530 15.74047 35.04742 16.04498 35.03895 16.19776
+       L 34.55605 15.21264
+       C 33.85065 15.7425 32.61465 16.42004 33.08725 17.91904
+       C 33.64659 19.69314 35.52925 21.83044 36.55355 21.82384
+       L 39.25181192 21.81336001
+       A 3.56619492 3.56619492 0 0 1 42.99970613 17.88578966
+       C 43.13990348 16.9238515 43.13990348 15.96191334 43.13990348 14.99997518
+       L 43.13990348 14.06449
+       C 43.13990348 13.95782333 43.13990348 13.85115667 43.139418 13.74449
+       C 43.1365302 13.11 43.0419507 12.43099 42.5890234 12.43099
+       L 42.3302078 12.43099
+       C 41.887665 12.43099 41.6631984 12.686 41.6631984 13.108
+       C 41.6631984 13.17533 41.69 13.24267 41.69 13.31
+       C 41.69 13.54 41.09 13.54 41.09 13.31
+       C 41.09 13.03 41.24 12.735 41.24 12.455
+       A 0.9 0.9 0 0 0 39.44 12.455
+       C 39.44 12.735 39.46 12.97 39.46 13.25
+       C 39.46 13.48 38.86 13.48 38.86 13.25
+       C 38.86 12.97 38.9 12.255 38.9 11.975
+       A 0.9 0.9 0 0 0 37.1 11.975
+       C 37.1 12.255 37.15 13.04 37.15 13.32
+       C 37.15 13.55 36.55 13.55 36.55 13.32
+       C 36.55 13.14136 36.58 13.19064 36.58 13.012
+       A 0.9 0.9 0 0 0 34.78 13.012
+       C 34.78 13.142 34.66291 13.16947 34.69018 13.33947
+       Z" />
+ </g>
  <g id="badge" transform="translate(21.75 22.5625)">
   <g id="prohibition" fill="none" stroke="#d90813" stroke-width="1.99038461538">
-   <circle id="prohibition-ring" cx="0" cy="0" r="4.75480769231"/>
-   <path id="prohibition-slash" d="M -3.36215676247 3.36215676247 L 3.36215676247 -3.36215676247"/>
+   <circle id="prohibition-ring" cx="0" cy="0" r="4.75480769231" />
+   <path id="prohibition-slash" d="M -3.36215676247 3.36215676247 L 3.36215676247 -3.36215676247" />
   </g>
  </g>
 </svg>

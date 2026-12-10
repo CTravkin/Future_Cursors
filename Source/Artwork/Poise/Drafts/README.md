@@ -125,7 +125,7 @@ when inspecting cursor swaps, and check the full canvas for placement.
 
 ### Closed hand finger heights
 
-The [current closed hand study](closed-fist-middle.svg) raises the middle finger by 0.44 px and lowers the ring finger by 0.44 px, measured at the outer peaks on the 32 px canvas. The index and little finger peaks stay at their original heights. The [matching drag prohibition study](closed-fist-middle-no-drop.svg) uses the same adjustment and retains its cutout and badge.
+The [middle and ring finger study](closed-fist-middle.svg) raises the middle finger by 0.44 px and lowers the ring finger by 0.44 px, measured at the outer peaks on the 32 px canvas. The index and little finger peaks stay at their original heights. The [matching drag prohibition study](closed-fist-middle-no-drop.svg) uses the same adjustment and retains its cutout and badge.
 
 The following earlier Amber studies explored raising the index finger. All studies use the current hand position, (16, 16) hotspot, and outline settings.
 
@@ -190,6 +190,8 @@ The revised studies use one convex side curve between the rounded wrist corner a
 | 0.85 px | 14.37 px | [Study](closed-fist-vertical-085.svg) | [With prohibition](closed-fist-vertical-085-no-drop.svg) |
 | 1.05 px | 14.17 px | [Study](closed-fist-vertical-105.svg) | [With prohibition](closed-fist-vertical-105-no-drop.svg) |
 | 1.25 px | 13.97 px | [Study](closed-fist-vertical-125.svg) | [With prohibition](closed-fist-vertical-125-no-drop.svg) |
+
+All four Poise artwork bases use the 1.25 px study for `dnd-move` and `dnd-no-drop`. The final paths smooth the small finger crease and the thumb junction while retaining the wrist curve and finger heights.
 
 ### Windows hand badges
 
