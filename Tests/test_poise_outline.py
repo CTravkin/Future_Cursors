@@ -107,8 +107,16 @@ class PoiseOutlineTests(unittest.TestCase):
             outline = PoiseOutline(width, inkscape, work / "outline", root / "Amber/default.svg")
             plan = dict.fromkeys([*expected, *expected.values()], sizes)
             references = {name: root / "Drafts" / name for name in expected.values()}
+            # Compare the underlying contours against the unpainted approved draft.
+            fist = ET.parse(root / "Amber/dnd-move.svg").getroot()
+            face = fist.find(".//*[@id='hand-face']")
+            face.set("fill", fist.find(f".//{SVG}rect").get("fill"))
+            fist.remove(fist.find(SVG + "defs"))
+            fist.remove(fist.find(SVG + "g"))
+            fist.append(face)
             render = build.InkscapeFrames(inkscape, root / "Amber", work / "renders", plan,
-                                          overrides=references, outline=outline)
+                                          overrides=references, outline=outline,
+                                          generated={"dnd-move.svg": ET.tostring(fist, encoding="unicode")})
             for name, draft in expected.items():
                 for size in sizes:
                     with self.subTest(role=name, size=size):
@@ -117,6 +125,72 @@ class PoiseOutlineTests(unittest.TestCase):
                         # The new shoulder runs into the straight side above this band.
                         band = (0, math.ceil(13 * size / 32), size, size)
                         self.assertEqual(actual.crop(band).tobytes(), reference.crop(band).tobytes())
+
+    def test_only_plain_hands_have_the_shared_theme_sector(self):
+        theme = build.load_theme()
+        for variant in build.edition_variants(theme, "poise"):
+            base, _ = build.edition_artwork(theme, "poise", variant)
+            badge = ET.parse(base / "pointer-person.svg").find(".//*[@id='badge-face']")
+            accent = variant.get("accent", badge.get("fill")).lower()
+            for role in ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop"):
+                with self.subTest(variant=variant["name"], role=role):
+                    art = (base / f"{role}.svg").read_text(encoding="utf-8")
+                    if "accent" in variant:
+                        art = build.apply_accent(art, variant)
+                    hand = ET.fromstring(art)
+                    if role in ("pointer-pin", "pointer-person", "dnd-no-drop"):
+                        self.assertIsNone(hand.find(".//*[@id='accent']"))
+                        self.assertIsNone(hand.find(f".//{SVG}mask"))
+                        continue
+                    layer = hand.find("./*[@mask='url(#palm)']")
+                    circle, = layer.iter(SVG + "circle")
+                    self.assertEqual(circle.attrib, {"id": "accent", "cx": "21.75", "cy": "22.5625",
+                                                     "r": "5.5", "fill": accent})
+                    face, = hand.find(".//*[@id='palm']").iter(SVG + "path")
+                    self.assertEqual(face.get("data-poise-outline"), "face")
+                    self.assertEqual(face.get("transform"), hand.find(SVG + "path").get("transform"))
+
+    def test_hand_sector_only_recolors_the_face_inside_the_circle(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for sector verification")
+        theme = build.load_theme()
+        sizes = sorted(set(theme["windows"]["static_sizes"]) | set(theme["pixel_sizes"]))
+        base = build.ARTWORK / "Poise" / "Amber"
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            outline = PoiseOutline(theme["editions"]["poise"]["outline_width"], inkscape,
+                                   work / "outline", base / "default.svg")
+            roles = ("openhand", "pointer", "dnd-move")
+            samples = {}
+            for role in roles:
+                hand = ET.parse(base / f"{role}.svg").getroot()
+                samples[f"{role}.svg"] = ET.tostring(hand, encoding="unicode")
+                layer = hand.find("./*[@mask='url(#palm)']")
+                circle = layer.find(SVG + "circle")
+                layer.remove(circle)
+                samples[f"{role}-plain.svg"] = ET.tostring(hand, encoding="unicode")
+                layer.find(SVG + "rect").set("fill", circle.get("fill"))
+                samples[f"{role}-solid.svg"] = ET.tostring(hand, encoding="unicode")
+            render = build.InkscapeFrames(inkscape, base, work / "renders", dict.fromkeys(samples, sizes),
+                                          generated=samples, outline=outline)
+            for size in sizes:
+                # Compare only whole pixels on either side of the antialiased circular edge.
+                scale = size / 32
+                distances = [math.hypot(x + .5 - 21.75 * scale, y + .5 - 22.5625 * scale)
+                             for y in range(size) for x in range(size)]
+                for role in roles:
+                    with self.subTest(role=role, size=size):
+                        actual = render(Path(f"{role}.svg"), size)
+                        plain = render(Path(f"{role}-plain.svg"), size)
+                        solid = render(Path(f"{role}-solid.svg"), size)
+                        self.assertEqual(actual.getchannel("A").tobytes(), plain.getchannel("A").tobytes())
+                        self.assertNotEqual(actual.tobytes(), plain.tobytes())
+                        for reference, sign in ((plain, 1), (solid, -1)):
+                            delta = ImageChops.difference(actual, reference).convert("RGB")
+                            mask = Image.new("L", actual.size)
+                            mask.putdata([255 if sign * (d - 5.5 * scale) > math.sqrt(.5) else 0 for d in distances])
+                            self.assertIsNone(Image.composite(delta, Image.new("RGB", actual.size), mask).getbbox())
 
     def test_closed_finger_faces_keep_a_visible_border_at_the_shoulders(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))

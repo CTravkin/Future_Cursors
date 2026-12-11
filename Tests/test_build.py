@@ -126,8 +126,17 @@ class DistributionTests(unittest.TestCase):
                                          cursor_hotspots(config, "pointer", sizes))
                         svg = ET.parse(artwork / frame).getroot()
                         hand = ET.parse(artwork / "pointer.svg").getroot()
-                        self.assertEqual([ET.tostring(child).strip() for child in svg if child.get("id") != "badge"],
-                                         [ET.tostring(child).strip() for child in hand])
+                        # The plain pointer paints its face through a mask. Badge roles
+                        # retain the same two contours and use a solid face instead.
+                        self.assertIsNone(svg.find(".//*[@id='accent']"))
+                        self.assertIsNone(svg.find(".//{*}mask"))
+                        for part in ("outline", "face"):
+                            plain = hand.find(f".//*[@id='{part}']")
+                            marked = svg.find(f".//*[@id='{part}']")
+                            self.assertEqual(marked.get("d").split(), plain.get("d").split())
+                            self.assertEqual(svg.find("./{*}g").get("transform"), plain.get("transform"))
+                            for attr in ("data-poise-outline", "data-poise-face-width"):
+                                self.assertEqual(marked.get(attr), plain.get(attr))
                         badge = svg.find("./*[@id='badge']")
                         self.assertEqual(badge.get("transform"), "translate(21.75 22.5625)")
                         circle = badge.find("./*[@id='badge-face']")

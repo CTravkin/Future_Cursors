@@ -14,6 +14,8 @@ For layered artwork, the setting expands the inner painted shapes and leaves the
 
 The hand cursors [align across the palm](Drafts/README.md#hand-placement) and share a wrist baseline at y = 24. The closed hand and drag prohibition retain the [1.25 px wrist inset](Drafts/closed-fist-vertical-125.svg). Both use the open palm's hotspot at (16, 16) so closing the hand keeps the grip in place. The pointing hand uses the fingertip at (13.342, 8).
 
+The plain pointing hand, open palm and fist have a theme-colored sector at the wrist. An 11 px circle shares the badge center at (21.75, 22.5625). The inner hand path masks the fill and the circle together, so the outline stays intact and the arc has no stroke. Hands with a badge keep their solid fill.
+
 Windows Location Select and Person Select reuse the pointing hand and its hotspot, with the 13 px badge centered at (21.75, 22.5625). Location Select adapts the [Fluent Location 16 Filled icon](https://github.com/microsoft/fluentui-system-icons/blob/main/assets/Location/SVG/ic_fluent_location_16_filled.svg) by enlarging the cutout. The Windows package includes the [Microsoft MIT license](Fluent-MIT.txt).
 
 The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess. Each text-cursor stem has three equal bands that follow the setting. The endcaps determine the overall dimensions and stay fixed when the stem narrows.

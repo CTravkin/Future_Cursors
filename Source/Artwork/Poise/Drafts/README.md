@@ -207,6 +207,11 @@ each group at a fixed screen hotspot and the two groups on the same canvas.
 In the full previews, center the entire 140 px canvas in each 194 × 162 px
 cell. Use the same (27, 11) origin for all six roles, including the badges.
 
+For `pointer`, `openhand` and `dnd-move`, place the 5.5 px radius accent at
+(21.75, 22.5625) in canvas coordinates. Keep the outer path and face mask
+aligned when moving a hand. Apply the outline adjustment to the mask path.
+Leave the accent out of `pointer-pin`, `pointer-person` and `dnd-no-drop`.
+
 ### Open and pointing hands
 
 On the 32 px canvas, the four open fingers have circular caps with a face diameter of 2.3965 px. The middle cap is about 0.69 px higher than the ring cap. The little finger leans 9.5° from vertical, with its outer edge tangent to the palm. From the index finger toward the little finger, the three creases end at y = 13.65, 13.46 and 13.93 px after the standard outline adjustment. Each crease uses a 0.161-unit reverse arc in the hand's local coordinates and straight sides tangent to the adjacent caps.
