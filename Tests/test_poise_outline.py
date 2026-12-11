@@ -204,6 +204,43 @@ class PoiseOutlineTests(unittest.TestCase):
             with self.subTest(width=width), self.assertRaisesRegex(ValueError, "between 0.5 and 1 px"):
                 PoiseOutline(width, None, None, None)
 
+    def test_hand_placement_and_grab_hotspots(self):
+        manifest = build.load_theme()
+        for base in ("Amber", "Black", "Cyan", "Dark"):
+            theme = build.edition_theme(manifest, "poise", base)
+            for role in ("openhand", "dnd-move", "dnd-no-drop"):
+                with self.subTest(base=base, role=role):
+                    cursor = theme["cursors"][role]
+                    self.assertEqual(cursor["hotspot_32"], [16, 16])
+                    self.assertEqual(cursor["hotspots"], [[n // 2, n // 2] for n in theme["pixel_sizes"]])
+
+    def test_hand_silhouettes_share_a_palm_axis_and_wrist_baseline(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for hand placement verification")
+        artwork = build.ARTWORK / "Poise" / "Amber"
+        theme = build.edition_theme(build.load_theme(), "poise", "Amber")
+        scale = 32
+        size = 32 * scale
+        # The badge obscures the right edge, so measure each plain silhouette.
+        names = ("openhand.svg", "pointer.svg", "dnd-move.svg")
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, artwork, Path(directory) / "hands",
+                                          dict.fromkeys(names, [size]))
+            for name in names:
+                with self.subTest(name=name):
+                    alpha = render(Path(name), size).getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+                    _, top, _, bottom = alpha.getbbox()
+                    self.assertEqual(bottom, 24 * scale)
+                    y = 18 * scale
+                    left, _, right, _ = alpha.crop((0, y - 1, size, y + 1)).getbbox()
+                    self.assertAlmostEqual((left + right) / (2 * scale), 15.3544, delta=1 / scale)
+                    if name == "pointer.svg":
+                        x, y = theme["cursors"]["pointer"]["hotspot_32"]
+                        left, _, right, _ = alpha.crop((0, top, size, top + 2)).getbbox()
+                        self.assertAlmostEqual((left + right) / (2 * scale), x, delta=1 / scale)
+                        self.assertEqual(top + scale, y * scale)
+
     def test_arrow_rasters_follow_the_rounded_hotspot_on_their_canvas(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:

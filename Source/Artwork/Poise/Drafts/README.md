@@ -193,6 +193,20 @@ The revised studies use one convex side curve between the rounded wrist corner a
 
 The selected [1.25 px hand](closed-fist-vertical-125.svg) and [drag prohibition hand](closed-fist-vertical-125-no-drop.svg) supply the four crown heights, palm, wrist, thumb and badge cutout. Both roles share a hotspot at (16, 16). The [knuckle construction](closed_fist.py) uses four 1.54-unit circular crowns with concentric 0.84-unit faces in the hand's local coordinates. The three creases have vertical axes, 4.25° of taper on each side and round tips. The little finger meets the right wall through a convex cubic on each contour. Its curvature matches the circular shoulder at one end and reaches zero at the straight side. Run `python Source/Artwork/Poise/Drafts/closed_fist.py` from the repository root to regenerate both roles in all four artwork bases.
 
+### Hand placement
+
+All three silhouettes share the baseline at y = 24 on the 32 px canvas. Use
+the midpoint of the outer silhouette at y = 18 as the horizontal reference.
+The accepted closed fist places this point at x = 15.3544. Align the open
+and pointing hands to that section by translation. Keep the different
+wrist widths and the cutout around the fixed prohibition badge.
+
+For a grab or drag, `openhand`, `dnd-move` and `dnd-no-drop` share the palm
+hotspot (16, 16). The pointing roles use the fingertip instead. Compare
+each group at a fixed screen hotspot and the two groups on the same canvas.
+In the full previews, center the entire 140 px canvas in each 194 × 162 px
+cell. Use the same (27, 11) origin for all six roles, including the badges.
+
 ### Open and pointing hands
 
 On the 32 px canvas, the four open fingers have circular caps with a face diameter of 2.3965 px. The middle cap is about 0.69 px higher than the ring cap. The little finger leans 9.5° from vertical, with its outer edge tangent to the palm. From the index finger toward the little finger, the three creases end at y = 13.65, 13.46 and 13.93 px after the standard outline adjustment. Each crease uses a 0.161-unit reverse arc in the hand's local coordinates and straight sides tangent to the adjacent caps.
@@ -203,7 +217,7 @@ On both hands the inner edge from the thumb to the wrist follows one cubic Bézi
 
 ### Windows hand badges
 
-Location Select and Person Select share the pointing hand's position and hotspot (13.4375, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
+Location Select and Person Select share the pointing hand's position and hotspot (13.342, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
 
 The Person Select head is 4.1 px wide with a 1.35 px gap below it. The torso has 0.625 px top corner radii and a 4.4 px lower arc concentric with the disc. Location Select keeps the Fluent Filled outer silhouette and enlarges the circular cutout from about 2.5 to 3 px. Dimensions refer to the 32 px canvas.
 
