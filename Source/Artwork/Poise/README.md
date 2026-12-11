@@ -18,7 +18,7 @@ Windows Location Select and Person Select reuse the pointing hand and its hotspo
 
 The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess. Each text-cursor stem has three equal bands that follow the setting. The endcaps determine the overall dimensions and stay fixed when the stem narrows.
 
-The prohibition ring and rising diagonal use #D90813 and share a 2.25 px stroke in the 13 px badge next to the arrow. The standalone and drag-and-drop versions scale that width by their respective diameters of 22 and 11.5 px. The red ring is the outer edge in all three contexts, with transparent sectors inside the ring. The closed hand has a circular cutout beneath the badge, at the radius of the ring centerline. The badge next to the closed hand uses the same canvas center as the arrow's badges, at (21.75, 22.5625).
+The arrow and closed hand share the same 13 px prohibition badge centered at (21.75, 22.5625). The ring and rising diagonal use a 2.25 px stroke in #D90813. Both closed hand paths have a circular cutout at the ring centerline radius of 5.375 px. The standalone prohibition cursor scales the symbol to 22 px. In all three contexts the red ring forms the outer edge and both sectors are transparent.
 
 The pirate skull uses the same solid #D90813 as the prohibition symbols. The pirate, Wayland and X cursors retain their authored shapes.
 

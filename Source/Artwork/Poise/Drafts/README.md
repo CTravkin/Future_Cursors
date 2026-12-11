@@ -118,8 +118,8 @@ when inspecting cursor swaps, and check the full canvas for placement.
 - Balance the painted bounds of the hand and tool cursors. Use the fingertip,
   nib, or lens center as the hotspot. The closed hand and its prohibited
   variant use the same point in the palm.
-- The `dnd-no-drop` badge shares the arrow badge center at (21.75, 22.5625)
-  and has an outer radius of 5.75 px. The hand uses the same placement as
+- The `dnd-no-drop` and `no-drop` badges share the same center at (21.75, 22.5625)
+  and outer diameter of 13 px. The hand uses the same placement as
   `dnd-move`. Both hand paths have a circular cutout at the ring centerline
   so the two open sectors show the background throughout the overlap.
 

@@ -174,7 +174,7 @@ class DistributionTests(unittest.TestCase):
         theme = self.builder.load_theme()
         expected = tuple(theme["editions"]["poise"]["loader"]["roles"]["progress"]["center"])
         roles = ("alias", "context-menu", "copy", "help", "no-drop", "dnd-no-drop", "not-allowed")
-        prohibition_diameters = {"no-drop": 13, "dnd-no-drop": 11.5, "not-allowed": 22}
+        prohibition_roles = {"no-drop", "dnd-no-drop", "not-allowed"}
         strokes = {"help": ("question", "1.5"), "copy": ("plus", "1.5"),
                    "context-menu": ("menu-bars", "1.25")}
         artwork_bases = {self.builder.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
@@ -184,10 +184,13 @@ class DistributionTests(unittest.TestCase):
                     frame, = theme["cursors"][role]["frames"]
                     svg = ET.parse(artwork / frame)
                     badge = svg.find("./*[@id='badge']")
+                    if role == "dnd-no-drop":
+                        arrow_badge = ET.parse(artwork / "no-drop.svg").find("./*[@id='badge']")
+                        self.assertEqual(ET.tostring(badge).strip(), ET.tostring(arrow_badge).strip())
                     circle = badge.find("./*[@id='badge-face']")
-                    outer_diameter = prohibition_diameters.get(role, 13)
+                    outer_diameter = 22 if role == "not-allowed" else 13
                     width = 0
-                    if role in prohibition_diameters:
+                    if role in prohibition_roles:
                         self.assertIsNone(circle)
                         symbol = badge.find("./*[@id='prohibition']")
                         self.assertEqual(symbol.get("fill"), "none")

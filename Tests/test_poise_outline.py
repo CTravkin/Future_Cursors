@@ -155,10 +155,11 @@ class PoiseOutlineTests(unittest.TestCase):
             self.skipTest("Inkscape is required for cursor transparency verification")
         theme = build.load_theme()
         bases = {build.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
+        badge = (21.75, 22.5625, 13)
         cases = {
             "not-allowed": (16, 16, 22),
-            "no-drop": (21.75, 22.5625, 13),
-            "dnd-no-drop": (21.75, 22.5625, 11.5),
+            "no-drop": badge,
+            "dnd-no-drop": badge,
         }
         sizes = theme["pixel_sizes"]
         with tempfile.TemporaryDirectory() as directory:
