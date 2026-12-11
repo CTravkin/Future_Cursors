@@ -195,9 +195,9 @@ The selected [1.25 px hand](closed-fist-vertical-125.svg) and [drag prohibition 
 
 ### Open and pointing hands
 
-On the 32 px canvas, the four open fingers have circular caps with a face diameter of 2.3965 px. The middle cap is about 0.69 px higher than the ring cap. The little finger leans 9.5° from vertical, with its outer edge tangent to the palm.
+On the 32 px canvas, the four open fingers have circular caps with a face diameter of 2.3965 px. The middle cap is about 0.69 px higher than the ring cap. The little finger leans 9.5° from vertical, with its outer edge tangent to the palm. The three creases end at y = 13.65 px after the standard outline adjustment. Each crease uses a 0.161-unit reverse arc in the hand's local coordinates and straight sides tangent to the adjacent caps.
 
-The three folded fingers on the pointing hand use the same face diameter as its extended index. Their concentric outer caps have a source radius of 1.99707 px. From middle to ring to little finger, the caps descend by 0.91 and 1.17 px, with small reverse arcs between them. Both hand silhouettes retain the ends and tangent directions of the thumb-to-wrist curve, with a 0.33 px inward shift midway along the bend.
+The three folded fingers on the pointing hand use the same face diameter as its extended index. Their concentric outer caps have a source radius of 1.99707 px. From middle to ring to little finger, the caps descend by 0.8 px per step, with small reverse arcs between them. On both hands the inner edge from the thumb to the wrist follows one cubic Bézier curve. The outer edge follows its normal offset and meets the existing wrist line tangentially.
 
 ### Windows hand badges
 
