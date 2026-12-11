@@ -197,8 +197,6 @@ The selected [1.25 px hand](closed-fist-vertical-125.svg) and [drag prohibition 
 
 On the 32 px canvas, the four open fingers have circular caps with a face diameter of 2.3965 px. The middle cap is about 0.69 px higher than the ring cap. The little finger leans 9.5° from vertical, with its outer edge tangent to the palm. From the index finger toward the little finger, the three creases end at y = 13.65, 13.46 and 13.93 px after the standard outline adjustment. Each crease uses a 0.161-unit reverse arc in the hand's local coordinates and straight sides tangent to the adjacent caps.
 
-The open hand keeps the little finger's straight outer side down to y = 15.70 px, below the last crease. From there, two cubic Bézier segments form the concave edge of the palm. They share a tangent and curvature at their join. Curvature falls to zero at both ends where the curve meets the straight sides of the finger and wrist.
-
 The three folded fingers on the pointing hand use the same face diameter as its extended index. Their concentric outer caps have a source radius of 1.99707 px. From middle to ring to little finger, the caps descend by 0.8 px per step, with small reverse arcs between them. The little finger's center sits 2.343 px to the right of the ring finger's center.
 
 On both hands the inner edge from the thumb to the wrist follows one cubic Bézier curve. The outer edge follows its normal offset and meets the existing wrist line tangentially.
