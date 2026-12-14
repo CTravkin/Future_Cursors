@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 from loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
 from poise_loader import animation_sources, animation_theme
@@ -26,7 +26,7 @@ from Windows.build import cursor_sizes as windows_cursor_sizes
 ROOT = Path(__file__).resolve().parent
 ARTWORK = ROOT / "Source" / "Artwork"
 PLATFORMS = ("Windows", "Linux", "macOS")
-MAGNIFIER_SAMPLES = 8
+DETAIL_SAMPLES = 8
 SVG_FILL = re.compile(r'''(?<![\w:-])(fill(?:\s*:\s*|\s*=\s*["']))(#[\da-fA-F]{6})(?![\w-])''')
 
 
@@ -247,15 +247,36 @@ def _align_magnifier(path, size, center, plus):
     image.save(path)
 
 
-def _align_poise_text_frames(outputs):
-    # Inkscape antialiases mirrored paths and quarter turns slightly differently.
-    # Reuse one quadrant at native resolution, without scaling or filtering.
+def _text_silhouette(target):
+    # Keep the native coverage of the single outside stroke. Compositing
+    # the inset stroke directly at 1x would darken partially covered edges.
+    tree = ET.parse(target)
+    mark = tree.find(".//*[@id='mark']")
+    mark.remove(mark.find("./*[@id='inner-edge']"))
+    outer = mark.find("./*[@id='outline']")
+    mark.remove(outer)
+    mark.append(outer)
+    path = target.with_stem(f"{target.stem}-silhouette")
+    tree.write(path, encoding="utf-8")
+    return path
+
+
+def _align_poise_text_frames(outputs, silhouettes):
+    # Preserve the original alpha at native size while sampling the new
+    # interior in detail. Reflect one quadrant for matching opposite marks.
     sizes = {size for name, size in outputs if name in ("text.svg", "vertical-text.svg")}
     for size in sizes:
         upright = outputs.get(("text.svg", size))
         sideways = outputs.get(("vertical-text.svg", size))
-        with Image.open(upright or sideways) as source:
-            image = source.convert("RGBA")
+        path = upright or sideways
+        with Image.open(path) as source, Image.open(silhouettes[path]) as mask:
+            image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+            coverage = mask.convert("RGBA")
+            alpha = coverage.getchannel("A")
+            # Keep native RGB too wherever either render has no coverage.
+            overlap = ImageChops.darker(alpha, image.getchannel("A"))
+            image.paste(coverage, mask=overlap.point(lambda a: 0 if a else 255))
+            image.putalpha(alpha)
         if not upright:
             image = image.transpose(Image.Transpose.ROTATE_270)
         _mirror_quadrant(image)
@@ -274,6 +295,7 @@ class InkscapeFrames:
         self.svg_sources = {}
         self.outputs = {}
         magnifiers = {}
+        silhouettes = {}
         commands = []
         for index, (filename, sizes) in enumerate(sorted(plan.items())):
             source_id = f"art-{index}"
@@ -301,20 +323,30 @@ class InkscapeFrames:
             else:
                 shutil.copyfile(source, target)
             render_sources = {target: sorted(sizes)}
+            silhouette = None
             if placements and filename in placements:
                 render_sources = _arrow_render_sources(target, sizes, placements[filename])
             elif outline is not None and filename in ("zoom-in.svg", "zoom-out.svg"):
                 render_sources, magnifiers[filename] = _magnifier_render_sources(target, sizes)
+            elif outline is not None and filename in ("text.svg", "vertical-text.svg"):
+                silhouette = _text_silhouette(target)
+                render_sources[silhouette] = sorted(sizes)
             for render_source, render_sizes in render_sources.items():
                 actions = [f"file-open:{render_source.name}"]
                 for size in render_sizes:
-                    png_name = f"{source_id}-{size}.png"
-                    self.outputs[(filename, size)] = working / png_name
-                    pixels = size * MAGNIFIER_SAMPLES if filename in magnifiers else size
+                    path = working / f"{source_id}-{size}.png"
+                    pixels = size
+                    if render_source == silhouette:
+                        silhouettes[path] = working / f"{source_id}-alpha-{size}.png"
+                        path = silhouettes[path]
+                    else:
+                        self.outputs[(filename, size)] = path
+                        if filename in magnifiers or silhouette is not None:
+                            pixels *= DETAIL_SAMPLES
                     actions.extend((
                         f"export-width:{pixels}",
                         f"export-height:{pixels}",
-                        f"export-filename:{png_name}",
+                        f"export-filename:{path.name}",
                         "export-do",
                     ))
                 actions.append("file-close")
@@ -338,12 +370,13 @@ class InkscapeFrames:
             timeout=420,
         )
         missing = [f"{name} @ {size}px" for (name, size), path in self.outputs.items() if not path.is_file()]
+        missing.extend(path.name for path in silhouettes.values() if not path.is_file())
         if completed.returncode or missing:
             summary = ", ".join(missing[:8])
             raise RuntimeError(f"Inkscape rendering failed ({completed.returncode}); missing: {summary}\n"
                                f"{completed.stderr[-3000:]}")
         if outline is not None:
-            _align_poise_text_frames(self.outputs)
+            _align_poise_text_frames(self.outputs, silhouettes)
             for (name, size), path in self.outputs.items():
                 if name in magnifiers:
                     _align_magnifier(path, size, magnifiers[name], name == "zoom-in.svg")

@@ -123,8 +123,8 @@ when inspecting cursor swaps, and check the full canvas for placement.
 ### Text selection
 
 The F6 pair in [text](../Amber/text.svg) scales each 5 × 6 px mark by 1.25
-to 6.25 × 7.5 px on the 32 px canvas. The default 0.875 px local stroke
-scales to 1.09375 px. The marks span 4–11.5 and 20.5–28 px along the axis.
+to 6.25 × 7.5 px on the 32 px canvas. The marks span 4–11.5 and
+20.5–28 px along the axis.
 The 9 px opening and 24 px span share the hotspot at (16, 16).
 [Vertical text](../Amber/vertical-text.svg) rotates the pair by −90°.
 
@@ -132,9 +132,16 @@ The straight flanks meet the rounded tip and circular back tangentially.
 They retain the arrow's 46.4068° included angle. In local coordinates the
 tip radius on the stroke centerline is 1.24 px and the back radius is
 2.0625 px. After scaling, the clipped accent is 5 px in diameter and reaches
-2.625 px inward from the inner edge of the back outline on the symmetry axis.
+2.84375 px inward from the inner edge of the back outline on the symmetry axis.
 
-Raster exports reflect one quadrant at each native resolution and rotate the
+The outer stroke sits behind the face. The inner stroke uses 60% of the
+outer stroke width and paints over the face and accent. Each contributes
+half its width, so the 1.25× scale gives a net border of
+1.25 × (0.875 + 0.525) / 2 = 0.875 px. The extra 0.21875 px of interior
+comes entirely from the inside of the former border.
+
+Raster exports preserve the native alpha of the outer silhouette and
+sample the interior separately. They reflect one quadrant and rotate the
 result for the other orientation. This keeps opposite edges identical down
 to the antialiasing values. At 32 px, the 9 px geometric opening covers eight
 fully transparent rows and two partially covered tip rows. Both hotspot

@@ -466,8 +466,11 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(original_metadata, narrower_metadata)
                     entry, = json.loads(narrower_metadata)
                     self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), (16, 16))
-                    for root, width in ((original_text, "1"), (text_cursor, "0.875")):
-                        self.assertEqual(root.find(".//*[@id='outline']").get("stroke-width"), width)
+                    for root, width in ((original_text, 1), (text_cursor, 0.875)):
+                        outer = float(root.find(".//*[@id='outline']").get("stroke-width"))
+                        inner = float(root.find(".//*[@id='inner-edge']").get("stroke-width"))
+                        self.assertEqual(outer, width)
+                        self.assertAlmostEqual(1.25 * (outer + inner) / 2, width)
 
     def test_magnifiers_share_the_handle_and_copy_sign(self):
         manifest = build.load_theme()
@@ -517,8 +520,14 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(float(accent.get("cx")), 0)
                     radius = float(accent.get("r"))
                     self.assertEqual(2 * radius * scale, 5)
-                    inner_back = -5.125 + half_stroke
-                    self.assertAlmostEqual((float(accent.get("cy")) + radius - inner_back) * scale, 2.625)
+                    mark = root.find(".//*[@id='mark']")
+                    self.assertEqual([e.get("id") for e in mark], ["outline", None, "accent", "inner-edge"])
+                    outer = float(mark[0].get("stroke-width"))
+                    inner = float(mark[-1].get("stroke-width"))
+                    self.assertAlmostEqual(scale * (outer + inner) / 2, 1)
+                    self.assertEqual(mark[0].get("stroke"), mark[-1].get("stroke"))
+                    inner_back = -5.125 + inner * half_stroke
+                    self.assertAlmostEqual((float(accent.get("cy")) + radius - inner_back) * scale, 2.84375)
                     self.assertEqual(accent.get("clip-path"), "url(#inside)")
                     path = root.find(".//*[@id='shape']").get("d").split()
                     if shape is None:
@@ -588,6 +597,14 @@ class PoiseOutlineTests(unittest.TestCase):
             outline = PoiseOutline(theme["editions"]["poise"]["outline_width"], inkscape,
                                    work / "outline", art / "default.svg")
             render = build.InkscapeFrames(inkscape, art, work / "frames", dict.fromkeys(names, sizes), outline=outline)
+            # Reconstruct the previous single-stroke artwork independently.
+            reference = ET.fromstring(outline.apply((art / names[0]).read_text(encoding="utf-8")))
+            mark = reference.find(".//*[@id='mark']")
+            mark[:] = [mark[1], mark[2], mark[0]]
+            previous = build.InkscapeFrames(
+                inkscape, art, work / "previous", {names[0]: sizes},
+                generated={names[0]: ET.tostring(reference, encoding="unicode")},
+            )
             for n in sizes:
                 with self.subTest(size=n):
                     upright, sideways = (render(art / name, n) for name in names)
@@ -595,6 +612,13 @@ class PoiseOutlineTests(unittest.TestCase):
                     for op in (Image.Transpose.FLIP_LEFT_RIGHT, Image.Transpose.FLIP_TOP_BOTTOM):
                         self.assertEqual(upright.tobytes(), upright.transpose(op).tobytes())
                     alpha = upright.getchannel("A")
+                    prior = previous(art / names[0], n)
+                    quadrant = (0, 0, n // 2, n // 2)
+                    self.assertEqual(alpha.crop(quadrant).tobytes(), prior.getchannel("A").crop(quadrant).tobytes())
+                    diff = ImageChops.difference(upright, prior).crop(quadrant)
+                    self.assertIsNotNone(diff.getbbox(alpha_only=False))
+                    diff.paste((0, 0, 0, 0), mask=alpha.crop(quadrant).point(lambda a: 255 if a else 0))
+                    self.assertIsNone(diff.getbbox(alpha_only=False))
                     self.assertIsNone(alpha.crop((0, n // 2 - 1, n, n // 2 + 1)).getbbox())
                     left, top, right, bottom = alpha.point(lambda a: 255 if a >= 128 else 0).getbbox()
                     self.assertEqual((left + right, top + bottom), (n, n))

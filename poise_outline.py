@@ -163,8 +163,10 @@ class PoiseOutline:
                     element.set("stroke-width", _svg_number(2 * (1 - self.width)))
                 elif mode == "magnifier":
                     self._expand_magnifier(element)
-                elif mode == "centered":
-                    element.set("stroke-width", _svg_number(self.width))
+                elif mode == "text-edge":
+                    # Each stroke supplies one side of the scaled mark's border.
+                    factor = float(element.get("stroke-width"))
+                    element.set("stroke-width", _svg_number(factor * self.width))
                 elif mode is not None:
                     raise ValueError(f"Unknown Poise outline marker: {mode}")
         return ET.tostring(tree, encoding="unicode")

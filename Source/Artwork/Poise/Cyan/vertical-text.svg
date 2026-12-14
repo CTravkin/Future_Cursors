@@ -11,10 +11,12 @@
       <use xlink:href="#shape" />
     </clipPath>
     <g id="mark">
+      <use id="outline" xlink:href="#shape" fill="none" stroke="#181818" stroke-width="1"
+           stroke-linejoin="round" data-poise-outline="text-edge" />
       <use xlink:href="#shape" fill="#f8f7f4" />
       <circle id="accent" cx="0" cy="-4.5875" r="2" fill="#23afc8" clip-path="url(#inside)" />
-      <use id="outline" xlink:href="#shape" fill="none" stroke="#181818" stroke-width="1"
-           stroke-linejoin="round" data-poise-outline="centered" />
+      <use id="inner-edge" xlink:href="#shape" fill="none" stroke="#181818" stroke-width="0.6"
+           stroke-linejoin="round" data-poise-outline="text-edge" />
     </g>
   </defs>
   <g id="text-marks" transform="translate(16 16) rotate(-90)">

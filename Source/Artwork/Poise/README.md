@@ -22,7 +22,7 @@ Windows Location Select and Person Select reuse the pointing hand and its hotspo
 
 The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess.
 
-Both text pointers use two opposed [F6 marks](Drafts/README.md#text-selection) around the center hotspot. Each mark scales its face, accent and centered stroke together by 1.25. At the default outline setting the marks leave a 9 px opening on the 32 px canvas. The horizontal pair is a quarter turn of the vertical pair.
+Both text pointers use two opposed [F6 marks](Drafts/README.md#text-selection) around the center hotspot. The 1.25× artwork scale preserves the enlarged silhouette while the inner edge compensates for scaling. At the default setting, the outline is 0.875 px and the opening is 9 px on the 32 px canvas. The horizontal pair is a quarter turn of the vertical pair.
 
 The arrow and closed hand share the same 13 px prohibition badge centered at (21.75, 22.5625). The ring and rising diagonal use a 2.25 px stroke in #D90813. Both closed hand paths have a circular cutout at the ring centerline radius of 5.375 px. The standalone prohibition cursor scales the symbol to 22 px. In all three contexts the red ring forms the outer edge and both sectors are transparent.
 
