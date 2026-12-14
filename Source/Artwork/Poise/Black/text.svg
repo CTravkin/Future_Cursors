@@ -18,7 +18,7 @@
     </g>
   </defs>
   <g id="text-marks" transform="translate(16 16) rotate(0)">
-    <use xlink:href="#mark" transform="translate(0 -5.4375)" />
-    <use xlink:href="#mark" transform="rotate(180) translate(0 -5.4375)" />
+    <use xlink:href="#mark" transform="translate(0 -5.046875) scale(1.25)" />
+    <use xlink:href="#mark" transform="rotate(180) translate(0 -5.046875) scale(1.25)" />
   </g>
 </svg>

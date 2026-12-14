@@ -463,6 +463,10 @@ class PoiseOutlineTests(unittest.TestCase):
     def test_text_marks_share_the_tangent_profile_and_center(self):
         manifest = build.load_theme()
         shape = None
+        scale = 1.25
+        half_stroke = manifest["editions"]["poise"]["outline_width"] / 2
+        offset = 9 / 2 + scale * half_stroke
+        placement = f"translate(0 -{offset}) scale({scale})"
         for base in ("Amber", "Black", "Cyan", "Dark"):
             config = build.edition_theme(manifest, "poise", base)
             for role, angle in (("text", 0), ("vertical-text", -90)):
@@ -471,9 +475,13 @@ class PoiseOutlineTests(unittest.TestCase):
                     marks = root.find(".//*[@id='text-marks']")
                     self.assertEqual(marks.get("transform"), f"translate(16 16) rotate({angle})")
                     self.assertEqual([m.get("transform") for m in marks],
-                                     ["translate(0 -5.4375)", "rotate(180) translate(0 -5.4375)"])
+                                     [placement, f"rotate(180) {placement}"])
                     accent = root.find(".//*[@id='accent']")
-                    self.assertEqual([float(accent.get(k)) for k in ("cx", "cy", "r")], [0, -4.5875, 2])
+                    self.assertEqual(float(accent.get("cx")), 0)
+                    radius = float(accent.get("r"))
+                    self.assertEqual(2 * radius * scale, 5)
+                    inner_back = -5.125 + half_stroke
+                    self.assertAlmostEqual((float(accent.get("cy")) + radius - inner_back) * scale, 2.625)
                     self.assertEqual(accent.get("clip-path"), "url(#inside)")
                     path = root.find(".//*[@id='shape']").get("d").split()
                     if shape is None:
@@ -522,12 +530,15 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertIsNone(alpha.crop((0, n // 2 - 1, n, n // 2 + 1)).getbbox())
                     left, top, right, bottom = alpha.point(lambda a: 255 if a >= 128 else 0).getbbox()
                     self.assertEqual((left + right, top + bottom), (n, n))
-                    self.assertLessEqual(abs(top - 5 * n / 32), 0.5)
+                    self.assertLessEqual(abs(top - 4 * n / 32), 0.5)
+                    self.assertLessEqual(abs(right - left - 6.25 * n / 32), 1)
                     tip = alpha.crop((0, 0, n, n // 2)).point(lambda a: 255 if a >= 128 else 0).getbbox()[3]
-                    self.assertLessEqual(abs(tip - 11 * n / 32), 0.5)
-                    # At 32 px the circular edge slightly overlaps both center pixels.
-                    accent = upright.getpixel((n // 2, int(6.875 * n / 32)))
+                    self.assertLessEqual(abs(tip - 11.5 * n / 32), 0.5)
+                    # Both tips partially cover the pixels bordering the 9 px opening.
+                    if n == 32:
+                        self.assertTrue(0 < alpha.getpixel((16, 11)) < 128)
+                        self.assertIsNone(alpha.crop((0, 12, 32, 20)).getbbox())
+                    accent = upright.getpixel((n // 2, int(6.4 * n / 32)))
                     self.assertEqual(accent[3], 255)
-                    expected = (244, 177, 1) if n == 32 else (255, 185, 0)
-                    for actual, channel in zip(accent[:3], expected):
+                    for actual, channel in zip(accent[:3], (255, 185, 0)):
                         self.assertAlmostEqual(actual, channel, delta=3)
