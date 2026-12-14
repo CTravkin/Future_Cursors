@@ -10,9 +10,7 @@ SVG = "{http://www.w3.org/2000/svg}"
 OUTLINE = "data-poise-outline"
 CROSS = "data-poise-cross"
 FACE_WIDTH = "data-poise-face-width"
-STEM = "data-poise-stem"
-AUTHORING_ATTRIBUTES = re.compile(r'''\s+data-poise-(?:outline|cross|face-width|stem)=(?:"[^"]*"|'[^']*')''')
-PATH_NUMBER = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
+AUTHORING_ATTRIBUTES = re.compile(r'''\s+data-poise-(?:outline|cross|face-width)=(?:"[^"]*"|'[^']*')''')
 GEOMETRY_ATTRIBUTES = {"d", "x", "y", "width", "height", "rx", "ry"}
 
 
@@ -146,28 +144,6 @@ class PoiseOutline:
         )
         element.set("d", "M " + " L ".join(f"{_svg_number(x)} {_svg_number(y)}" for x, y in points) + " Z")
 
-    def _resize_stem(self, element):
-        axis, pivot, *bounds = element.attrib.pop(STEM).split()
-        if axis not in {"x", "y"}:
-            raise ValueError(f"Unknown Poise stem axis: {axis}")
-        center = float(pivot)
-        if bounds:
-            # The I-beam endcaps share a path with the stem. Move only the
-            # explicitly marked absolute coordinates of the stem's sides.
-            path = element.attrib["d"]
-            if not set(bounds) <= set(PATH_NUMBER.findall(path)):
-                raise ValueError(f"Poise stem bounds are missing from {element.get('id', element.tag)}")
-            positions = {bound: _svg_number(center + (float(bound) - center) * self.width) for bound in bounds}
-            element.set("d", PATH_NUMBER.sub(lambda match: positions.get(match[0], match[0]), path))
-            return
-
-        # The dark stem has its own paths, so the endcaps stay outside this transform.
-        before = f"{_svg_number(center)} 0" if axis == "x" else f"0 {_svg_number(center)}"
-        after = f"{_svg_number(-center)} 0" if axis == "x" else f"0 {_svg_number(-center)}"
-        scale = f"{_svg_number(self.width)} 1" if axis == "x" else f"1 {_svg_number(self.width)}"
-        transform = f"translate({before}) scale({scale}) translate({after})"
-        element.set("transform", f"{element.get('transform', '')} {transform}".strip())
-
     def apply(self, svg):
         if OUTLINE not in svg:
             return svg
@@ -192,8 +168,8 @@ class PoiseOutline:
                     element.set("height", _svg_number(self.width))
                 elif mode == "cross":
                     self._resize_cross(element)
-                elif mode == "stem":
-                    self._resize_stem(element)
+                elif mode == "centered":
+                    element.set("stroke-width", _svg_number(self.width))
                 elif mode is not None:
                     raise ValueError(f"Unknown Poise outline marker: {mode}")
         return ET.tostring(tree, encoding="unicode")

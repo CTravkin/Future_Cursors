@@ -18,7 +18,9 @@ The plain pointing hand, open palm and fist have a theme-colored sector at the w
 
 Windows Location Select and Person Select reuse the pointing hand and its hotspot, with the 13 px badge centered at (21.75, 22.5625). Location Select adapts the [Fluent Location 16 Filled icon](https://github.com/microsoft/fluentui-system-icons/blob/main/assets/Location/SVG/ic_fluent_location_16_filled.svg) by enlarging the cutout. The Windows package includes the [Microsoft MIT license](Fluent-MIT.txt).
 
-The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess. Each text-cursor stem has three equal bands that follow the setting. The endcaps determine the overall dimensions and stay fixed when the stem narrows.
+The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess.
+
+Both text pointers use two opposed [F6 marks](Drafts/README.md#text-selection) around the center hotspot. Their outline follows the width setting as a centered stroke. At the default width the marks leave a 10 px opening on the 32 px canvas. The horizontal pair is a quarter turn of the vertical pair.
 
 The arrow and closed hand share the same 13 px prohibition badge centered at (21.75, 22.5625). The ring and rising diagonal use a 2.25 px stroke in #D90813. Both closed hand paths have a circular cutout at the ring centerline radius of 5.375 px. The standalone prohibition cursor scales the symbol to 22 px. In all three contexts the red ring forms the outer edge and both sectors are transparent.
 

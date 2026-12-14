@@ -192,6 +192,28 @@ def _arrow_render_sources(target, sizes, placement):
     return sources
 
 
+def _align_poise_text_frames(outputs):
+    # Inkscape antialiases mirrored paths and quarter turns slightly differently.
+    # Reuse one quadrant at native resolution, without scaling or filtering.
+    sizes = {size for name, size in outputs if name in ("text.svg", "vertical-text.svg")}
+    for size in sizes:
+        upright = outputs.get(("text.svg", size))
+        sideways = outputs.get(("vertical-text.svg", size))
+        with Image.open(upright or sideways) as source:
+            image = source.convert("RGBA")
+        if not upright:
+            image = image.transpose(Image.Transpose.ROTATE_270)
+        half = size // 2
+        quarter = image.crop((0, 0, half, half))
+        image.paste(quarter.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
+        top = image.crop((0, 0, size, half))
+        image.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - half))
+        if upright:
+            image.save(upright)
+        if sideways:
+            image.transpose(Image.Transpose.ROTATE_90).save(sideways)
+
+
 class InkscapeFrames:
     def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None, outline=None,
                  placements=None, generated=None):
@@ -265,6 +287,8 @@ class InkscapeFrames:
             summary = ", ".join(missing[:8])
             raise RuntimeError(f"Inkscape rendering failed ({completed.returncode}); missing: {summary}\n"
                                f"{completed.stderr[-3000:]}")
+        if outline is not None:
+            _align_poise_text_frames(self.outputs)
 
     def __call__(self, svg, size):
         with Image.open(self.outputs[(svg.name, size)]) as frame:

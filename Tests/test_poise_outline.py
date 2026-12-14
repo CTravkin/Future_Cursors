@@ -450,15 +450,84 @@ class PoiseOutlineTests(unittest.TestCase):
             self.assertEqual(narrower_edge.get("stroke-width"), "0.25")
             self.assertEqual(original_edge.get("d"), narrower_edge.get("d"))
 
-            for role, outer_edge, inner_edge, hotspot in (
-                ("text", "L 272.1875 166.5 L 272.1875 176.5", "H 273.9375 V 177.5", (16.375, 16)),
-                ("vertical-text", "L 302 170.8125 L 313 170.8125", "V 169.9375 H 314", (16, 16.375)),
-            ):
+            for role in ("text", "vertical-text"):
                 with self.subTest(role=role):
-                    _, original_metadata = cursor(1, role)
+                    original_text, original_metadata = cursor(1, role)
                     text_cursor, narrower_metadata = cursor(0.875, role)
                     self.assertEqual(original_metadata, narrower_metadata)
                     entry, = json.loads(narrower_metadata)
-                    self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), hotspot)
-                    self.assertIn(outer_edge, text_cursor.find(".//*[@id='outline']").get("d"))
-                    self.assertIn(inner_edge, text_cursor.find(".//*[@id='face']").get("d"))
+                    self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), (16, 16))
+                    for root, width in ((original_text, "1"), (text_cursor, "0.875")):
+                        self.assertEqual(root.find(".//*[@id='outline']").get("stroke-width"), width)
+
+    def test_text_marks_share_the_tangent_profile_and_center(self):
+        manifest = build.load_theme()
+        shape = None
+        for base in ("Amber", "Black", "Cyan", "Dark"):
+            config = build.edition_theme(manifest, "poise", base)
+            for role, angle in (("text", 0), ("vertical-text", -90)):
+                root = ET.parse(build.ARTWORK / "Poise" / base / f"{role}.svg")
+                with self.subTest(base=base, role=role):
+                    marks = root.find(".//*[@id='text-marks']")
+                    self.assertEqual(marks.get("transform"), f"translate(16 16) rotate({angle})")
+                    self.assertEqual([m.get("transform") for m in marks],
+                                     ["translate(0 -5.4375)", "rotate(180) translate(0 -5.4375)"])
+                    accent = root.find(".//*[@id='accent']")
+                    self.assertEqual([float(accent.get(k)) for k in ("cx", "cy", "r")], [0, -4.5875, 2])
+                    self.assertEqual(accent.get("clip-path"), "url(#inside)")
+                    path = root.find(".//*[@id='shape']").get("d").split()
+                    if shape is None:
+                        shape = path
+                    self.assertEqual(path, shape)
+                    self.assertEqual(config["cursors"][role]["hotspot_32"], [16, 16])
+                    sizes = config["windows"]["static_sizes"]
+                    self.assertEqual(cursor_hotspots(config, role, sizes), [(n // 2, n // 2) for n in sizes])
+
+        self.assertEqual(shape[:4], ["M", "0", "0", "C"])
+        self.assertEqual(shape[10], "L")
+        self.assertEqual(shape[13:19], ["A", "2.0625", "2.0625", "0", "1", "0"])
+        self.assertEqual(shape[21], "L")
+        self.assertEqual(shape[24], "C")
+        control, start, end = (complex(*map(float, shape[i:i+2])) for i in (6, 8, 11))
+        flank = end - start
+        self.assertAlmostEqual(math.degrees(math.atan2(flank.real, -flank.imag)), 23.203402062)
+        self.assertAlmostEqual((flank / (start - control)).imag, 0)
+        spoke = end + 3.0625j
+        self.assertAlmostEqual(abs(spoke), 2.0625)
+        self.assertAlmostEqual((flank / spoke).real, 0)
+        for right, left in ((4, 27), (6, 25), (8, 22), (11, 19)):
+            self.assertEqual(float(shape[right]), -float(shape[left]))
+            self.assertEqual(shape[right + 1], shape[left + 1])
+
+    def test_text_rasters_are_pixel_symmetric_at_all_native_sizes(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for text raster verification")
+        theme = build.load_theme()
+        sizes = sorted(set(theme["windows"]["static_sizes"] + theme["pixel_sizes"] + theme["macos"]["pixel_sizes"]))
+        names = ("text.svg", "vertical-text.svg")
+        art = build.ARTWORK / "Poise" / "Amber"
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            outline = PoiseOutline(theme["editions"]["poise"]["outline_width"], inkscape,
+                                   work / "outline", art / "default.svg")
+            render = build.InkscapeFrames(inkscape, art, work / "frames", dict.fromkeys(names, sizes), outline=outline)
+            for n in sizes:
+                with self.subTest(size=n):
+                    upright, sideways = (render(art / name, n) for name in names)
+                    self.assertEqual(upright.transpose(Image.Transpose.ROTATE_90).tobytes(), sideways.tobytes())
+                    for op in (Image.Transpose.FLIP_LEFT_RIGHT, Image.Transpose.FLIP_TOP_BOTTOM):
+                        self.assertEqual(upright.tobytes(), upright.transpose(op).tobytes())
+                    alpha = upright.getchannel("A")
+                    self.assertIsNone(alpha.crop((0, n // 2 - 1, n, n // 2 + 1)).getbbox())
+                    left, top, right, bottom = alpha.point(lambda a: 255 if a >= 128 else 0).getbbox()
+                    self.assertEqual((left + right, top + bottom), (n, n))
+                    self.assertLessEqual(abs(top - 5 * n / 32), 0.5)
+                    tip = alpha.crop((0, 0, n, n // 2)).point(lambda a: 255 if a >= 128 else 0).getbbox()[3]
+                    self.assertLessEqual(abs(tip - 11 * n / 32), 0.5)
+                    # At 32 px the circular edge slightly overlaps both center pixels.
+                    accent = upright.getpixel((n // 2, int(6.875 * n / 32)))
+                    self.assertEqual(accent[3], 255)
+                    expected = (244, 177, 1) if n == 32 else (255, 185, 0)
+                    for actual, channel in zip(accent[:3], expected):
+                        self.assertAlmostEqual(actual, channel, delta=3)

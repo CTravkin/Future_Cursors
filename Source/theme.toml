@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.10.1"
-build = 54
+version = "1.11.0"
+build = 55
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -133,11 +133,11 @@ pointer = [13.342, 8]
 progress = [6.125, 4.75]
 "right-arrow" = [22.25, 16]
 right_ptr = [25.875, 4.75]
-text = [16.375, 16]
+text = [16, 16]
 top_left_corner = [5, 5]
 top_right_corner = [27, 5]
 "up-arrow" = [16, 9.75]
-"vertical-text" = [16, 16.375]
+"vertical-text" = [16, 16]
 "zoom-in" = [14, 13.5]
 "zoom-out" = [14, 13.5]
 

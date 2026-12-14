@@ -109,10 +109,7 @@ when inspecting cursor swaps, and check the full canvas for placement.
 - Align the central resize dots and scroll center to (16, 16). For the diagonal
   resize cursors, each head moves outward by 0.625 px on both axes to preserve
   a visible gap around the dot.
-- Keep each text hotspot on its insertion axis. At 32 px the axis is 0.375 px
-  toward the center of the next pixel to concentrate the 0.875 px strip in one
-  pixel. The upright I-beam's endcaps sit at y = 8 and 24, giving raster-aligned
-  edges at 32 and 48 px with the insertion point still at (16.375, 16).
+- Keep both text hotspots at (16, 16), midway between the two [text marks](#text-selection).
 - Align the resize bar to the edge it controls. The corner cursors use
   x = 5 or 27 and y = 5 or 27, one pixel inside the outer corner.
 - Balance the painted bounds of the hand and tool cursors. Use the fingertip,
@@ -122,6 +119,23 @@ when inspecting cursor swaps, and check the full canvas for placement.
   and outer diameter of 13 px. The hand uses the same placement as
   `dnd-move`. Both hand paths have a circular cutout at the ring centerline
   so the two open sectors show the background throughout the overlap.
+
+### Text selection
+
+The F6 pair in [text](../Amber/text.svg) uses two 5 × 6 px marks on the 32 px
+canvas. At the default 0.875 px stroke their outer bounds along the axis are
+5–11 and 21–27 px. The 10 px opening and 22 px span share the center hotspot.
+[Vertical text](../Amber/vertical-text.svg) rotates the pair by −90°.
+
+The straight flanks meet the rounded tip and circular back tangentially.
+They retain the arrow's 46.4068° included angle and 1.24 px tip radius on
+the stroke centerline. The back radius is 2.0625 px. The clipped accent has
+a 2 px radius and reaches 2.1 px inward from the inner edge of the back
+outline on the symmetry axis.
+
+Raster exports reflect one quadrant at each native resolution and rotate the
+result for the other orientation. This keeps opposite edges identical down
+to the antialiasing values. Both hotspot coordinates are half the canvas size.
 
 ### Closed hand finger heights
 
