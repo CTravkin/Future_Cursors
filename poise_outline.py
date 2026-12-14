@@ -154,7 +154,7 @@ class PoiseOutline:
         # Parallel offsets of the two straight flanks and concentric arcs.
         # The lead cut stays 2.8 px from the apex even for a thinner border.
         sine, cosine = math.sin(math.pi / 8), math.cos(math.pi / 8)
-        tip, shoulder, end = 0.85, 1.7, 25.96
+        tip, shoulder, end = 0.85, 1.7, 25
         join = tip + ((2.5 - shoulder) * cosine + shoulder - tip) / sine
         height = ((2.8 - tip) * sine + tip - self.width) / cosine
         r, half = shoulder - self.width, 2.5 - self.width

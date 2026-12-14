@@ -149,20 +149,22 @@ coordinates are half the canvas size.
 
 ### Pencil
 
-The [pencil](../Amber/pencil.svg) measures 28.46 × 5 px along its local
+The [pencil](../Amber/pencil.svg) measures 27.5 × 5 px along its local
 axes. Its 45° sharpening angle meets a 0.85 px tip arc and two tangent
 1.7 px shoulders. The lead ends 2.8 px from the apex. The body ends in
-a semicircle of radius 2.5 px centered 25.96 px from the apex.
+a semicircle of radius 2.5 px centered 25 px from the apex.
 
 The 7 px accent circle uses a depth of 3.4 px from the inner end and a
 transverse offset of +0.9 px. Rotate the center by −75° about the end
 center in pencil coordinates. The inner fill clips the circle.
 
 Rotate the pencil by −45° and center its painted bounds, accounting for
-the different radii at the two ends. The apex is at (5.69623, 26.30377)
-and the center of the tip arc is at (6.29727, 25.70273). The latter is
+the different radii at the two ends. The apex is at (6.03564, 25.96436)
+and the center of the tip arc is at (6.63669, 25.36331). The latter is
 the scalable hotspot. At 32 px it falls in pixel (6, 25). The raster
 hotspots lie on the same diagonal as the pencil axis at every size.
+The same geometry at every size keeps the two pixels immediately left
+of and below the 32 px hotspot at about 15% opacity.
 
 ### Magnifiers
 

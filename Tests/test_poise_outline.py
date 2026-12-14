@@ -455,7 +455,7 @@ class PoiseOutlineTests(unittest.TestCase):
             for width in (1, 0.875):
                 pencil, metadata = cursor(width, "pencil")
                 entry, = json.loads(metadata)
-                tip = 16 - ((28.46 - 2.5 - 0.85) / math.sqrt(2) + 2.5 - 0.85) / 2
+                tip = 16 - ((27.5 - 2.5 - 0.85) / math.sqrt(2) + 2.5 - 0.85) / 2
                 self.assertAlmostEqual(entry["hotspot_x"], tip)
                 self.assertAlmostEqual(entry["hotspot_y"], 32 - tip)
                 face = pencil.find(".//*[@id='face']").get("d")
@@ -463,7 +463,7 @@ class PoiseOutlineTests(unittest.TestCase):
                 accent = pencil.find(".//*[@id='accent']")
                 self.assertEqual(accent.get("clip-path"), "url(#inside)")
                 self.assertEqual(float(accent.get("r")), 7)
-                u = float(accent.get("cx")) - 25.96
+                u = float(accent.get("cx")) - 25
                 v = float(accent.get("cy"))
                 angle = math.radians(-75)
                 self.assertAlmostEqual(u * math.cos(angle) + v * math.sin(angle), 2.5 - width + 7 - 3.4)
@@ -602,9 +602,14 @@ class PoiseOutlineTests(unittest.TestCase):
                             self.assertGreater(min(left, top), 0)
                     x, y = cursor_hotspots(theme, "pencil", [n])[0]
                     self.assertEqual(x + y, n - 1)
-                    self.assertEqual(x, math.floor(6.2972743622 * n / 32))
+                    self.assertEqual(x, math.floor(6.6366856172 * n / 32))
                     self.assertGreaterEqual(pencil.getpixel((x, y))[3], 240)
                     self.assertLess(pencil.getpixel((x, y))[0], 32)
+                    if n == 32:
+                        # A pair of half-covered pixels makes the tip look forked.
+                        for neighbor in ((x - 1, y), (x, y + 1)):
+                            self.assertLessEqual(pencil.getpixel(neighbor)[3], 45)
+                        self.assertEqual(pencil.getpixel((x - 1, y + 1))[3], 0)
                     center = (16 - (15 / math.sqrt(2) + 2.5 - 8) / 2) * n / 32
                     if n in theme["pixel_sizes"]:
                         index = theme["pixel_sizes"].index(n)
