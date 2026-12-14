@@ -10,7 +10,9 @@ The main, centered and mirrored arrows share the same body outline and solid cir
 
 The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horizontally on the 32 px canvas. The mirrored arrow shifts in the opposite direction. At each raster size the arrow follows the displacement of the rounded hotspot. The prepared scalable SVG retains the authored displacement and fractional hotspot. Badges and the independently positioned progress spinner stay anchored to the canvas.
 
-For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The pencil and color picker expand only the exterior subpath of the inner fill, preserving their cutouts.
+For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The color picker expands only the exterior subpath of the inner fill, preserving its cutouts.
+
+The [pencil](Drafts/README.md#pencil) shares the magnifier handle's width and round end. The outline setting offsets the straight sides and circular shoulders inside the silhouette. The lead stays 2.8 px long. The pencil and both magnifiers have centered painted bounds. Their raster hotspots select the pixels containing the centers of the rounded tip and lens respectively.
 
 The [magnifiers](Drafts/README.md#magnifiers) share a 16 px lens and a straight handle. The circular accent is rotated 45° clockwise around the center of the rounded end. The outline setting changes the lens and handle together while preserving the accent angle and depth. Both signs retain the copy badge's 1.5 px stroke and round ends.
 

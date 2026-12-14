@@ -90,11 +90,14 @@ def edition_theme(theme, edition, artwork=None, *, platform=None):
     for role, (x, y) in hotspots.items():
         shift = arrow_shifts.get(role, 0)
         point = [x + shift, y]
+        quantize = int if role in settings.get("pixel_center_roles", ()) else round
         cursors[role] = {
             **cursors[role],
             "hotspot_32": point,
-            "hotspots": [[round(coord * size / 32) for coord in point] for size in theme["pixel_sizes"]],
+            "hotspots": [[quantize(coord * size / 32) for coord in point] for size in theme["pixel_sizes"]],
         }
+        if quantize is int:
+            cursors[role]["pixel_center"] = True
         if shift:
             cursors[role]["authored_hotspot_x_32"] = x
     if platform in (None, "Windows") and (role_artwork := theme["windows"].get("role_artwork")):
@@ -204,9 +207,13 @@ class _Magnifier(NamedTuple):
     radius: float
 
 
+def _lens_position(center, size):
+    # At 32 px the last handle pixel has alpha 126. Shift by 1/64 px to
+    # balance both margins at alpha 128 without changing the hotspot pixel.
+    return center + 1 / 64 if size == 32 else center
+
+
 def _magnifier_render_sources(target, sizes):
-    # Xcursor uses integer hotspots. Snap the entire lens before rasterizing,
-    # leaving the scalable SVG at its authored coordinates.
     tree = ET.parse(target)
     group = tree.find("./*[@id='magnifier']")
     x, y = map(float, group.get("transform").removeprefix("translate(").removesuffix(")").split())
@@ -222,8 +229,7 @@ def _magnifier_render_sources(target, sizes):
                           *(float(accent.get(k)) for k in ("cx", "cy", "r")))
     placements = {}
     for size in sorted(sizes):
-        density = size / 32
-        placements.setdefault(round(x * density) / density, []).append(size)
+        placements.setdefault(_lens_position(x, size), []).append(size)
     sources = {}
     bodies = {}
     for offset, group_sizes in placements.items():
@@ -251,25 +257,21 @@ def _mirror_quadrant(image):
 
 
 def _align_magnifier(path, body, size, geometry, plus):
-    # Mirror the handle and lens across their 45-degree axis. Only the plus
-    # shares this symmetry. Both signs also have two perpendicular axes.
+    # Mirror the lens and handle across the diagonal. Keep the sign at the
+    # fractional lens center rather than rounding it to a quadrant boundary.
     with Image.open(body) as source:
         # Average coverage in premultiplied alpha. Rendering directly at 1x
         # blends the face into the accent twice along the shared clip edge.
         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
-    c = round(geometry.center * size / 32)
-    r = math.ceil(4.1 * size / 32)  # 3.35 px arm and a 0.75 px round cap.
+    c = _lens_position(geometry.center, size) * size / 32
+    r = 4.1 * size / 32
     mask = Image.new("1", image.size)
     draw = ImageDraw.Draw(mask)
-    # Keep the left arm as the reference for both signs before reflecting
-    # their upper-left quadrant. This also makes the horizontal bars identical.
     draw.polygon([(0, 0), (size, 0), (size, size)], fill=1)
     if not plus:
-        draw.rectangle((c - r, c - r, c + r - 1, c + r - 1), fill=0)
+        lo, hi = math.floor(c - r), math.ceil(c + r) - 1
+        draw.rectangle((lo, lo, hi, hi), fill=0)
     image.paste(image.transpose(Image.Transpose.TRANSPOSE), mask=mask)
-    sign = image.crop((c - r, c - r, c + r, c + r))
-    _mirror_quadrant(sign)
-    image.paste(sign, (c - r, c - r))
     # Keep the colored render only where pixels can touch both the accent
     # circle and its handle clip. Include half a pixel diagonal for coverage.
     with Image.open(path) as source:
@@ -277,8 +279,8 @@ def _align_magnifier(path, body, size, geometry, plus):
     colored.putalpha(image.getchannel("A"))
     coverage = Image.new("1", image.size)
     unit = 32 / size / math.sqrt(2)
-    for y in range(c, size):
-        for x in range(c, size):
+    for y in range(int(c), size):
+        for x in range(int(c), size):
             u = (x + y + 1 - 2 * c) * unit
             v = (y - x) * unit
             if (math.hypot(u - geometry.accent_x, v - geometry.accent_y) <= geometry.radius + unit
@@ -389,7 +391,8 @@ class InkscapeFrames:
                         path = silhouettes[path]
                     else:
                         self.outputs[(filename, size)] = path
-                        if filename in magnifiers or silhouette is not None:
+                        if (filename in magnifiers or silhouette is not None
+                                or (outline is not None and filename == "pencil.svg")):
                             pixels *= DETAIL_SAMPLES
                     actions.extend((
                         f"export-width:{pixels}",
@@ -429,6 +432,10 @@ class InkscapeFrames:
             for (name, size), path in self.outputs.items():
                 if name in magnifiers:
                     _align_magnifier(path, bodies[path], size, magnifiers[name], name == "zoom-in.svg")
+                elif name == "pencil.svg":
+                    with Image.open(path) as source:
+                        image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+                    image.save(path)
 
     def __call__(self, svg, size):
         with Image.open(self.outputs[(svg.name, size)]) as frame:

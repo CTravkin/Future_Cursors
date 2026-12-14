@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.12.2"
-build = 59
+version = "1.13.0"
+build = 60
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -64,6 +64,8 @@ name = "Poise"
 author = "Constantine Travkin"
 artwork_base = "Poise"
 outline_width = 0.875
+# Select the pixel containing the center of the tip or lens.
+pixel_center_roles = ["pencil", "zoom-in", "zoom-out"]
 
 [editions.poise.windows.additional_animation_sizes]
 # These frames keep the Arrow hotspot at the intermediate Windows sizes too.
@@ -127,7 +129,7 @@ draft = [8.28125, 24]
 help = [6.125, 4.75]
 "left-arrow" = [9.75, 16]
 "no-drop" = [6.125, 4.75]
-pencil = [6.25, 26]
+pencil = [6.2972743622, 25.7027256378]
 openhand = [16, 16]
 pointer = [13.342, 8]
 progress = [6.125, 4.75]
@@ -138,8 +140,8 @@ top_left_corner = [5, 5]
 top_right_corner = [27, 5]
 "up-arrow" = [16, 9.75]
 "vertical-text" = [16, 16]
-"zoom-in" = [14, 14]
-"zoom-out" = [14, 14]
+"zoom-in" = [13.4466991411, 13.4466991411]
+"zoom-out" = [13.4466991411, 13.4466991411]
 
 # Keep variant IDs stable so imports in Mousecape retain their identity.
 [[variants]]

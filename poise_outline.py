@@ -150,6 +150,27 @@ class PoiseOutline:
         accent.set("cx", _svg_number(end + dx * scale))
         accent.set("cy", _svg_number(dy * scale))
 
+    def _expand_pencil(self, group, face):
+        # Parallel offsets of the two straight flanks and concentric arcs.
+        # The lead cut stays 2.8 px from the apex even for a thinner border.
+        sine, cosine = math.sin(math.pi / 8), math.cos(math.pi / 8)
+        tip, shoulder, end = 0.85, 1.7, 25.96
+        join = tip + ((2.5 - shoulder) * cosine + shoulder - tip) / sine
+        height = ((2.8 - tip) * sine + tip - self.width) / cosine
+        r, half = shoulder - self.width, 2.5 - self.width
+        x, y = join - r * sine, 2.5 - shoulder + r * cosine
+        face.set("d", (
+            f"M 2.8 {-height:.11f} L {x:.11f} {-y:.11f} A {r} {r} 0 0 1 {join:.11f} {-half} "
+            f"L {end} {-half} A {half} {half} 0 0 1 {end} {half} "
+            f"L {join:.11f} {half} A {r} {r} 0 0 1 {x:.11f} {y:.11f} L 2.8 {height:.11f} Z"
+        ))
+        # Preserve the 3.4 px insertion and 0.9 px transverse offset at -75°.
+        accent = group.find("./*[@id='accent']")
+        angle = math.radians(-75)
+        distance = half + float(accent.get("r")) - 3.4
+        accent.set("cx", _svg_number(end + distance * math.cos(angle) - 0.9 * math.sin(angle)))
+        accent.set("cy", _svg_number(distance * math.sin(angle) + 0.9 * math.cos(angle)))
+
     def apply(self, svg):
         if OUTLINE not in svg:
             return svg
@@ -171,6 +192,8 @@ class PoiseOutline:
                     element.set("stroke-width", _svg_number(2 * (1 - self.width)))
                 elif mode == "magnifier":
                     self._expand_magnifier(element)
+                elif mode == "pencil":
+                    self._expand_pencil(parent, element)
                 elif mode == "text-edge":
                     # Each stroke supplies one side of the scaled mark's border.
                     factor = float(element.get("stroke-width"))

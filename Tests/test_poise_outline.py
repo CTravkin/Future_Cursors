@@ -416,7 +416,8 @@ class PoiseOutlineTests(unittest.TestCase):
                 for width in (1, 0.875):
                     zoom, metadata = cursor(width, role)
                     entry, = json.loads(metadata)
-                    self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), (14, 14))
+                    for key in ("hotspot_x", "hotspot_y"):
+                        self.assertAlmostEqual(entry[key], 16 - (15 / math.sqrt(2) + 2.5 - 8) / 2)
                     self.assertEqual(float(zoom.find(".//*[@id='lens']").get("r")), 8 - width)
                     handle = zoom.find(".//*[@id='handle']")
                     self.assertEqual(float(handle.get("width")), 17.5 - width)
@@ -441,17 +442,32 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(face.get("d"), original_face.get("d"))
                     self.assertIn(f"stroke-width:{expansion}", face.get("style", ""))
 
-            for role in ("pencil", "color-picker"):
-                with self.subTest(role=role):
-                    original_tool, _ = cursor(1, role)
-                    narrower_tool, _ = cursor(0.875, role)
-                    face = narrower_tool.find(".//*[@id='face']")
-                    self.assertEqual(face.attrib, original_tool.find(".//*[@id='face']").attrib)
-                    siblings = next(list(parent) for parent in narrower_tool.iter() if face in list(parent))
-                    expanded_edge = siblings[siblings.index(face) + 1]
-                    self.assertEqual(expanded_edge.get("fill"), "none")
-                    self.assertEqual(expanded_edge.get("stroke-width"), "0.25")
-                    self.assertEqual(expanded_edge.get("d"), face.attrib["d"].split("z", 1)[0] + "z")
+            original_tool, _ = cursor(1, "color-picker")
+            narrower_tool, _ = cursor(0.875, "color-picker")
+            face = narrower_tool.find(".//*[@id='face']")
+            self.assertEqual(face.attrib, original_tool.find(".//*[@id='face']").attrib)
+            siblings = next(list(parent) for parent in narrower_tool.iter() if face in list(parent))
+            expanded_edge = siblings[siblings.index(face) + 1]
+            self.assertEqual(expanded_edge.get("fill"), "none")
+            self.assertEqual(expanded_edge.get("stroke-width"), "0.25")
+            self.assertEqual(expanded_edge.get("d"), face.attrib["d"].split("z", 1)[0] + "z")
+
+            for width in (1, 0.875):
+                pencil, metadata = cursor(width, "pencil")
+                entry, = json.loads(metadata)
+                tip = 16 - ((28.46 - 2.5 - 0.85) / math.sqrt(2) + 2.5 - 0.85) / 2
+                self.assertAlmostEqual(entry["hotspot_x"], tip)
+                self.assertAlmostEqual(entry["hotspot_y"], 32 - tip)
+                face = pencil.find(".//*[@id='face']").get("d")
+                self.assertIn(f"A {2.5-width} {2.5-width} ", face)
+                accent = pencil.find(".//*[@id='accent']")
+                self.assertEqual(accent.get("clip-path"), "url(#inside)")
+                self.assertEqual(float(accent.get("r")), 7)
+                u = float(accent.get("cx")) - 25.96
+                v = float(accent.get("cy"))
+                angle = math.radians(-75)
+                self.assertAlmostEqual(u * math.cos(angle) + v * math.sin(angle), 2.5 - width + 7 - 3.4)
+                self.assertAlmostEqual(v * math.cos(angle) - u * math.sin(angle), 0.9)
 
             original_pen, original_metadata = cursor(1, "draft")
             narrower_pen, narrower_metadata = cursor(0.875, "draft")
@@ -488,7 +504,8 @@ class PoiseOutlineTests(unittest.TestCase):
             for role, sign in (("zoom-in", "plus"), ("zoom-out", "minus")):
                 with self.subTest(base=base, role=role):
                     group = ET.parse(art / f"{role}.svg").find("./*[@id='magnifier']")
-                    self.assertEqual(group.get("transform"), "translate(14 14)")
+                    center = 16 - (15 / math.sqrt(2) + 2.5 - 8) / 2
+                    self.assertEqual(group.get("transform"), f"translate({center:.11f} {center:.11f})")
                     self.assertEqual(group[0].get("transform"), "rotate(45)")
                     if handle is None:
                         handle = ET.tostring(group[0])
@@ -506,7 +523,8 @@ class PoiseOutlineTests(unittest.TestCase):
                         self.assertEqual(symbol.get(attr), copy.get(attr))
                     path = copy.get("d")
                     self.assertEqual(symbol.get("d"), path if sign == "plus" else path.split(" M ")[0])
-                    self.assertEqual(config["cursors"][role]["hotspot_32"], [14, 14])
+                    for coord in config["cursors"][role]["hotspot_32"]:
+                        self.assertAlmostEqual(coord, center)
 
     def test_text_marks_share_the_tangent_profile_and_center(self):
         manifest = build.load_theme()
@@ -561,13 +579,13 @@ class PoiseOutlineTests(unittest.TestCase):
             self.assertEqual(float(shape[right]), -float(shape[left]))
             self.assertEqual(shape[right + 1], shape[left + 1])
 
-    def test_magnifier_pixels_and_hotspots(self):
+    def test_pencil_and_magnifier_pixels_and_hotspots(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for magnifier raster verification")
         theme = build.edition_theme(build.load_theme(), "poise", "Amber")
         sizes = sorted(set(theme["windows"]["static_sizes"] + theme["pixel_sizes"] + theme["macos"]["pixel_sizes"]))
-        names = ("zoom-in.svg", "zoom-out.svg")
+        names = ("zoom-in.svg", "zoom-out.svg", "pencil.svg")
         art = build.ARTWORK / "Poise" / "Amber"
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
@@ -575,12 +593,24 @@ class PoiseOutlineTests(unittest.TestCase):
             render = build.InkscapeFrames(inkscape, art, work / "frames", dict.fromkeys(names, sizes), outline=outline)
             for n in sizes:
                 with self.subTest(size=n):
-                    plus, minus = (render(art / name, n) for name in names)
-                    center = round(14 * n / 32)
+                    plus, minus, pencil = (render(art / name, n) for name in names)
+                    for frame in (plus, minus, pencil):
+                        alpha = frame.getchannel("A")
+                        for mask in (alpha, alpha.point(lambda a: 255 if a >= 128 else 0)):
+                            left, top, right, bottom = mask.getbbox()
+                            self.assertEqual((left + right, top + bottom), (n, n))
+                            self.assertGreater(min(left, top), 0)
+                    x, y = cursor_hotspots(theme, "pencil", [n])[0]
+                    self.assertEqual(x + y, n - 1)
+                    self.assertEqual(x, math.floor(6.2972743622 * n / 32))
+                    self.assertGreaterEqual(pencil.getpixel((x, y))[3], 240)
+                    self.assertLess(pencil.getpixel((x, y))[0], 32)
+                    center = (16 - (15 / math.sqrt(2) + 2.5 - 8) / 2) * n / 32
                     if n in theme["pixel_sizes"]:
                         index = theme["pixel_sizes"].index(n)
+                        self.assertEqual(theme["cursors"]["pencil"]["hotspots"][index], [x, y])
                         for role in ("zoom-in", "zoom-out"):
-                            self.assertEqual(theme["cursors"][role]["hotspots"][index], [center, center])
+                            self.assertEqual(theme["cursors"][role]["hotspots"][index], [int(center)] * 2)
                     mirrored = plus.transpose(Image.Transpose.TRANSPOSE)
                     self.assertEqual(plus.getchannel("A").tobytes(), mirrored.getchannel("A").tobytes())
                     # Only the colored tip can break diagonal symmetry.
@@ -593,12 +623,21 @@ class PoiseOutlineTests(unittest.TestCase):
                                  for i, (r, _, b, a) in enumerate(plus.get_flattened_data()))
                     self.assertGreater(moment, 0)
                     self.assertEqual(plus.getchannel("A").tobytes(), minus.getchannel("A").tobytes())
-                    left, top, right, bottom = ImageChops.difference(plus, minus).getbbox(alpha_only=False)
-                    self.assertEqual((left + right, top + bottom), (2 * center, 2 * center))
-                    self.assertLessEqual(right - center, math.ceil(0.75 * n / 32))
-                    self.assertEqual(bottom - center, math.ceil(4.1 * n / 32))
-                    radius = round(8 * n / 32)
-                    self.assertEqual(plus.getchannel("A").getbbox()[:2], (center - radius, center - radius))
+                    # A fractional center need not bisect the integer bounding box of
+                    # the sign. Measure both axes by ink coverage inside the lens.
+                    for frame in (plus, minus):
+                        mass = mx = my = 0
+                        lo, hi = round(center - 4.9 * n / 32), round(center + 4.9 * n / 32)
+                        for y in range(lo, hi):
+                            for x in range(lo, hi):
+                                weight = 248 - frame.getpixel((x, y))[0]
+                                mass += weight
+                                mx += (x + 0.5) * weight
+                                my += (y + 0.5) * weight
+                        self.assertAlmostEqual(mx / mass, center, delta=0.05)
+                        self.assertAlmostEqual(my / mass, center, delta=0.05)
+                    self.assertLess(plus.getpixel((int(center), int(center - 3 * n / 32)))[0], 100)
+                    self.assertGreater(minus.getpixel((int(center), int(center - 3 * n / 32)))[0], 230)
                     tip = int(center + 15 * n / (32 * math.sqrt(2)))
                     self.assertEqual(plus.getpixel((tip, tip)), (255, 185, 0, 255))
 

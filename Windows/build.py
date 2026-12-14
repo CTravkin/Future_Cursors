@@ -85,8 +85,9 @@ def cursor_hotspots(theme: dict, source: str, sizes: list[int]) -> list[tuple[in
         base_x, base_y = cursor["hotspot_32"]
         base_size = 32
         authored = {}
+    quantize = int if cursor.get("pixel_center") else round
     return [
-        tuple(authored[size]) if size in authored else (round(base_x * size / base_size), round(base_y * size / base_size))
+        tuple(authored[size]) if size in authored else (quantize(base_x * size / base_size), quantize(base_y * size / base_size))
         for size in sizes
     ]
 

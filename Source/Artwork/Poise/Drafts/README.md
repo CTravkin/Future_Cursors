@@ -147,10 +147,27 @@ to the antialiasing values. At 32 px, the 9 px geometric opening covers eight
 fully transparent rows and two partially covered tip rows. Both hotspot
 coordinates are half the canvas size.
 
+### Pencil
+
+The [pencil](../Amber/pencil.svg) measures 28.46 × 5 px along its local
+axes. Its 45° sharpening angle meets a 0.85 px tip arc and two tangent
+1.7 px shoulders. The lead ends 2.8 px from the apex. The body ends in
+a semicircle of radius 2.5 px centered 25.96 px from the apex.
+
+The 7 px accent circle uses a depth of 3.4 px from the inner end and a
+transverse offset of +0.9 px. Rotate the center by −75° about the end
+center in pencil coordinates. The inner fill clips the circle.
+
+Rotate the pencil by −45° and center its painted bounds, accounting for
+the different radii at the two ends. The apex is at (5.69623, 26.30377)
+and the center of the tip arc is at (6.29727, 25.70273). The latter is
+the scalable hotspot. At 32 px it falls in pixel (6, 25). The raster
+hotspots lie on the same diagonal as the pencil axis at every size.
+
 ### Magnifiers
 
 [Zoom in](../Amber/zoom-in.svg) and [zoom out](../Amber/zoom-out.svg) share
-a 16 px lens centered on the (14, 14) hotspot. The 5 px handle extends
+a 16 px lens centered on the (13.44670, 13.44670) hotspot. The 5 px handle extends
 9.5 px past the lens at 45°. Its round end is centered 15 px from the
 hotspot. The default 0.875 px outline leaves a 14.25 px inner lens and
 a 3.25 px inner handle.
@@ -166,11 +183,13 @@ The plus uses the [copy badge](../Amber/copy.svg) geometry. The minus
 uses its horizontal stroke. Each arm extends 3.35 px from the center
 and ends in a 0.75 px cap, giving an overall span of 8.2 px.
 
-Raster exports snap the lens center to the integer hotspot before sampling
-the outline. For example, at 40 px the center moves from (17.5, 17.5)
-to (18, 18). Both signs use the same left arm as their raster reference.
-The symmetry pass runs on the plain body. Only the clipped accent region
-receives color from the asymmetric render, preserving the body's alpha.
+Each lens coordinate is 16 − (15 / √2 + 2.5 − 8) / 2. This centers the
+complete silhouette while keeping both signs on the lens axis. The
+raster hotspot is the pixel containing the center, (13, 13) at 32 px.
+At 32 px only, the entire drawing moves 1/64 px along each axis to balance
+the margins at alpha 128. The symmetry pass reflects the plain body across
+the diagonal and leaves the minus sign horizontal. Only the clipped
+accent region receives color from the asymmetric render.
 
 ### Closed hand finger heights
 
