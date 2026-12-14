@@ -3,6 +3,7 @@
 import argparse
 import gzip
 import importlib
+import math
 import os
 import re
 import shutil
@@ -14,7 +15,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
 from poise_loader import animation_sources, animation_theme
@@ -25,6 +26,7 @@ from Windows.build import cursor_sizes as windows_cursor_sizes
 ROOT = Path(__file__).resolve().parent
 ARTWORK = ROOT / "Source" / "Artwork"
 PLATFORMS = ("Windows", "Linux", "macOS")
+MAGNIFIER_SAMPLES = 8
 SVG_FILL = re.compile(r'''(?<![\w:-])(fill(?:\s*:\s*|\s*=\s*["']))(#[\da-fA-F]{6})(?![\w-])''')
 
 
@@ -192,6 +194,59 @@ def _arrow_render_sources(target, sizes, placement):
     return sources
 
 
+def _magnifier_render_sources(target, sizes):
+    # Xcursor uses integer hotspots. Snap the entire lens before rasterizing,
+    # leaving the scalable SVG at its authored coordinates.
+    tree = ET.parse(target)
+    group = tree.find("./*[@id='magnifier']")
+    x, y = map(float, group.get("transform").removeprefix("translate(").removesuffix(")").split())
+    if x != y:
+        raise ValueError("The Poise magnifier axis must follow the canvas diagonal")
+    sources = {}
+    for size in sorted(sizes):
+        density = size / 32
+        center = (round(x * density) / density, round(y * density) / density)
+        source = target
+        if center != (x, y):
+            source = target.with_stem(f"{target.stem}-raster-{size}")
+            group.set("transform", f"translate({center[0]:.12g} {center[1]:.12g})")
+            tree.write(source, encoding="utf-8")
+        sources.setdefault(source, []).append(size)
+    return sources, x
+
+
+def _mirror_quadrant(image):
+    size = image.width
+    half = size // 2
+    quarter = image.crop((0, 0, half, half))
+    image.paste(quarter.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
+    top = image.crop((0, 0, size, half))
+    image.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - half))
+
+
+def _align_magnifier(path, size, center, plus):
+    # Mirror the handle and lens across their 45-degree axis. Only the plus
+    # shares this symmetry. Both signs also have two perpendicular axes.
+    with Image.open(path) as source:
+        # Average coverage in premultiplied alpha. Rendering directly at 1x
+        # blends the face into the accent twice along the shared clip edge.
+        image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+    c = round(center * size / 32)
+    r = math.ceil(4.1 * size / 32)  # 3.35 px arm and a 0.75 px round cap.
+    mask = Image.new("1", image.size)
+    draw = ImageDraw.Draw(mask)
+    # Keep the left arm as the reference for both signs before reflecting
+    # their upper-left quadrant. This also makes the horizontal bars identical.
+    draw.polygon([(0, 0), (size, 0), (size, size)], fill=1)
+    if not plus:
+        draw.rectangle((c - r, c - r, c + r - 1, c + r - 1), fill=0)
+    image.paste(image.transpose(Image.Transpose.TRANSPOSE), mask=mask)
+    sign = image.crop((c - r, c - r, c + r, c + r))
+    _mirror_quadrant(sign)
+    image.paste(sign, (c - r, c - r))
+    image.save(path)
+
+
 def _align_poise_text_frames(outputs):
     # Inkscape antialiases mirrored paths and quarter turns slightly differently.
     # Reuse one quadrant at native resolution, without scaling or filtering.
@@ -203,11 +258,7 @@ def _align_poise_text_frames(outputs):
             image = source.convert("RGBA")
         if not upright:
             image = image.transpose(Image.Transpose.ROTATE_270)
-        half = size // 2
-        quarter = image.crop((0, 0, half, half))
-        image.paste(quarter.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
-        top = image.crop((0, 0, size, half))
-        image.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - half))
+        _mirror_quadrant(image)
         if upright:
             image.save(upright)
         if sideways:
@@ -222,6 +273,7 @@ class InkscapeFrames:
         profile.mkdir()
         self.svg_sources = {}
         self.outputs = {}
+        magnifiers = {}
         commands = []
         for index, (filename, sizes) in enumerate(sorted(plan.items())):
             source_id = f"art-{index}"
@@ -251,14 +303,17 @@ class InkscapeFrames:
             render_sources = {target: sorted(sizes)}
             if placements and filename in placements:
                 render_sources = _arrow_render_sources(target, sizes, placements[filename])
+            elif outline is not None and filename in ("zoom-in.svg", "zoom-out.svg"):
+                render_sources, magnifiers[filename] = _magnifier_render_sources(target, sizes)
             for render_source, render_sizes in render_sources.items():
                 actions = [f"file-open:{render_source.name}"]
                 for size in render_sizes:
                     png_name = f"{source_id}-{size}.png"
                     self.outputs[(filename, size)] = working / png_name
+                    pixels = size * MAGNIFIER_SAMPLES if filename in magnifiers else size
                     actions.extend((
-                        f"export-width:{size}",
-                        f"export-height:{size}",
+                        f"export-width:{pixels}",
+                        f"export-height:{pixels}",
                         f"export-filename:{png_name}",
                         "export-do",
                     ))
@@ -289,6 +344,9 @@ class InkscapeFrames:
                                f"{completed.stderr[-3000:]}")
         if outline is not None:
             _align_poise_text_frames(self.outputs)
+            for (name, size), path in self.outputs.items():
+                if name in magnifiers:
+                    _align_magnifier(path, size, magnifiers[name], name == "zoom-in.svg")
 
     def __call__(self, svg, size):
         with Image.open(self.outputs[(svg.name, size)]) as frame:

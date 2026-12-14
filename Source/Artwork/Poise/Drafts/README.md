@@ -140,6 +140,23 @@ to the antialiasing values. At 32 px, the 9 px geometric opening covers eight
 fully transparent rows and two partially covered tip rows. Both hotspot
 coordinates are half the canvas size.
 
+### Magnifiers
+
+[Zoom in](../Amber/zoom-in.svg) and [zoom out](../Amber/zoom-out.svg) share
+a 16 px lens centered on the (14, 14) hotspot. The 5 px handle extends
+9.5 px past the lens at 45°. Its round end is centered 15 px from the
+hotspot. The default 0.875 px outline leaves a 14.25 px inner lens and
+a 3.25 px inner handle. A clipped circle of radius 2.9 px reaches 2.5 px
+inward from the inner end. The depth stays constant as the outline changes.
+
+The plus uses the [copy badge](../Amber/copy.svg) geometry. The minus
+uses its horizontal stroke. Each arm extends 3.35 px from the center
+and ends in a 0.75 px cap, giving an overall span of 8.2 px.
+
+Raster exports snap the lens center to the integer hotspot before sampling
+the outline. For example, at 40 px the center moves from (17.5, 17.5)
+to (18, 18). Both signs use the same left arm as their raster reference.
+
 ### Closed hand finger heights
 
 The [middle and ring finger study](closed-fist-middle.svg) raises the middle finger by 0.44 px and lowers the ring finger by 0.44 px, measured at the outer peaks on the 32 px canvas. The index and little finger peaks stay at their original heights. The [matching drag prohibition study](closed-fist-middle-no-drop.svg) uses the same adjustment and retains its cutout and badge.

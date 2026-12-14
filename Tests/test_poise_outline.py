@@ -412,9 +412,18 @@ class PoiseOutlineTests(unittest.TestCase):
             self.assertIn("stroke:#f8f7f4", face.get("style", ""))
             self.assertIn("stroke-width:0.25", face.get("style", ""))
 
-            zoom, _ = cursor(0.875, "zoom-in")
-            self.assertIn("stroke-width:0.25", zoom.find(".//*[@id='face']").get("style", ""))
-            self.assertTrue(zoom.find(".//*[@id='plus']").get("d").startswith("M 190.0625 858.375 L 190.9375 858.375"))
+            for role in ("zoom-in", "zoom-out"):
+                for width in (1, 0.875):
+                    zoom, metadata = cursor(width, role)
+                    entry, = json.loads(metadata)
+                    self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), (14, 14))
+                    self.assertEqual(float(zoom.find(".//*[@id='lens']").get("r")), 8 - width)
+                    handle = zoom.find(".//*[@id='handle']")
+                    self.assertEqual(float(handle.get("width")), 17.5 - width)
+                    self.assertEqual(float(handle.get("rx")), 2.5 - width)
+                    accent = zoom.find(".//*[@id='accent']")
+                    depth = float(handle.get("width")) - float(accent.get("cx")) + float(accent.get("r"))
+                    self.assertAlmostEqual(depth, 2.5)
 
             for role, expansion in (("pointer", "0.199705"), ("openhand", "0.1594175")):
                 with self.subTest(role=role):
@@ -459,6 +468,34 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), (16, 16))
                     for root, width in ((original_text, "1"), (text_cursor, "0.875")):
                         self.assertEqual(root.find(".//*[@id='outline']").get("stroke-width"), width)
+
+    def test_magnifiers_share_the_handle_and_copy_sign(self):
+        manifest = build.load_theme()
+        for base in ("Amber", "Black", "Cyan", "Dark"):
+            art = build.ARTWORK / "Poise" / base
+            config = build.edition_theme(manifest, "poise", base)
+            copy = ET.parse(art / "copy.svg").find(".//*[@id='plus']")
+            accent = ET.parse(art / "text.svg").find(".//*[@id='accent']").get("fill")
+            handle = None
+            for role, sign in (("zoom-in", "plus"), ("zoom-out", "minus")):
+                with self.subTest(base=base, role=role):
+                    group = ET.parse(art / f"{role}.svg").find("./*[@id='magnifier']")
+                    self.assertEqual(group.get("transform"), "translate(14 14)")
+                    self.assertEqual(group[0].get("transform"), "rotate(45)")
+                    if handle is None:
+                        handle = ET.tostring(group[0])
+                    self.assertEqual(ET.tostring(group[0]), handle)
+                    outer = group.find(".//*[@id='outline']")
+                    self.assertEqual(outer[0].get("r"), "8")
+                    self.assertEqual([outer[1].get(k) for k in ("width", "height", "rx")], ["17.5", "5", "2.5"])
+                    inset = group.find(".//*[@id='accent']")
+                    self.assertEqual((inset.get("r"), inset.get("cy"), inset.get("fill")), ("2.9", "0", accent))
+                    symbol = group.find(f"./*[@id='{sign}']")
+                    for attr in ("stroke-linecap", "stroke-width"):
+                        self.assertEqual(symbol.get(attr), copy.get(attr))
+                    path = copy.get("d")
+                    self.assertEqual(symbol.get("d"), path if sign == "plus" else path.split(" M ")[0])
+                    self.assertEqual(config["cursors"][role]["hotspot_32"], [14, 14])
 
     def test_text_marks_share_the_tangent_profile_and_center(self):
         manifest = build.load_theme()
@@ -506,6 +543,37 @@ class PoiseOutlineTests(unittest.TestCase):
         for right, left in ((4, 27), (6, 25), (8, 22), (11, 19)):
             self.assertEqual(float(shape[right]), -float(shape[left]))
             self.assertEqual(shape[right + 1], shape[left + 1])
+
+    def test_magnifier_pixels_and_hotspots(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for magnifier raster verification")
+        theme = build.edition_theme(build.load_theme(), "poise", "Amber")
+        sizes = sorted(set(theme["windows"]["static_sizes"] + theme["pixel_sizes"] + theme["macos"]["pixel_sizes"]))
+        names = ("zoom-in.svg", "zoom-out.svg")
+        art = build.ARTWORK / "Poise" / "Amber"
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            outline = PoiseOutline(0.875, inkscape, work / "outline", art / "default.svg")
+            render = build.InkscapeFrames(inkscape, art, work / "frames", dict.fromkeys(names, sizes), outline=outline)
+            for n in sizes:
+                with self.subTest(size=n):
+                    plus, minus = (render(art / name, n) for name in names)
+                    center = round(14 * n / 32)
+                    if n in theme["pixel_sizes"]:
+                        index = theme["pixel_sizes"].index(n)
+                        for role in ("zoom-in", "zoom-out"):
+                            self.assertEqual(theme["cursors"][role]["hotspots"][index], [center, center])
+                    self.assertEqual(plus.tobytes(), plus.transpose(Image.Transpose.TRANSPOSE).tobytes())
+                    self.assertEqual(plus.getchannel("A").tobytes(), minus.getchannel("A").tobytes())
+                    left, top, right, bottom = ImageChops.difference(plus, minus).getbbox(alpha_only=False)
+                    self.assertEqual((left + right, top + bottom), (2 * center, 2 * center))
+                    self.assertLessEqual(right - center, math.ceil(0.75 * n / 32))
+                    self.assertEqual(bottom - center, math.ceil(4.1 * n / 32))
+                    radius = round(8 * n / 32)
+                    self.assertEqual(plus.getchannel("A").getbbox()[:2], (center - radius, center - radius))
+                    tip = int(center + 15 * n / (32 * math.sqrt(2)))
+                    self.assertEqual(plus.getpixel((tip, tip)), (255, 185, 0, 255))
 
     def test_text_rasters_are_pixel_symmetric_at_all_native_sizes(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))

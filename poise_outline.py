@@ -8,9 +8,8 @@ import xml.etree.ElementTree as ET
 
 SVG = "{http://www.w3.org/2000/svg}"
 OUTLINE = "data-poise-outline"
-CROSS = "data-poise-cross"
 FACE_WIDTH = "data-poise-face-width"
-AUTHORING_ATTRIBUTES = re.compile(r'''\s+data-poise-(?:outline|cross|face-width)=(?:"[^"]*"|'[^']*')''')
+AUTHORING_ATTRIBUTES = re.compile(r'''\s+data-poise-(?:outline|face-width)=(?:"[^"]*"|'[^']*')''')
 GEOMETRY_ATTRIBUTES = {"d", "x", "y", "width", "height", "rx", "ry"}
 
 
@@ -130,19 +129,18 @@ class PoiseOutline:
             attrs["transform"] = element.attrib["transform"]
         return ET.Element(SVG + "path", attrs)
 
-    def _resize_cross(self, element):
-        cx, cy, span = map(float, element.attrib.pop(CROSS).split())
-        left, right = cx - span / 2, cx + span / 2
-        top, bottom = cy - span / 2, cy + span / 2
-        left_edge, right_edge = cx - self.width / 2, cx + self.width / 2
-        top_edge, bottom_edge = cy - self.width / 2, cy + self.width / 2
-        points = (
-            (left_edge, top), (right_edge, top), (right_edge, top_edge),
-            (right, top_edge), (right, bottom_edge), (right_edge, bottom_edge),
-            (right_edge, bottom), (left_edge, bottom), (left_edge, bottom_edge),
-            (left, bottom_edge), (left, top_edge), (left_edge, top_edge),
-        )
-        element.set("d", "M " + " L ".join(f"{_svg_number(x)} {_svg_number(y)}" for x, y in points) + " Z")
+    def _expand_magnifier(self, face):
+        # Keep the outer silhouette, end center and insertion depth fixed.
+        delta = 1 - self.width
+        lens = face.find(f"{SVG}circle[@id='lens']")
+        handle = face.find(f"{SVG}rect[@id='handle']")
+        accent = face.find(f"{SVG}circle[@id='accent']")
+        radius = float(handle.get("rx")) + delta
+        handle.set("rx", _svg_number(radius))
+        handle.set("y", _svg_number(-radius))
+        handle.set("height", _svg_number(2 * radius))
+        for element, key in ((lens, "r"), (handle, "width"), (accent, "cx")):
+            element.set(key, _svg_number(float(element.get(key)) + delta))
 
     def apply(self, svg):
         if OUTLINE not in svg:
@@ -163,11 +161,8 @@ class PoiseOutline:
                     parent.insert(list(parent).index(element) + 1, self._expanded_perimeter(element))
                 elif mode == "edge":
                     element.set("stroke-width", _svg_number(2 * (1 - self.width)))
-                elif mode == "bar":
-                    element.set("y", _svg_number(float(element.attrib["y"]) + (1 - self.width) / 2))
-                    element.set("height", _svg_number(self.width))
-                elif mode == "cross":
-                    self._resize_cross(element)
+                elif mode == "magnifier":
+                    self._expand_magnifier(element)
                 elif mode == "centered":
                     element.set("stroke-width", _svg_number(self.width))
                 elif mode is not None:

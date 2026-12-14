@@ -10,7 +10,9 @@ The main, centered and mirrored arrows share the same body outline and solid cir
 
 The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horizontally on the 32 px canvas. The mirrored arrow shifts in the opposite direction. At each raster size the arrow follows the displacement of the rounded hotspot. The prepared scalable SVG retains the authored displacement and fractional hotspot. Badges and the independently positioned progress spinner stay anchored to the canvas.
 
-For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. The zoom plus and minus follow the outline width. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The pencil and color picker expand only the exterior subpath of the inner fill, preserving their cutouts.
+For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The pencil and color picker expand only the exterior subpath of the inner fill, preserving their cutouts.
+
+The [magnifiers](Drafts/README.md#magnifiers) share a 16 px lens and a straight handle with a circular accent. The outline setting changes the lens and handle together. Both signs retain the copy badge's 1.5 px stroke and round ends.
 
 The hand cursors [align across the palm](Drafts/README.md#hand-placement) and share a wrist baseline at y = 24. The closed hand and drag prohibition retain the [1.25 px wrist inset](Drafts/closed-fist-vertical-125.svg). Both use the open palm's hotspot at (16, 16) so closing the hand keeps the grip in place. The pointing hand uses the fingertip at (13.342, 8).
 
