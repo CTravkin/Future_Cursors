@@ -12,7 +12,7 @@ The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horiz
 
 For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The pencil and color picker expand only the exterior subpath of the inner fill, preserving their cutouts.
 
-The [magnifiers](Drafts/README.md#magnifiers) share a 16 px lens and a straight handle with a circular accent. The outline setting changes the lens and handle together. Both signs retain the copy badge's 1.5 px stroke and round ends.
+The [magnifiers](Drafts/README.md#magnifiers) share a 16 px lens and a straight handle. The circular accent is rotated 45° clockwise around the center of the rounded end. The outline setting changes the lens and handle together while preserving the accent angle and depth. Both signs retain the copy badge's 1.5 px stroke and round ends.
 
 The hand cursors [align across the palm](Drafts/README.md#hand-placement) and share a wrist baseline at y = 24. The closed hand and drag prohibition retain the [1.25 px wrist inset](Drafts/closed-fist-vertical-125.svg). Both use the open palm's hotspot at (16, 16) so closing the hand keeps the grip in place. The pointing hand uses the fingertip at (13.342, 8).
 

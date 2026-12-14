@@ -14,6 +14,7 @@ import tomllib
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+from typing import NamedTuple
 
 from PIL import Image, ImageChops, ImageDraw
 
@@ -194,6 +195,15 @@ def _arrow_render_sources(target, sizes, placement):
     return sources
 
 
+class _Magnifier(NamedTuple):
+    center: float
+    end: float
+    half_width: float
+    accent_x: float
+    accent_y: float
+    radius: float
+
+
 def _magnifier_render_sources(target, sizes):
     # Xcursor uses integer hotspots. Snap the entire lens before rasterizing,
     # leaving the scalable SVG at its authored coordinates.
@@ -202,17 +212,33 @@ def _magnifier_render_sources(target, sizes):
     x, y = map(float, group.get("transform").removeprefix("translate(").removesuffix(")").split())
     if x != y:
         raise ValueError("The Poise magnifier axis must follow the canvas diagonal")
-    sources = {}
+    # The accent is off axis. Export a plain body for the symmetry pass,
+    # including the same per-size hotspot adjustments as the colored SVG.
+    face = group.find(".//*[@id='face']")
+    handle = face.find("./*[@id='handle']")
+    accent = face.find("./*[@id='accent']")
+    half = float(handle.get("rx"))
+    geometry = _Magnifier(x, float(handle.get("width")) - half, half,
+                          *(float(accent.get(k)) for k in ("cx", "cy", "r")))
+    placements = {}
     for size in sorted(sizes):
         density = size / 32
-        center = (round(x * density) / density, round(y * density) / density)
+        placements.setdefault(round(x * density) / density, []).append(size)
+    sources = {}
+    bodies = {}
+    for offset, group_sizes in placements.items():
+        group.set("transform", f"translate({offset:.12g} {offset:.12g})")
         source = target
-        if center != (x, y):
-            source = target.with_stem(f"{target.stem}-raster-{size}")
-            group.set("transform", f"translate({center[0]:.12g} {center[1]:.12g})")
+        if offset != x:
+            source = target.with_stem(f"{target.stem}-raster-{group_sizes[0]}")
             tree.write(source, encoding="utf-8")
-        sources.setdefault(source, []).append(size)
-    return sources, x
+        sources[source] = group_sizes
+        body = source.with_stem(f"{source.stem}-body")
+        face.remove(accent)
+        tree.write(body, encoding="utf-8")
+        face.append(accent)
+        bodies[body] = group_sizes
+    return sources, bodies, geometry
 
 
 def _mirror_quadrant(image):
@@ -224,14 +250,14 @@ def _mirror_quadrant(image):
     image.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - half))
 
 
-def _align_magnifier(path, size, center, plus):
+def _align_magnifier(path, body, size, geometry, plus):
     # Mirror the handle and lens across their 45-degree axis. Only the plus
     # shares this symmetry. Both signs also have two perpendicular axes.
-    with Image.open(path) as source:
+    with Image.open(body) as source:
         # Average coverage in premultiplied alpha. Rendering directly at 1x
         # blends the face into the accent twice along the shared clip edge.
         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
-    c = round(center * size / 32)
+    c = round(geometry.center * size / 32)
     r = math.ceil(4.1 * size / 32)  # 3.35 px arm and a 0.75 px round cap.
     mask = Image.new("1", image.size)
     draw = ImageDraw.Draw(mask)
@@ -244,6 +270,21 @@ def _align_magnifier(path, size, center, plus):
     sign = image.crop((c - r, c - r, c + r, c + r))
     _mirror_quadrant(sign)
     image.paste(sign, (c - r, c - r))
+    # Keep the colored render only where pixels can touch both the accent
+    # circle and its handle clip. Include half a pixel diagonal for coverage.
+    with Image.open(path) as source:
+        colored = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+    colored.putalpha(image.getchannel("A"))
+    coverage = Image.new("1", image.size)
+    unit = 32 / size / math.sqrt(2)
+    for y in range(c, size):
+        for x in range(c, size):
+            u = (x + y + 1 - 2 * c) * unit
+            v = (y - x) * unit
+            if (math.hypot(u - geometry.accent_x, v - geometry.accent_y) <= geometry.radius + unit
+                    and math.hypot(max(0, u - geometry.end), v) <= geometry.half_width + unit):
+                coverage.putpixel((x, y), 1)
+    image.paste(colored, mask=coverage)
     image.save(path)
 
 
@@ -295,6 +336,7 @@ class InkscapeFrames:
         self.svg_sources = {}
         self.outputs = {}
         magnifiers = {}
+        bodies = {}
         silhouettes = {}
         commands = []
         for index, (filename, sizes) in enumerate(sorted(plan.items())):
@@ -323,11 +365,13 @@ class InkscapeFrames:
             else:
                 shutil.copyfile(source, target)
             render_sources = {target: sorted(sizes)}
+            plain = {}
             silhouette = None
             if placements and filename in placements:
                 render_sources = _arrow_render_sources(target, sizes, placements[filename])
             elif outline is not None and filename in ("zoom-in.svg", "zoom-out.svg"):
-                render_sources, magnifiers[filename] = _magnifier_render_sources(target, sizes)
+                render_sources, plain, magnifiers[filename] = _magnifier_render_sources(target, sizes)
+                render_sources.update(plain)
             elif outline is not None and filename in ("text.svg", "vertical-text.svg"):
                 silhouette = _text_silhouette(target)
                 render_sources[silhouette] = sorted(sizes)
@@ -336,7 +380,11 @@ class InkscapeFrames:
                 for size in render_sizes:
                     path = working / f"{source_id}-{size}.png"
                     pixels = size
-                    if render_source == silhouette:
+                    if render_source in plain:
+                        bodies[path] = working / f"{source_id}-body-{size}.png"
+                        path = bodies[path]
+                        pixels *= DETAIL_SAMPLES
+                    elif render_source == silhouette:
                         silhouettes[path] = working / f"{source_id}-alpha-{size}.png"
                         path = silhouettes[path]
                     else:
@@ -371,6 +419,7 @@ class InkscapeFrames:
         )
         missing = [f"{name} @ {size}px" for (name, size), path in self.outputs.items() if not path.is_file()]
         missing.extend(path.name for path in silhouettes.values() if not path.is_file())
+        missing.extend(path.name for path in bodies.values() if not path.is_file())
         if completed.returncode or missing:
             summary = ", ".join(missing[:8])
             raise RuntimeError(f"Inkscape rendering failed ({completed.returncode}); missing: {summary}\n"
@@ -379,7 +428,7 @@ class InkscapeFrames:
             _align_poise_text_frames(self.outputs, silhouettes)
             for (name, size), path in self.outputs.items():
                 if name in magnifiers:
-                    _align_magnifier(path, size, magnifiers[name], name == "zoom-in.svg")
+                    _align_magnifier(path, bodies[path], size, magnifiers[name], name == "zoom-in.svg")
 
     def __call__(self, svg, size):
         with Image.open(self.outputs[(svg.name, size)]) as frame:

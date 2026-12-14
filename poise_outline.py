@@ -1,5 +1,6 @@
 """Prepare adjustable Poise outlines as ordinary SVG geometry."""
 
+import math
 import os
 import re
 import subprocess
@@ -135,12 +136,19 @@ class PoiseOutline:
         lens = face.find(f"{SVG}circle[@id='lens']")
         handle = face.find(f"{SVG}rect[@id='handle']")
         accent = face.find(f"{SVG}circle[@id='accent']")
+        end = float(handle.get("width")) - float(handle.get("rx"))
         radius = float(handle.get("rx")) + delta
         handle.set("rx", _svg_number(radius))
         handle.set("y", _svg_number(-radius))
         handle.set("height", _svg_number(2 * radius))
-        for element, key in ((lens, "r"), (handle, "width"), (accent, "cx")):
+        for element, key in ((lens, "r"), (handle, "width")):
             element.set(key, _svg_number(float(element.get(key)) + delta))
+        # Move radially from the round end, preserving the accent's angle.
+        dx = float(accent.get("cx")) - end
+        dy = float(accent.get("cy"))
+        scale = 1 + delta / math.hypot(dx, dy)
+        accent.set("cx", _svg_number(end + dx * scale))
+        accent.set("cy", _svg_number(dy * scale))
 
     def apply(self, svg):
         if OUTLINE not in svg:

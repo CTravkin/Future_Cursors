@@ -422,8 +422,13 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(float(handle.get("width")), 17.5 - width)
                     self.assertEqual(float(handle.get("rx")), 2.5 - width)
                     accent = zoom.find(".//*[@id='accent']")
-                    depth = float(handle.get("width")) - float(accent.get("cx")) + float(accent.get("r"))
-                    self.assertAlmostEqual(depth, 2.5)
+                    end = float(handle.get("width")) - float(handle.get("rx"))
+                    self.assertAlmostEqual(end, 15)
+                    dx = float(accent.get("cx")) - end
+                    dy = float(accent.get("cy"))
+                    self.assertAlmostEqual(math.degrees(math.atan2(dy, dx)), 45)
+                    depth = float(handle.get("rx")) + float(accent.get("r")) - math.hypot(dx, dy)
+                    self.assertAlmostEqual(depth, 3.5)
 
             for role, expansion in (("pointer", "0.199705"), ("openhand", "0.1594175")):
                 with self.subTest(role=role):
@@ -492,7 +497,10 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(outer[0].get("r"), "8")
                     self.assertEqual([outer[1].get(k) for k in ("width", "height", "rx")], ["17.5", "5", "2.5"])
                     inset = group.find(".//*[@id='accent']")
-                    self.assertEqual((inset.get("r"), inset.get("cy"), inset.get("fill")), ("2.9", "0", accent))
+                    self.assertEqual((inset.get("r"), inset.get("fill")), ("4.2", accent))
+                    self.assertEqual(inset.get("clip-path"), "url(#inside)")
+                    self.assertAlmostEqual(float(inset.get("cx")) - 15, 2.2 / math.sqrt(2))
+                    self.assertAlmostEqual(float(inset.get("cy")), 2.2 / math.sqrt(2))
                     symbol = group.find(f"./*[@id='{sign}']")
                     for attr in ("stroke-linecap", "stroke-width"):
                         self.assertEqual(symbol.get(attr), copy.get(attr))
@@ -573,7 +581,17 @@ class PoiseOutlineTests(unittest.TestCase):
                         index = theme["pixel_sizes"].index(n)
                         for role in ("zoom-in", "zoom-out"):
                             self.assertEqual(theme["cursors"][role]["hotspots"][index], [center, center])
-                    self.assertEqual(plus.tobytes(), plus.transpose(Image.Transpose.TRANSPOSE).tobytes())
+                    mirrored = plus.transpose(Image.Transpose.TRANSPOSE)
+                    self.assertEqual(plus.getchannel("A").tobytes(), mirrored.getchannel("A").tobytes())
+                    # Only the colored tip can break diagonal symmetry.
+                    diff = ImageChops.difference(plus, mirrored).getbbox(alpha_only=False)
+                    self.assertIsNotNone(diff)
+                    self.assertGreaterEqual(min(diff[:2]), center + math.floor(6 * n / 32))
+                    # The turned sector reaches farther below the diagonal.
+                    # Weight partial coverage too, especially at 32 px.
+                    moment = sum((i // n - i % n) * (r - b) * a
+                                 for i, (r, _, b, a) in enumerate(plus.get_flattened_data()))
+                    self.assertGreater(moment, 0)
                     self.assertEqual(plus.getchannel("A").tobytes(), minus.getchannel("A").tobytes())
                     left, top, right, bottom = ImageChops.difference(plus, minus).getbbox(alpha_only=False)
                     self.assertEqual((left + right, top + bottom), (2 * center, 2 * center))

@@ -153,8 +153,14 @@ coordinates are half the canvas size.
 a 16 px lens centered on the (14, 14) hotspot. The 5 px handle extends
 9.5 px past the lens at 45°. Its round end is centered 15 px from the
 hotspot. The default 0.875 px outline leaves a 14.25 px inner lens and
-a 3.25 px inner handle. A clipped circle of radius 2.9 px reaches 2.5 px
-inward from the inner end. The depth stays constant as the outline changes.
+a 3.25 px inner handle.
+
+The 4.2 px radius accent circle reaches 3.5 px inward from the inside
+of the rounded end before rotation. Rotate its center 45° clockwise
+about the end center, keeping the clip aligned with the handle. At the
+default outline width the circle center is 2.325 px directly below the
+end center on the canvas. Changing the outline shifts the circle along
+that radius to preserve the insertion depth.
 
 The plus uses the [copy badge](../Amber/copy.svg) geometry. The minus
 uses its horizontal stroke. Each arm extends 3.35 px from the center
@@ -163,6 +169,8 @@ and ends in a 0.75 px cap, giving an overall span of 8.2 px.
 Raster exports snap the lens center to the integer hotspot before sampling
 the outline. For example, at 40 px the center moves from (17.5, 17.5)
 to (18, 18). Both signs use the same left arm as their raster reference.
+The symmetry pass runs on the plain body. Only the clipped accent region
+receives color from the asymmetric render, preserving the body's alpha.
 
 ### Closed hand finger heights
 
