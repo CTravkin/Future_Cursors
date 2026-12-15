@@ -174,6 +174,30 @@ hotspots lie on the same diagonal as the pencil axis at every size.
 The same geometry at every size keeps the two pixels immediately left
 of and below the 32 px hotspot at about 15% opacity.
 
+### Drafting pen
+
+The [drafting pen](../Amber/draft.svg) shares the pencil's 27.5 px length,
+5 px handle, 45° tip, 0.85 px tip radius and hotspot. The 11.25 px span
+across the shoulders is centered 12.75 px from the apex. Each side narrows
+over 8.125 px before meeting the straight handle. The 1.25 px slit follows
+the axis into a 3 px hole centered at (14, 18) on the canvas. This places
+the center 11.263299 px from the apex, up from 11.25 px in the study.
+
+The contour carries a fixed 0.875 px stroke. The inner group clips the
+face, accent and adjustable stroke to that contour. The two half-strokes
+set the visible border. A change in width leaves the silhouette, slit
+and hole in place.
+
+At the default 0.875 px width the accent passes through the inner shoulder
+at (12.75, −4.75) in pen coordinates. Its circle touches the axis at
+(22, 10) on the canvas. These two constraints give a radius of 12.540271 px
+and a center at (13.132689, 1.132689). Changing the outline moves the
+circle center along the normal through the same point of tangency.
+
+The raster build averages 8 × 8 samples per pixel. At 32 px the four
+central pixels of the hole carry the outline color. The click is in
+pixel (6, 25), with about 15% coverage immediately left and below it.
+
 ### Magnifiers
 
 [Zoom in](../Amber/zoom-in.svg) and [zoom out](../Amber/zoom-out.svg) share

@@ -1,71 +1,24 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
-   xmlns:dc="http://purl.org/dc/elements/1.1/"
-   xmlns:cc="http://creativecommons.org/ns#"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   width="32"
-   height="32"
-   version="1.1"
-   viewBox="0 0 32 32"
-   id="cursor"
-   sodipodi:docname="draft.svg"
-   inkscape:version="1.0.2 (e86c870879, 2021-01-15, custom)">
-  <sodipodi:namedview
-     pagecolor="#c8c8c8"
-     bordercolor="#666666"
-     borderopacity="1"
-     objecttolerance="10"
-     gridtolerance="10"
-     guidetolerance="10"
-     inkscape:pageopacity="0"
-     inkscape:pageshadow="2"
-     inkscape:window-width="1920"
-     inkscape:window-height="957"
-     id="namedview"
-     showgrid="false"
-     inkscape:zoom="18.185903"
-     inkscape:cx="12.625896"
-     inkscape:cy="18.697673"
-     inkscape:window-x="0"
-     inkscape:window-y="40"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="cursor"
-     inkscape:document-rotation="0" />
-  <defs>
-  </defs>
-  <metadata>
-    <rdf:RDF>
-      <cc:Work
-         rdf:about="">
-        <dc:format>image/svg+xml</dc:format>
-        <dc:type
-           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title />
-      </cc:Work>
-    </rdf:RDF>
-  </metadata>
-  <g
-     transform="translate(4.78125 -1025.4)">
-    <g
-       transform="translate(-21.779 172.04)">
-      <g>
-        <path
-           style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#f8f7f4;fill-opacity:1;fill-rule:nonzero;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1;stroke:none;opacity:1"
-           d="m 35.875,860.38 c -0.22185,0.024 -0.43465,0.12479 -0.59375,0.28125 l -3,3 c -0.82322,0.82322 -2.2203,1.5569 -3.4062,2.0312 -1.1859,0.4743 -2.125,0.71875 -2.125,0.71875 -0.42557,0.10992 -0.75019,0.52922 -0.75,0.96875 v 3 c 0,0.66667 -0.45458,2.1677 -0.9375,3.375 -0.48292,1.2073 -0.96875,2.1875 -0.96875,2.1875 -0.29604,0.60868 0.22941,1.4422 0.90625,1.4375 -0.005,0.67684 0.82882,1.2023 1.4375,0.90625 0,0 0.98019,-0.48583 2.1875,-0.96875 1.20731,-0.48292 2.7083,-0.9375 3.375,-0.9375 h 3 c 0.43953,1.9e-4 0.85883,-0.32443 0.96875,-0.75 0,0 0.24436,-0.93903 0.71875,-2.125 0.47439,-1.18597 1.208,-2.583 2.0312,-3.4062 l 3,-3 c 0.38424,-0.37177 0.38424,-1.0657 0,-1.4375 l -5,-5 C 36.50089,860.44464 36.17926,860.33742 35.875,860.38 Z"
-           id="outline" />
-      </g>
-      <path
-         style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#181818;fill-opacity:1;fill-rule:nonzero;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;stop-color:#000000;stop-opacity:1;stroke:none;opacity:1"
-         d="m 36,861.38 -3,3 c -2,2 -6,3 -6,3 v 3 c 0,2 -2,6 -2,6 l 7.0625,-7.0625 C 32.01678,869.17387 32,869.03878 32,868.88 c 0,-0.82843 0.67157,-1.5 1.5,-1.5 0.82843,0 1.5,0.67157 1.5,1.5 0,0.82843 -0.67157,1.5 -1.5,1.5 -0.14843,0 -0.3021,-0.0223 -0.4375,-0.0625 L 26,877.38 c 0,0 4,-2 6,-2 h 3 c 0,0 1,-4 3,-6 l 3,-3 z"
-         id="face" />
-      <!-- Expand only the exterior edge. Keep the split nib and the slit clear. -->
-      <path id="edge" data-poise-outline="edge"
-            d="M 27.338882 876.76121 C 28.6862 876.1738 30.74 875.38 32 875.38 H 35 C 35 875.38 36 871.38 38 869.38 L 41 866.38 L 36 861.38 L 33 864.38 C 31 866.38 27 867.38 27 867.38 V 870.38 C 27 871.64 26.2062 873.6938 25.618788 875.04112"
-            fill="none" stroke="#181818" stroke-width="0" stroke-linecap="butt" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
+  <g id="nib" transform="translate(6.03564485316 25.96435514684) rotate(-45)">
+    <defs>
+      <path id="contour" d="M 0.69214308415 0.38110030716 L 7.875 3.35633705829
+        C 9.875 4.18476418304 11.65625 5.1875 12.75 5.1875
+        C 13.96875 5.1875 15.75 2.0625 20.875 2.0625
+        H 25 A 2.0625 2.0625 0 0 0 25 -2.0625 H 20.875
+        C 15.75 -2.0625 13.96875 -5.1875 12.75 -5.1875
+        C 11.65625 -5.1875 9.875 -4.18476418304 7.875 -3.35633705829
+        L 0.69214308415 -0.38110030716 A 0.4125 0.4125 0 0 0 0.69214308415 0.38110030716 Z"/>
+      <clipPath id="inside">
+        <use xlink:href="#contour"/>
+      </clipPath>
+    </defs>
+    <use id="outline" xlink:href="#contour" fill="#f8f7f4" stroke="#f8f7f4" stroke-width="0.875" stroke-linejoin="round"/>
+    <g clip-path="url(#inside)" data-poise-outline="nib">
+      <rect id="face" width="28" y="-6" height="12" fill="#181818"/>
+      <circle id="accent" cx="22.5770075632" cy="-12.7525083943" r="12.7525083943" fill="#646464"/>
+      <use id="edge" xlink:href="#contour" fill="none" stroke="#f8f7f4" stroke-width="1.125" stroke-linejoin="round"/>
+      <path id="slit" d="M 0 -0.625 H 11.25 V 0.625 H 0 Z" fill="#f8f7f4"/>
+      <circle id="hole" cx="11.26329906421" cy="0" r="1.5" fill="#f8f7f4"/>
     </g>
   </g>
 </svg>

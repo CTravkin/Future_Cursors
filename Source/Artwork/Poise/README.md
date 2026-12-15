@@ -22,7 +22,7 @@ The plain pointing hand, open palm and fist have a theme-colored sector at the w
 
 Windows Location Select and Person Select reuse the pointing hand and its hotspot, with the 13 px badge centered at (23, 23). Location Select adapts the [Fluent Location 16 Filled icon](https://github.com/microsoft/fluentui-system-icons/blob/main/assets/Location/SVG/ic_fluent_location_16_filled.svg) by enlarging the cutout. The Windows package includes the [Microsoft MIT license](Fluent-MIT.txt).
 
-The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess.
+The [drafting pen](Drafts/README.md#drafting-pen) shares the pencil's tip, length, rounded handle and hotspot. Its accent runs from the inner shoulder to the rounded end and touches the axis at (22, 10). The outline setting adjusts the inner stroke and the accent radius together. The 1.25 px slit and 3 px hole stay fixed. Linux and KDE use this artwork for `draft`. Windows Handwriting continues to use the pencil.
 
 Both text pointers use two opposed [F6 marks](Drafts/README.md#text-selection) around the center hotspot. The 1.25× artwork scale preserves the enlarged silhouette while the inner edge compensates for scaling. At the default setting, the outline is 0.875 px and the opening is 9 px on the 32 px canvas. The horizontal pair is a quarter turn of the vertical pair.
 

@@ -123,6 +123,20 @@ class PoiseOutline:
         accent.set("cx", _svg_number(end + distance * math.cos(angle) - 0.9 * math.sin(angle)))
         accent.set("cy", _svg_number(distance * math.sin(angle) + 0.9 * math.cos(angle)))
 
+    def _expand_nib(self, group):
+        # The outer stroke already contributes half its width inside the
+        # silhouette. Clip the adjustable stroke to the same centerline.
+        edge = group.find("./*[@id='edge']")
+        edge.set("stroke-width", _svg_number(2 * self.width - 0.875))
+        accent = group.find("./*[@id='accent']")
+        # Tangency at (22, 10) fixes the longitudinal coordinate. The
+        # circle also passes through the inner shoulder at (12.75, -half).
+        half = 5.625 - self.width
+        offset = float(accent.get("cx")) - 12.75
+        radius = (offset * offset + half * half) / (2 * half)
+        accent.set("cy", _svg_number(-radius))
+        accent.set("r", _svg_number(radius))
+
     def apply(self, svg):
         if OUTLINE not in svg:
             return svg
@@ -139,12 +153,12 @@ class PoiseOutline:
                     self._expand_fill(element)
                 elif mode == "face-outer":
                     parent.insert(list(parent).index(element) + 1, self._expanded_perimeter(element))
-                elif mode == "edge":
-                    element.set("stroke-width", _svg_number(2 * (1 - self.width)))
                 elif mode == "magnifier":
                     self._expand_magnifier(element)
                 elif mode == "pencil":
                     self._expand_pencil(parent, element)
+                elif mode == "nib":
+                    self._expand_nib(element)
                 elif mode == "text-edge":
                     # Each stroke supplies one side of the scaled mark's border.
                     factor = float(element.get("stroke-width"))
