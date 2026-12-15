@@ -78,7 +78,6 @@ def edition_theme(theme, edition, artwork=None, *, platform=None):
     settings = theme["editions"][edition]
     if windows := settings.get("windows"):
         theme = {**theme, "windows": {**theme["windows"], **windows}}
-    arrow_shifts = settings.get("arrow_shifts_32", {})
     hotspots = {
         **theme.get("hotspots_32", {}),
         **theme.get("artwork_hotspots_32", {}).get(artwork, {}),
@@ -88,8 +87,7 @@ def edition_theme(theme, edition, artwork=None, *, platform=None):
         return theme
     cursors = theme["cursors"].copy()
     for role, (x, y) in hotspots.items():
-        shift = arrow_shifts.get(role, 0)
-        point = [x + shift, y]
+        point = [x, y]
         quantize = int if role in settings.get("pixel_center_roles", ()) else round
         cursors[role] = {
             **cursors[role],
@@ -98,8 +96,6 @@ def edition_theme(theme, edition, artwork=None, *, platform=None):
         }
         if quantize is int:
             cursors[role]["pixel_center"] = True
-        if shift:
-            cursors[role]["authored_hotspot_x_32"] = x
     if platform in (None, "Windows") and (role_artwork := theme["windows"].get("role_artwork")):
         roles = theme["windows"]["roles"].copy()
         for role, frame in role_artwork.items():
@@ -158,44 +154,6 @@ def apply_accent(svg, variant):
         colors.update(dict.fromkeys(LOADER_GRAYS, accent))
 
     return SVG_FILL.sub(lambda match: match[1] + colors.get(match[2].lower(), match[2]), svg)
-
-
-def arrow_placements(theme):
-    return {
-        filename: (cursor["authored_hotspot_x_32"], cursor["hotspot_32"][0])
-        for cursor in theme["cursors"].values()
-        if "authored_hotspot_x_32" in cursor
-        for filename in cursor["frames"]
-    }
-
-
-def _arrow_render_sources(target, sizes, placement):
-    before, after = placement
-    tree = ET.parse(target)
-    arrows = [node for node in tree.getroot() if node.get("id") in {"arrow", "mirror", "pointer"}]
-    if len(arrows) != 1:
-        raise ValueError(f"{target.name}: expected one top-level arrow group")
-    arrow = arrows[0]
-    authored_transform = arrow.get("transform", "")
-
-    def write_shifted(path, shift):
-        arrow.set("transform", f"translate({shift:.12g} 0) {authored_transform}".rstrip())
-        tree.write(path, encoding="utf-8")
-
-    scalable_shift = after - before
-    write_shifted(target, scalable_shift)
-    names = {scalable_shift: target}
-    sources = {}
-    for size in sorted(sizes):
-        density = size / 32
-        # Match the integer hotspot displacement to keep the tip registered
-        # when raster cursors switch roles.
-        shift = (round(after * density) - round(before * density)) / density
-        if shift not in names:
-            names[shift] = target.with_stem(f"{target.stem}-raster-{len(names)}")
-            write_shifted(names[shift], shift)
-        sources.setdefault(names[shift], []).append(size)
-    return sources
 
 
 class _Magnifier(NamedTuple):
@@ -331,7 +289,7 @@ def _align_poise_text_frames(outputs, silhouettes):
 
 class InkscapeFrames:
     def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None, outline=None,
-                 placements=None, generated=None):
+                 generated=None):
         working.mkdir()
         profile = working / "profile"
         profile.mkdir()
@@ -341,6 +299,17 @@ class InkscapeFrames:
         bodies = {}
         silhouettes = {}
         commands = []
+        # Render the common pointer once per size, including animation-only sizes.
+        # Keep the complete SVG for KDE and rasterize the separate overlay at native resolution.
+        overlays = set()
+        detail = set()
+        if outline is not None:
+            detail = {"pencil.svg", "default.svg", "right_ptr.svg", "center_ptr.svg"}
+            overlays = {name for name in plan if name.startswith("progress-") or name in
+                        {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
+            if overlays:
+                sizes = set(plan.get("default.svg", ())).union(*(plan[name] for name in overlays))
+                plan = {**plan, "default.svg": sizes}
         for index, (filename, sizes) in enumerate(sorted(plan.items())):
             source_id = f"art-{index}"
             svg_name = f"{source_id}.svg"
@@ -369,8 +338,13 @@ class InkscapeFrames:
             render_sources = {target: sorted(sizes)}
             plain = {}
             silhouette = None
-            if placements and filename in placements:
-                render_sources = _arrow_render_sources(target, sizes, placements[filename])
+            if filename in overlays:
+                overlay = ET.parse(target)
+                root = overlay.getroot()
+                root.remove(root.find("./*[@id='arrow']"))
+                layer = working / f"{source_id}-overlay.svg"
+                overlay.write(layer, encoding="utf-8")
+                render_sources = {layer: sorted(sizes)}
             elif outline is not None and filename in ("zoom-in.svg", "zoom-out.svg"):
                 render_sources, plain, magnifiers[filename] = _magnifier_render_sources(target, sizes)
                 render_sources.update(plain)
@@ -391,8 +365,7 @@ class InkscapeFrames:
                         path = silhouettes[path]
                     else:
                         self.outputs[(filename, size)] = path
-                        if (filename in magnifiers or silhouette is not None
-                                or (outline is not None and filename == "pencil.svg")):
+                        if filename in magnifiers or silhouette is not None or filename in detail:
                             pixels *= DETAIL_SAMPLES
                     actions.extend((
                         f"export-width:{pixels}",
@@ -432,10 +405,15 @@ class InkscapeFrames:
             for (name, size), path in self.outputs.items():
                 if name in magnifiers:
                     _align_magnifier(path, bodies[path], size, magnifiers[name], name == "zoom-in.svg")
-                elif name == "pencil.svg":
+                elif name in detail:
                     with Image.open(path) as source:
                         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
                     image.save(path)
+            for name in overlays:
+                for size in plan[name]:
+                    image = self(Path("default.svg"), size)
+                    image.alpha_composite(self(Path(name), size))
+                    image.save(self.outputs[name, size])
 
     def __call__(self, svg, size):
         with Image.open(self.outputs[(svg.name, size)]) as frame:
@@ -512,8 +490,7 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                 authorship = f"\nPoise redesign by {settings['author']}.\n"
                 upstream_credit = "Derived from Future Cursors by yeyushengfan258"
                 width = settings["outline_width"] if poise_outline_width is None else poise_outline_width
-                reference = ARTWORK / settings["artwork_base"] / "Amber" / "default.svg"
-                outline = PoiseOutline(width, renderer, working / "poise-geometry", reference)
+                outline = PoiseOutline(width)
             stages = {platform: working / edition / platform / edition_name for platform in platforms}
             aliases = {platform: {} for platform in platforms}
             for platform, stage in stages.items():
@@ -543,9 +520,7 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                     for platform in platforms
                 }
                 plan = {}
-                placements = {}
                 for platform, configuration in configurations.items():
-                    placements.update(arrow_placements(configuration))
                     for filename, sizes in render_plan(configuration, (platform,)).items():
                         plan.setdefault(filename, set()).update(sizes)
                 generated = None
@@ -553,7 +528,7 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                     generated = animation_sources(loader, configurations.values(), variant, artwork)
                 render = InkscapeFrames(
                     renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors, outline=outline,
-                    placements=placements, generated=generated,
+                    generated=generated,
                 )
                 for platform, adapter in adapters.items():
                     options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}

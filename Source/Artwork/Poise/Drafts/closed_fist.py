@@ -9,7 +9,7 @@ from pathlib import Path
 DRAFTS = Path(__file__).resolve().parent
 REFERENCES = {
     "dnd-move.svg": "closed-fist-vertical-125.svg",
-    "dnd-no-drop.svg": "closed-fist-vertical-125-no-drop.svg",
+    "dnd-no-drop.svg": "closed-fist-vertical-125.svg",
 }
 # Dimensions are in the accepted hand's local SVG coordinates, from index to little finger.
 CROWN_TOPS = (11.421, 10.365, 10.851, 11.73113)

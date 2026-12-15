@@ -51,7 +51,7 @@ class PoiseLoaderTests(unittest.TestCase):
         manifest = build.load_theme()
         settings = manifest["editions"]["poise"]["loader"]
         expected = {
-            "progress": ((15, 5), (12.6, 4.2), (21.75, 22.5625)),
+            "progress": ((15, 5), (12.6, 4.2), (23, 23)),
             "wait": ((26, 8.7), (21.84, 7.3), (16, 16)),
         }
         cases = {

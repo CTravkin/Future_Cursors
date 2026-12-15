@@ -59,7 +59,7 @@
        Z" fill="#f8f7f4"/>
  </g>
  <rect x="4" y="4" width="24" height="24" fill="none" opacity=".2"/>
- <g transform="translate(21.75 22.5625)" id="badge">
+ <g transform="translate(23 23)" id="badge">
   <circle id="badge-face" cx="0" cy="0" r="6.5" fill="#ffb900" />
   <path d="M9.15573 14.5444C10.8991 13.0097 14 9.87562 14 7C14 3.68629 11.3137 1 8 1C4.68629 1 2 3.68629 2 7C2 9.87562 5.10094 13.0097 6.84427 14.5444C7.51146 15.1317 8.48854 15.1317 9.15573 14.5444ZM8 4.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 1 1 0 -4.8Z" fill="#f8f7f4" fill-rule="evenodd" transform="scale(0.6292512446482361) translate(-8 -7.992437499999999)" id="location" />
  </g>

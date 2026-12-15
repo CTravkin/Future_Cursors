@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.13.1"
-build = 61
+version = "1.14.0"
+build = 62
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -89,7 +89,7 @@ Black = "#a0a0a0"
 
 [editions.poise.loader.roles.progress]
 arrow = "default.svg"
-center = [21.75, 22.5625]
+center = [23, 23]
 diameter = 15
 dot_diameters = [4.2, 5]
 
@@ -98,43 +98,32 @@ center = [16, 16]
 diameter = 26
 dot_diameters = [7.3, 8.7]
 
-# Move the arrow inside its canvas and carry its hotspot with it.
-# Badge and spinner artwork stays in its own coordinate system.
-[editions.poise.arrow_shifts_32]
-alias = -1
-center_ptr = -1
-"context-menu" = -1
-copy = -1
-default = -1
-help = -1
-"no-drop" = -1
-progress = -1
-right_ptr = 1
-
-# Contact points on the authored 32 px canvas, before the arrow shifts above.
+# Final contact points on the authored 32 px canvas.
 [editions.poise.hotspots_32]
-alias = [6.125, 4.75]
+alias = [4, 4]
 "all-scroll" = [16, 16]
 bottom_left_corner = [5, 27]
 bottom_right_corner = [27, 27]
 cell = [16, 16]
-center_ptr = [15, 7]
+center_ptr = [14, 7]
 "color-picker" = [7.875, 24.4375]
-copy = [6.125, 4.75]
+"context-menu" = [4, 4]
+copy = [4, 4]
+default = [4, 4]
 # Grab, drag and drag prohibition share the same point in the palm.
 "dnd-move" = [16, 16]
 "dnd-no-drop" = [16, 16]
 "down-arrow" = [16, 22.25]
 draft = [8.28125, 24]
-help = [6.125, 4.75]
+help = [4, 4]
 "left-arrow" = [9.75, 16]
-"no-drop" = [6.125, 4.75]
+"no-drop" = [4, 4]
 pencil = [6.6366856172, 25.3633143828]
 openhand = [16, 16]
 pointer = [13.342, 8]
-progress = [6.125, 4.75]
+progress = [4, 4]
 "right-arrow" = [22.25, 16]
-right_ptr = [25.875, 4.75]
+right_ptr = [28, 4]
 text = [16, 16]
 top_left_corner = [5, 5]
 top_right_corner = [27, 5]

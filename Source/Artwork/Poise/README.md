@@ -6,9 +6,9 @@ The [pointer drafts](Drafts/) record the arrow geometry studies. The build uses 
 
 `[editions.poise].outline_width` in [theme.toml](../../theme.toml) sets the width on the 32 px canvas. The default is 0.875 px. Use `--edition poise --poise-outline-width 1` to build the reference version. The supported range is 0.5–1 px. The lower bound keeps expanded fills inside the authored silhouette where the reference border varies slightly around a shape.
 
-The main, centered and mirrored arrows share the same body outline and solid circular accent. The build enlarges the arrow body fill inside its outline. The circular badges fill their entire 13 px diameter. The help and copy marks use a fixed 1.5 px stroke. The menu uses three round-ended 1.25 px strokes in a 6.25 px square, and the shortcut has a filled arrowhead that joins its return arc through a 1.5 px shaft.
+The main, centered and mirrored arrows share the same body outline and solid circular accent. The build offsets the straight edges and circular arcs of the face inside the fixed silhouette. The circular badges fill their entire 13 px diameter. The help and copy marks use a fixed 1.5 px stroke. The menu uses three round-ended 1.25 px strokes in a 6.25 px square, and the shortcut has a filled arrowhead that joins its return arc through a 1.5 px shaft.
 
-The arrow placement in `theme.toml` shifts each arrow and its hotspot 1 px horizontally on the 32 px canvas. The mirrored arrow shifts in the opposite direction. At each raster size the arrow follows the displacement of the rounded hotspot. The prepared scalable SVG retains the authored displacement and fractional hotspot. Badges and the independently positioned progress spinner stay anchored to the canvas.
+The [approved pointer](Drafts/README.md#pointer-6) has a 45° tip and a 19 px upright height. The default and progress hotspots are (4, 4), the mirrored hotspot is (28, 4) and the upright hotspot is (14, 7). The SVG positions apply directly to all exports. Raster builds sample the pointer at eight times the target resolution on each axis and average the covered area. Every badge and progress frame reuses the same default pointer pixels at a given size.
 
 For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The color picker expands only the exterior subpath of the inner fill, preserving its cutouts.
 
@@ -18,15 +18,15 @@ The [magnifiers](Drafts/README.md#magnifiers) share a 16 px lens and a straight 
 
 The hand cursors [align across the palm](Drafts/README.md#hand-placement) and share a wrist baseline at y = 24. The closed hand and drag prohibition retain the [1.25 px wrist inset](Drafts/closed-fist-vertical-125.svg). Both use the open palm's hotspot at (16, 16) so closing the hand keeps the grip in place. The pointing hand uses the fingertip at (13.342, 8).
 
-The plain pointing hand, open palm and fist have a theme-colored sector at the wrist. An 11 px circle shares the badge center at (21.75, 22.5625). The inner hand path masks the fill and the circle together, so the outline stays intact and the arc has no stroke. Hands with a badge keep their solid fill.
+The plain pointing hand, open palm and fist have a theme-colored sector at the wrist. A 13 px circle shares the badge center at (23, 23). The inner hand path masks the fill and the circle together, so the outline stays intact and the arc has no stroke. Hands with a badge keep their solid fill.
 
-Windows Location Select and Person Select reuse the pointing hand and its hotspot, with the 13 px badge centered at (21.75, 22.5625). Location Select adapts the [Fluent Location 16 Filled icon](https://github.com/microsoft/fluentui-system-icons/blob/main/assets/Location/SVG/ic_fluent_location_16_filled.svg) by enlarging the cutout. The Windows package includes the [Microsoft MIT license](Fluent-MIT.txt).
+Windows Location Select and Person Select reuse the pointing hand and its hotspot, with the 13 px badge centered at (23, 23). Location Select adapts the [Fluent Location 16 Filled icon](https://github.com/microsoft/fluentui-system-icons/blob/main/assets/Location/SVG/ic_fluent_location_16_filled.svg) by enlarging the cutout. The Windows package includes the [Microsoft MIT license](Fluent-MIT.txt).
 
 The drafting pen expands its face along a separate perimeter path, clear of the split nib and its interior recess.
 
 Both text pointers use two opposed [F6 marks](Drafts/README.md#text-selection) around the center hotspot. The 1.25× artwork scale preserves the enlarged silhouette while the inner edge compensates for scaling. At the default setting, the outline is 0.875 px and the opening is 9 px on the 32 px canvas. The horizontal pair is a quarter turn of the vertical pair.
 
-The arrow and closed hand share the same 13 px prohibition badge centered at (21.75, 22.5625). The ring and rising diagonal use a 2.25 px stroke in #D90813. Both closed hand paths have a circular cutout at the ring centerline radius of 5.375 px. The standalone prohibition cursor scales the symbol to 22 px. In all three contexts the red ring forms the outer edge and both sectors are transparent.
+The arrow and closed hand share the same 13 px prohibition badge centered at (23, 23). The ring and rising diagonal use a 2.25 px stroke in #D90813. A shared clip cuts both hand paths at the 5.375 px ring centerline. The standalone prohibition cursor scales the symbol to 22 px. In all three contexts the red ring forms the outer edge and both sectors are transparent.
 
 The pirate skull uses the same solid #D90813 as the prohibition symbols. The pirate, Wayland and X cursors retain their authored shapes.
 
@@ -34,7 +34,7 @@ The source SVGs render as the 1 px reference in a vector editor. Authoring attri
 
 ### Loading animations
 
-The build generates both Poise spinners from the loader settings in [theme.toml](../../theme.toml). Five solid dots make one clockwise turn in 2.15 seconds, with two smooth contractions per turn. The progress spinner uses the default arrow and hotspot. Its outer diameter ranges from 12.6 to 15 px, with 4.2 to 5 px dots. Wait remains centered on (16, 16), with an outer diameter of 21.84 to 26 px and 7.3 to 8.7 px dots.
+The build generates both Poise spinners from the loader settings in [theme.toml](../../theme.toml). Five solid dots make one clockwise turn in 2.15 seconds, with two smooth contractions per turn. The progress spinner at (23, 23) uses the default arrow and hotspot. Its outer diameter ranges from 12.6 to 15 px, with 4.2 to 5 px dots. Wait remains centered on (16, 16), with an outer diameter of 21.84 to 26 px and 7.3 to 8.7 px dots.
 
 Windows and Linux sample 129 phases per turn. Mousecape samples 24 evenly spaced phases, the maximum supported by Mousecape, with the same cycle duration. The closing phase wraps to the first frame.
 

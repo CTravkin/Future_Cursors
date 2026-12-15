@@ -13,7 +13,7 @@ from unittest.mock import patch
 from PIL import Image, ImageChops
 
 import build
-from poise_outline import PoiseOutline
+from poise_outline import PoiseOutline, arrow_path
 from Windows.build import cursor_hotspots
 
 
@@ -93,18 +93,18 @@ class PoiseOutlineTests(unittest.TestCase):
                 self.assertLess(abs(outer - inner), .0001)
                 self.assertAlmostEqual(radius - face_radius, .70)
 
-    def test_closed_hand_keeps_the_selected_wrist_thumb_and_badge(self):
+    def test_closed_hand_keeps_the_selected_wrist_and_thumb(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for the approved-hand comparison")
         root = build.ARTWORK / "Poise"
         expected = {"dnd-move.svg": "closed-fist-vertical-125.svg",
-                    "dnd-no-drop.svg": "closed-fist-vertical-125-no-drop.svg"}
+                    "dnd-no-drop.svg": "closed-fist-vertical-125.svg"}
         sizes = [32, 48, 64, 96, 128]
         width = build.load_theme()["editions"]["poise"]["outline_width"]
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            outline = PoiseOutline(width, inkscape, work / "outline", root / "Amber/default.svg")
+            outline = PoiseOutline(width)
             plan = dict.fromkeys([*expected, *expected.values()], sizes)
             references = {name: root / "Drafts" / name for name in expected.values()}
             # Compare the underlying contours against the unpainted approved draft.
@@ -114,9 +114,14 @@ class PoiseOutlineTests(unittest.TestCase):
             fist.remove(fist.find(SVG + "defs"))
             fist.remove(fist.find(SVG + "g"))
             fist.append(face)
+            # Compare the same palm before clipping it under the moved prohibition ring.
+            blocked = ET.parse(root / "Amber/dnd-no-drop.svg").getroot()
+            blocked.remove(blocked.find("./*[@id='badge']"))
+            del blocked.find(SVG + "g").attrib["clip-path"]
+            hands = {"dnd-move.svg": fist, "dnd-no-drop.svg": blocked}
             render = build.InkscapeFrames(inkscape, root / "Amber", work / "renders", plan,
                                           overrides=references, outline=outline,
-                                          generated={"dnd-move.svg": ET.tostring(fist, encoding="unicode")})
+                                          generated={k: ET.tostring(v, encoding="unicode") for k, v in hands.items()})
             for name, draft in expected.items():
                 for size in sizes:
                     with self.subTest(role=name, size=size):
@@ -144,8 +149,8 @@ class PoiseOutlineTests(unittest.TestCase):
                         continue
                     layer = hand.find("./*[@mask='url(#palm)']")
                     circle, = layer.iter(SVG + "circle")
-                    self.assertEqual(circle.attrib, {"id": "accent", "cx": "21.75", "cy": "22.5625",
-                                                     "r": "5.5", "fill": accent})
+                    self.assertEqual(circle.attrib, {"id": "accent", "cx": "23", "cy": "23",
+                                                     "r": "6.5", "fill": accent})
                     face, = hand.find(".//*[@id='palm']").iter(SVG + "path")
                     self.assertEqual(face.get("data-poise-outline"), "face")
                     self.assertEqual(face.get("transform"), hand.find(SVG + "path").get("transform"))
@@ -159,8 +164,7 @@ class PoiseOutlineTests(unittest.TestCase):
         base = build.ARTWORK / "Poise" / "Amber"
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            outline = PoiseOutline(theme["editions"]["poise"]["outline_width"], inkscape,
-                                   work / "outline", base / "default.svg")
+            outline = PoiseOutline(theme["editions"]["poise"]["outline_width"])
             roles = ("openhand", "pointer", "dnd-move")
             samples = {}
             for role in roles:
@@ -177,7 +181,7 @@ class PoiseOutlineTests(unittest.TestCase):
             for size in sizes:
                 # Compare only whole pixels on either side of the antialiased circular edge.
                 scale = size / 32
-                distances = [math.hypot(x + .5 - 21.75 * scale, y + .5 - 22.5625 * scale)
+                distances = [math.hypot(x + .5 - 23 * scale, y + .5 - 23 * scale)
                              for y in range(size) for x in range(size)]
                 for role in roles:
                     with self.subTest(role=role, size=size):
@@ -189,7 +193,7 @@ class PoiseOutlineTests(unittest.TestCase):
                         for reference, sign in ((plain, 1), (solid, -1)):
                             delta = ImageChops.difference(actual, reference).convert("RGB")
                             mask = Image.new("L", actual.size)
-                            mask.putdata([255 if sign * (d - 5.5 * scale) > math.sqrt(.5) else 0 for d in distances])
+                            mask.putdata([255 if sign * (d - 6.5 * scale) > math.sqrt(.5) else 0 for d in distances])
                             self.assertIsNone(Image.composite(delta, Image.new("RGB", actual.size), mask).getbbox())
 
     def test_closed_finger_faces_keep_a_visible_border_at_the_shoulders(self):
@@ -204,7 +208,7 @@ class PoiseOutlineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
             for width in (0.5, default_width):
-                outline = PoiseOutline(width, inkscape, work / f"outline-{width}", artwork / "default.svg")
+                outline = PoiseOutline(width)
                 render = build.InkscapeFrames(inkscape, artwork, work / f"render-{width}",
                                               dict.fromkeys(roles, [size]), outline=outline)
                 for role in roles:
@@ -229,7 +233,7 @@ class PoiseOutlineTests(unittest.TestCase):
             self.skipTest("Inkscape is required for cursor transparency verification")
         theme = build.load_theme()
         bases = {build.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
-        badge = (21.75, 22.5625, 13)
+        badge = (23, 23, 13)
         cases = {
             "not-allowed": (16, 16, 22),
             "no-drop": badge,
@@ -241,8 +245,7 @@ class PoiseOutlineTests(unittest.TestCase):
             generated = {}
             samples = []
             for width in (0.5, theme["editions"]["poise"]["outline_width"], 1):
-                reference = build.ARTWORK / "Poise" / "Amber" / "default.svg"
-                outline = PoiseOutline(width, inkscape, work / f"outline-{width}", reference)
+                outline = PoiseOutline(width)
                 for base in sorted(bases):
                     for role in cases:
                         name = f"{base.name}-{role}-{width}.svg"
@@ -277,7 +280,22 @@ class PoiseOutlineTests(unittest.TestCase):
     def test_width_stays_within_the_supported_layered_geometry_range(self):
         for width in (0.499, 1.001, float("nan"), True):
             with self.subTest(width=width), self.assertRaisesRegex(ValueError, "between 0.5 and 1 px"):
-                PoiseOutline(width, None, None, None)
+                PoiseOutline(width)
+
+    def test_hand_clip_tracks_the_prohibition_centerline(self):
+        for base in ("Amber", "Black", "Cyan", "Dark"):
+            svg = ET.parse(build.ARTWORK / "Poise" / base / "dnd-no-drop.svg")
+            badge = svg.find("./*[@id='badge']")
+            x, y = map(float, badge.get("transform").removeprefix("translate(").removesuffix(")").split())
+            r = float(badge.find(".//*[@id='prohibition-ring']").get("r"))
+            clip = svg.find(".//*[@id='outside-ring']")[0]
+            self.assertEqual(clip.get("clip-rule"), "evenodd")
+            self.assertEqual(clip.get("d"), (
+                f"M 0 0 H 32 V 32 H 0 Z M {x-r:g} {y:g} a {r:g} {r:g} 0 1 0 {2*r:g} 0 "
+                f"a {r:g} {r:g} 0 1 0 {-2*r:g} 0 Z"
+            ))
+            hand = svg.find("./*[@clip-path='url(#outside-ring)']/*[@id='hand']")
+            self.assertEqual([path.get("id") for path in hand], ["hand-outline", "hand-face"])
 
     def test_hand_placement_and_grab_hotspots(self):
         manifest = build.load_theme()
@@ -316,37 +334,81 @@ class PoiseOutlineTests(unittest.TestCase):
                         self.assertAlmostEqual((left + right) / (2 * scale), x, delta=1 / scale)
                         self.assertEqual(top + scale, y * scale)
 
-    def test_arrow_rasters_follow_the_rounded_hotspot_on_their_canvas(self):
+    def test_arrow_follows_the_approved_tangencies(self):
+        # Independent points on the approved default arrow in canvas coordinates.
+        expected = [(2, 4.0625), (2, 18.9375), (5.7366881, 20.1420748),
+                    (8.3134797, 16.5606999), (9.8941654, 15.9059584),
+                    (14.2486466, 16.6163061), (16.0391211, 13.1223056),
+                    (5.5209077, 2.6040923), (2, 4.0625)]
+        source = ET.parse(build.ARTWORK / "Poise/Amber/default.svg")
+        self.assertEqual(source.find(".//*[@id='body']").get("d"), arrow_path(0))
+        self.assertEqual(source.find(".//*[@id='face']").get("d"), arrow_path(1))
+        for inset in (0, 0.5, 0.875, 1):
+            path = arrow_path(inset).split()
+            points = []
+            for i, command in enumerate(path):
+                if command in ("M", "L", "A"):
+                    start = i + (6 if command == "A" else 1)
+                    points.append(complex(*map(float, path[start:start + 2])))
+            self.assertEqual(len(points), len(expected))
+            for point, (x, y) in zip(points, expected, strict=True):
+                canvas = point * complex(math.cos(math.pi / 8), -math.sin(math.pi / 8)) + (4.0625 + 4.0625j)
+                self.assertAlmostEqual(abs(canvas - complex(x, y)), inset, delta=1e-7)
+
+    def test_arrow_rasters_align_with_the_tip_and_stay_clear_of_badges(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for cursor placement verification")
-        manifest = build.load_theme()
-        theme = build.edition_theme(manifest, "poise", "Amber")
-        artwork = build.ARTWORK / "Poise" / "Amber"
-        sizes = [32, 40, 48, 64]
-        cases = {
-            "default": (-1, -2, -1, -2),
-            "right_ptr": (1, 2, 1, 2),
-            "center_ptr": (-1, -1, -1, -2),
-        }
-        plan = {f"{role}.svg": sizes for role in cases}
+        theme = build.edition_theme(build.load_theme(), "poise", "Amber")
+        artwork = build.ARTWORK / "Poise/Amber"
+        sizes = sorted(set(build.windows_cursor_sizes(theme, "default")) | {32, 40, 48, 64, 96, 128})
+        roles = ("default", "right_ptr", "center_ptr", "help", "alias", "context-menu", "copy", "no-drop")
         with tempfile.TemporaryDirectory() as directory:
-            work = Path(directory)
-            authored = build.InkscapeFrames(inkscape, artwork, work / "authored", plan)
-            placed = build.InkscapeFrames(
-                inkscape, artwork, work / "placed", plan, placements=build.arrow_placements(theme),
-            )
-            for role, offsets in cases.items():
-                filename = Path(f"{role}.svg")
-                for size, offset, (x, y) in zip(sizes, offsets, cursor_hotspots(theme, role, sizes), strict=True):
+            render = build.InkscapeFrames(inkscape, artwork, Path(directory) / "frames",
+                                          {role + ".svg": sizes for role in roles}, outline=PoiseOutline(.875))
+            for role in roles:
+                for size, (x, y) in zip(sizes, cursor_hotspots(theme, role, sizes), strict=True):
                     with self.subTest(role=role, size=size):
-                        source = authored(filename, size)
-                        expected = Image.new("RGBA", source.size)
-                        expected.paste(source, (offset, 0))
-                        actual = placed(filename, size)
-                        difference = ImageChops.difference(expected.convert("RGBa"), actual.convert("RGBa"))
-                        self.assertIsNone(difference.getbbox(alpha_only=False))
-                        self.assertEqual((x, y), tuple(theme["cursors"][role]["hotspots"][sizes.index(size)]))
+                        image = render(Path(role + ".svg"), size)
+                        self.assertEqual(image.getpixel((x, y))[3], 255)
+                        if role == "center_ptr":
+                            continue
+                        if role == "right_ptr":
+                            image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                        left, top, _, _ = image.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()
+                        self.assertAlmostEqual(left, size / 16, delta=.5)
+                        self.assertAlmostEqual(top, size / 16, delta=.5)
+                        if role not in ("default", "right_ptr"):
+                            plain = render(Path("default.svg"), size)
+                            change = ImageChops.difference(plain, image).getchannel("A")
+                            self.assertIsNone(ImageChops.multiply(plain.getchannel("A"), change).getbbox())
+
+    def test_progress_reuses_the_exact_pointer_pixels_and_keeps_a_complete_svg(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for animation frame comparison")
+        theme = build.load_theme()
+        variant = build.edition_variants(theme, "poise")[0]
+        artwork, _ = build.edition_artwork(theme, "poise", variant)
+        config = build.edition_theme(theme, "poise", variant["artwork"])
+        generated = build.animation_sources(theme["editions"]["poise"]["loader"], [config], variant, artwork)
+        names = config["cursors"]["progress"]["frames"]
+        plan = {names[i]: [32, 48, 64] for i in (0, 32, 64, 128)}
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, artwork, Path(directory) / "progress", plan,
+                                          outline=PoiseOutline(.875), generated=generated)
+            for name, sizes in plan.items():
+                svg = ET.parse(render.svg_sources[name])
+                self.assertIsNotNone(svg.find("./*[@id='arrow']"))
+                self.assertIsNotNone(svg.find("./*[@id='spinner']"))
+                for size in sizes:
+                    pointer = render(Path("default.svg"), size)
+                    frame = render(Path(name), size)
+                    diff = ImageChops.difference(pointer, frame)
+                    mask = pointer.getchannel("A").point(lambda a: 255 if a else 0)
+                    self.assertIsNotNone(diff.getbbox())
+                    for channel in diff.split():
+                        self.assertIsNone(ImageChops.multiply(channel, mask).getbbox())
 
     def test_build_exports_the_selected_width_and_preserves_fixed_geometry(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
@@ -376,12 +438,13 @@ class PoiseOutlineTests(unittest.TestCase):
             narrower_arrow, narrower_metadata = cursor(0.875, "default")
             self.assertEqual(original_metadata, narrower_metadata)
             arrow_entry, = json.loads(narrower_metadata)
-            self.assertEqual((arrow_entry["hotspot_x"], arrow_entry["hotspot_y"]), (5.125, 4.75))
-            self.assertTrue(narrower_arrow.find(".//*[@id='arrow']").get("transform").startswith("translate(-1 0) "))
+            self.assertEqual((arrow_entry["hotspot_x"], arrow_entry["hotspot_y"]), (4, 4))
+            self.assertEqual(narrower_arrow.find(".//*[@id='arrow']").get("transform"),
+                             "translate(4.0625 4.0625) rotate(-22.5) translate(-14 -7)")
             for pointer in (original_arrow, narrower_arrow):
                 accent, = pointer.iter(f"{SVG}circle")
                 self.assertEqual(accent.attrib,
-                                 {"id": "accent-face", "cx": "82", "cy": "17.37511991",
+                                 {"id": "accent-face", "cx": "0", "cy": "13.74270804611",
                                   "r": "4", "fill": "#ffb900"})
 
             original, original_metadata = cursor(1, "context-menu")
@@ -389,8 +452,8 @@ class PoiseOutlineTests(unittest.TestCase):
             self.assertEqual(original_metadata, narrower_metadata)
             self.assertEqual(narrower.find(".//*[@id='body']").attrib,
                              original.find(".//*[@id='body']").attrib)
-            self.assertGreater(len(narrower.findall(f".//{SVG}path")),
-                               len(original.findall(f".//{SVG}path")))
+            for svg, width in ((narrower, .875), (original, 1)):
+                self.assertEqual(svg.find(".//*[@id='face']").get("d"), arrow_path(width))
             self.assertEqual([el.get("r") for el in narrower.find(".//*[@id='badge']").iter(f"{SVG}circle")],
                              ["6.5"])
             bars = narrower.find(".//*[@id='menu-bars']")
@@ -589,7 +652,7 @@ class PoiseOutlineTests(unittest.TestCase):
         art = build.ARTWORK / "Poise" / "Amber"
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            outline = PoiseOutline(0.875, inkscape, work / "outline", art / "default.svg")
+            outline = PoiseOutline(0.875)
             render = build.InkscapeFrames(inkscape, art, work / "frames", dict.fromkeys(names, sizes), outline=outline)
             for n in sizes:
                 with self.subTest(size=n):
@@ -656,8 +719,7 @@ class PoiseOutlineTests(unittest.TestCase):
         art = build.ARTWORK / "Poise" / "Amber"
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            outline = PoiseOutline(theme["editions"]["poise"]["outline_width"], inkscape,
-                                   work / "outline", art / "default.svg")
+            outline = PoiseOutline(theme["editions"]["poise"]["outline_width"])
             render = build.InkscapeFrames(inkscape, art, work / "frames", dict.fromkeys(names, sizes), outline=outline)
             # Reconstruct the previous single-stroke artwork independently.
             reference = ET.fromstring(outline.apply((art / names[0]).read_text(encoding="utf-8")))

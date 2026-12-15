@@ -155,7 +155,7 @@ class WindowsBuildTests(unittest.TestCase):
         working_path = scheme / "future_working.ani"
         arrow = read_cur(arrow_path.read_bytes())
         self.assertIn((256, 256), arrow)
-        self.assertEqual(arrow[(256, 256)][0], (41, 38))
+        self.assertEqual(arrow[(256, 256)][0], (32, 32))
         [(_, riff)] = list(read_chunks(working_path.read_bytes()))
         chunks = dict(read_chunks(riff[4:]))
         frames = list(read_chunks(chunks[b"LIST"][4:]))

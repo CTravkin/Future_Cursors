@@ -60,6 +60,6 @@
  </defs>
  <g mask="url(#palm)">
   <rect width="32" height="32" fill="#f8f7f4" />
-  <circle id="accent" cx="21.75" cy="22.5625" r="5.5" fill="#ffb900" />
+  <circle id="accent" cx="23" cy="23" r="6.5" fill="#ffb900" />
  </g>
 </svg>

@@ -62,6 +62,8 @@ These variants widen the 02a flanks around the original apex. They keep its heig
 
 ### Default placement
 
+#### Earlier 03b studies
+
 [03b in the default position](default-rotated-03b.svg) rotates the centered 03b pointer by 23.2034° counterclockwise to make its left flank vertical. The transform maps the centered hotspot from (15, 7) to the default hotspot at (6.125, 4.75) without changing the source path or accent.
 
 The grid studies shift the rotated artwork horizontally within the same frame and keep the configured default hotspot. The unshifted flank is at x = 4.83523. Alignment counts cover the 21 distinct default frame sizes across the configured platforms.
@@ -72,17 +74,23 @@ The grid studies shift the rotated artwork horizontally within the same frame an
 | [02](default-rotated-03b-grid-02.svg) | 4.75 px | 2/21 |
 | [03](default-rotated-03b-grid-03.svg) | 5.50 px | 8/21 |
 
-The shared arrow placement shifts the arrow and its hotspot left by 1 px on the 32 px canvas. The mirrored arrow shifts right by 1 px. The resulting default and progress hotspot is (5.125, 4.75), the centered hotspot is (14, 7), and the mirrored hotspot is (26.875, 4.75). Raster exports shift the arrow by the difference between the two rounded hotspots to preserve its position relative to the click.
+The 03b build shifted the default arrow left by 1 px and the mirrored arrow right by 1 px. Its default and progress hotspot was (5.125, 4.75).
+
+### Pointer 6
+
+The approved [upright pointer](../Amber/center_ptr.svg) is 19 px high and symmetric about x = 14. Its straight flanks meet at 45° before rounding. At the standard 0.875 px width, the three convex centerline radii are 1.625 px and the concave radius is 2.0625 px. The notch depth is 2.875 px. The common tangents join concentric inner and outer arcs. The [outline builder](../../../../poise_outline.py) offsets these arcs and flanks together.
+
+The [default arrow](../Amber/default.svg) rotates the pointer by −22.5° and maps its apex center to (4.0625, 4.0625). The left flank is vertical at x = 2, with the same 2 px top margin. Use (4, 4) for the default arrow and all its variants with indicators, (28, 4) for its reflection and (14, 7) for the upright pointer. The SVG and raster layouts share these positions without additional shifts.
 
 ### Round badge placement
 
-The five badges that accompany the default arrow share the `progress` spinner center at (21.75, 22.5625) on the 32 px canvas. Each badge retains its 13 px outer diameter.
+The five badges that accompany the default arrow share the `progress` spinner center at (23, 23) on the 32 px canvas. The 13 px discs leave 2.5 px to both canvas edges. The nearest wing is 3.344 px from the disc and 2.344 px from the fully expanded spinner envelope.
 
 The help dot and plus share the 1.5 px weight of the help curve and shortcut shaft. The filled shortcut arrowhead measures 3.45 × 6.24 px, close to Future Original's 3.5 × 6 px. Its three rounded corners meet both adjacent straight edges tangentially. The return follows the sketch's 180° semicircle, tangent to the shaft at the top and ending with a 0.75 px round cap. Its outer and inner radii are 2.959 and 1.459 px around a shared center at (-1.222, 0.94) relative to the badge center.
 
 The minimum clearances to the badge edge are about 1.76 px for help, 2.21 px for the menu, 2.4 px for copy and 1.87 px at the shortcut arrowhead.
 
-The 6.25 px square menu has 1.25 px strokes and 1.25 px gaps. Its mark sits 0.1875 px below the geometric center so the three lines have equal raster thickness at 32 and 48 px. The prohibition keeps the approved outer diameters, with a rising 45° diagonal equal in weight to its red ring.
+The 6.25 px square menu has 1.25 px strokes and 1.25 px gaps. Its mark sits 0.1875 px below the geometric center to balance the raster weights of the three lines. The prohibition keeps the approved outer diameters, with a rising 45° diagonal equal in weight to its red ring.
 
 The copy studies pair the x = 4.50 pointer with a 13 px circular badge. The plus comes from the original copy artwork. Both circles share the same center, and the badge stays on the pixel grid at 32 px. Margins are measured at half opacity, in left, top, right, bottom order.
 
@@ -94,11 +102,11 @@ The copy studies pair the x = 4.50 pointer with a 13 px circular badge. The plus
 
 At 32 and 48 px, draft 03 joins the pointer and badge at half opacity. Draft 02 keeps the pointer and badge separate at all 21 checked sizes.
 
-Poise uses the x = 4.50 pointer for `default`, `alias`, `context-menu`, `copy`, `help`, and `no-drop` across its four artwork palettes. These roles share the (6.125, 4.75) hotspot. The badge roles use layout 02.
+The earlier 03b family used the x = 4.50 pointer with badge layout 02.
 
 ### Circular accent
 
-The main, centered, and mirrored arrows and the arrow in each badge and `progress` frame use an 8 px solid circle on the 32 px canvas. The circle is centered on the axis of the upright arrow at the former square's center, with zero axial offset.
+The main, centered, and mirrored arrows and the arrow in each badge and `progress` frame use an 8 px solid circle on the 32 px canvas. The circle is centered on the axis of the upright arrow level with the two wing centers. In the default position its center is approximately (9.32161, 16.75911).
 
 ## Placement of the remaining cursors
 
@@ -115,9 +123,9 @@ when inspecting cursor swaps, and check the full canvas for placement.
 - Balance the painted bounds of the hand and tool cursors. Use the fingertip,
   nib, or lens center as the hotspot. The closed hand and its prohibited
   variant use the same point in the palm.
-- The `dnd-no-drop` and `no-drop` badges share the same center at (21.75, 22.5625)
+- The `dnd-no-drop` and `no-drop` badges share the same center at (23, 23)
   and outer diameter of 13 px. The hand uses the same placement as
-  `dnd-move`. Both hand paths have a circular cutout at the ring centerline
+  `dnd-move`. A single clip cuts both hand paths at the ring centerline
   so the two open sectors show the background throughout the overlap.
 
 ### Text selection
@@ -129,7 +137,7 @@ The 9 px opening and 24 px span share the hotspot at (16, 16).
 [Vertical text](../Amber/vertical-text.svg) rotates the pair by −90°.
 
 The straight flanks meet the rounded tip and circular back tangentially.
-They retain the arrow's 46.4068° included angle. In local coordinates the
+They retain the earlier 03b arrow’s 46.4068° included angle. In local coordinates the
 tip radius on the stroke centerline is 1.24 px and the back radius is
 2.0625 px. After scaling, the clipped accent is 5 px in diameter and reaches
 2.84375 px inward from the inner edge of the back outline on the symmetry axis.
@@ -261,7 +269,7 @@ The revised studies use one convex side curve between the rounded wrist corner a
 | 1.05 px | 14.17 px | [Study](closed-fist-vertical-105.svg) | [With prohibition](closed-fist-vertical-105-no-drop.svg) |
 | 1.25 px | 13.97 px | [Study](closed-fist-vertical-125.svg) | [With prohibition](closed-fist-vertical-125-no-drop.svg) |
 
-The selected [1.25 px hand](closed-fist-vertical-125.svg) and [drag prohibition hand](closed-fist-vertical-125-no-drop.svg) supply the four crown heights, palm, wrist, thumb and badge cutout. Both roles share a hotspot at (16, 16). The [knuckle construction](closed_fist.py) uses four 1.54-unit circular crowns with concentric 0.84-unit faces in the hand's local coordinates. The three creases have vertical axes, 4.25° of taper on each side and round tips. The little finger meets the right wall through a convex cubic on each contour. Its curvature matches the circular shoulder at one end and reaches zero at the straight side. Run `python Source/Artwork/Poise/Drafts/closed_fist.py` from the repository root to regenerate both roles in all four artwork bases.
+The selected [1.25 px hand](closed-fist-vertical-125.svg) supplies the four crown heights, palm, wrist and thumb for both roles. The [earlier prohibition study](closed-fist-vertical-125-no-drop.svg) records the old cutout. The current clip uses a 5.375 px radius at (23, 23), directly under the ring. Both roles share a hotspot at (16, 16). The [knuckle construction](closed_fist.py) uses four 1.54-unit circular crowns with concentric 0.84-unit faces in the hand's local coordinates. The three creases have vertical axes, 4.25° of taper on each side and round tips. The little finger meets the right wall through a convex cubic on each contour. Its curvature matches the circular shoulder at one end and reaches zero at the straight side. Run `python Source/Artwork/Poise/Drafts/closed_fist.py` from the repository root to regenerate both roles in all four artwork bases.
 
 ### Hand placement
 
@@ -277,8 +285,8 @@ each group at a fixed screen hotspot and the two groups on the same canvas.
 In the full previews, center the entire 140 px canvas in each 194 × 162 px
 cell. Use the same (27, 11) origin for all six roles, including the badges.
 
-For `pointer`, `openhand` and `dnd-move`, place the 5.5 px radius accent at
-(21.75, 22.5625) in canvas coordinates. Keep the outer path and face mask
+For `pointer`, `openhand` and `dnd-move`, place the 6.5 px radius accent at
+(23, 23) in canvas coordinates. Keep the outer path and face mask
 aligned when moving a hand. Apply the outline adjustment to the mask path.
 Leave the accent out of `pointer-pin`, `pointer-person` and `dnd-no-drop`.
 
@@ -298,6 +306,6 @@ The Person Select head is 4.1 px wide with a 1.35 px gap below it. The torso has
 
 ### Five-dot loading states
 
-On the 32 px canvas, the `progress` spinner is centered at (21.75, 22.5625) and shares its arrow and hotspot with `default`. The `wait` spinner is centered at its (16, 16) hotspot. The expanded overall diameters are 15 and 26 px. The dot diameters range from 4.2 to 5 px in `progress` and 7.3 to 8.7 px in `wait`.
+On the 32 px canvas, the `progress` spinner is centered at (23, 23) and shares its arrow and hotspot with `default`. The `wait` spinner is centered at its (16, 16) hotspot. The expanded overall diameters are 15 and 26 px. The dot diameters range from 4.2 to 5 px in `progress` and 7.3 to 8.7 px in `wait`.
 
 Both use a 2.15 second uniform clockwise turn and two smooth contractions to 84% of their expanded footprint. Progress and wait each use five dots in the theme's single loader color. These settings are shared by all ten palettes.

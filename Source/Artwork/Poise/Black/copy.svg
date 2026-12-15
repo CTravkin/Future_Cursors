@@ -1,59 +1,12 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
-   xmlns:dc="http://purl.org/dc/elements/1.1/"
-   xmlns:cc="http://creativecommons.org/ns#"
-   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-   xmlns:svg="http://www.w3.org/2000/svg"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   width="32"
-   height="32"
-   version="1.1"
-   viewBox="0 0 32 32"
-   id="cursor"
-   sodipodi:docname="copy.svg"
-   inkscape:version="1.0.2 (e86c870879, 2021-01-15, custom)">
- <metadata>
-    <rdf:RDF>
-      <cc:Work
-         rdf:about="">
-        <dc:format>image/svg+xml</dc:format>
-        <dc:type
-           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title />
-      </cc:Work>
-    </rdf:RDF>
-  </metadata>
-  <g id="arrow" transform="translate(5.7897714234 4.75) rotate(-23.203402062) translate(-15 -7)">
-  <g
-     id="pointer"
-     transform="translate(15.57112,-0.86255793)">
-    <g
-       transform="translate(-82.57112,3.3884359)">
-      <circle id="accent-face" cx="82" cy="17.37511991" r="4" fill="#646464"/>
-      <path
-         style="fill:#181818;fill-opacity:1;stroke:#f8f7f4;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-         d="M 82 3.3188079
-            C 81.2639789 3.3188079 80.81105509 3.9741229 80.55588486 4.5693819
-            L 77.97073477 10.6
-            C 77.46347419 11.7833333 76.87459511 12.9666667 76.40770879 14.15
-            C 76.09046836 14.9540526 75.81790158 15.6547188 75.64301612 16.123846
-            C 75.40110305 16.7727735 75.34257227 18.008786 76.69867891 18.5000535
-            C 78.45070623 19.1347485 80.43859601 16.207326 82 16.207326
-            C 83.56140399 16.207326 85.54929377 19.1347485 87.30132109 18.5000535
-            C 88.65742773 18.008786 88.59889695 16.7727735 88.35698388 16.123846
-            C 88.18209842 15.6547188 87.90953164 14.9540526 87.59229121 14.15
-            C 87.12540489 12.9666667 86.53652581 11.7833333 86.02926523 10.6
-            L 83.44411514 4.5693819
-            C 83.18894491 3.9741229 82.7360211 3.3188079 82 3.3188079
-            Z"
-         data-poise-outline="stroke"
-         id="body" />
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+ <g id="arrow" transform="translate(4.0625 4.0625) rotate(-22.5) translate(-14 -7)">
+  <g id="pointer" transform="translate(14 7)">
+   <circle id="accent-face" cx="0" cy="13.74270804611" r="4" fill="#646464"/>
+   <path id="body" fill="#f8f7f4" d="M -1.90550153580 -0.78928457925 L -7.59791759224 12.95342346685 A 2.0625 2.0625 0 0 0 -4.60663871883 15.49627407656 L -0.85546093265 13.17361056757 A 1.625 1.625 0 0 1 0.85546093265 13.17361056757 L 4.60663871883 15.49627407656 A 2.0625 2.0625 0 0 0 7.59791759224 12.95342346685 L 1.90550153580 -0.78928457925 A 2.0625 2.0625 0 0 0 -1.90550153580 -0.78928457925 Z"/>
+   <path id="face" fill="#181818" data-poise-outline="arrow" d="M -0.98162200329 -0.40660114689 L -6.67403805972 13.33610689922 A 1.0625 1.0625 0 0 0 -5.13307621585 14.64606024361 L -1.38189842967 12.32339673462 A 2.625 2.625 0 0 1 1.38189842967 12.32339673462 L 5.13307621585 14.64606024361 A 1.0625 1.0625 0 0 0 6.67403805972 13.33610689922 L 0.98162200329 -0.40660114689 A 1.0625 1.0625 0 0 0 -0.98162200329 -0.40660114689 Z"/>
   </g>
-  </g>
- <g id="badge" transform="translate(21.75 22.5625)">
+ </g>
+ <g id="badge" transform="translate(23 23)">
   <circle id="badge-face" cx="0" cy="0" r="6.5" fill="#646464"/>
   <path id="plus" fill="none" stroke="#f8f7f4" stroke-width="1.5" stroke-linecap="round" d="M -3.35 0 H 3.35 M 0 -3.35 V 3.35"/>
  </g>
