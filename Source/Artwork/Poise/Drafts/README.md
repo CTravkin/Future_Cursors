@@ -349,6 +349,16 @@ The three folded fingers on the pointing hand use the same face diameter as its 
 
 On both hands the inner edge from the thumb to the wrist follows one cubic Bézier curve. The outer edge follows its normal offset and meets the existing wrist line tangentially.
 
+### Hand silhouette studies
+
+These studies use a 32 px canvas and a fixed 0.875 px outline. Placement, hotspots and palm accents remain open. The shipped hands and badges are unchanged.
+
+- [Pointing hand 02](pointing-hand-02.svg) is 19 px tall with index edges at x = 12 and 16. The folded crowns descend by 0.9 px per step. Reverse arcs of radius 0.225 px join the inner caps directly. The horizontal center spacing is 2.425 px up to the ring finger and 2.31 px to the little finger. The little finger uses a 1.925 px outer radius and a 1.05 px inner radius. The right edge leans 8.5° from vertical.
+- [Open hand 02](open-hand-02.svg) shares the pointing hand's thumb curves, lower palm, wrist and right edge. The upper thumb meets the tilted index earlier on the outer contour. Both thumb tip arcs are centered at (8.22, 15.77), with radii of 1.225 and 0.35 px.
+- [Closed hand 02](closed-hand-02.svg) keeps the folded thumb and curved side. All three hands use the same cap radii, with 2 px outer and 1.125 px inner radii for the first three fingers. The wrist baseline is at y = 25 for comparison.
+
+Use the second pointing silhouette for both Windows badges and the second closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
+
 ### Windows hand badges
 
 Location Select and Person Select share the pointing hand's position and hotspot (13.342, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
