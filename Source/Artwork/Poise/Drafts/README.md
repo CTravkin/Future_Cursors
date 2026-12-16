@@ -198,6 +198,33 @@ The raster build averages 8 × 8 samples per pixel. At 32 px the four
 central pixels of the hole carry the outline color. The click is in
 pixel (6, 25), with about 15% coverage immediately left and below it.
 
+### Color picker
+
+The [pipette](../Amber/color-picker.svg) measures 25.5 px along the same
+−45° axis as the pencil and drafting pen. All three tools use the same
+contact point (6.636686, 25.363314) on the 32 px canvas. The 2.5 px nose
+stays parallel up to x = 2.25 in pipette coordinates, then widens over
+5 px to the 5 px glass body. The neck narrows to 3.5 px at x = 17.
+Its outer concave radius is 1.25 px. The 8 px bulb closes the silhouette
+with a 240° arc centered at (21.5, 0).
+
+Keep the tip and hotspot registered to the other two tools. The midpoint
+of the painted bounds is (15.454, 16.546). Centering those bounds would
+move the tip by 0.546 px on each axis and change the click pixel at 32 px.
+The shared placement keeps the scale centered on a pixel and the tip
+stationary when switching tools.
+
+The straight glass walls run from x = 7.25 to x = 13.862385. Their midpoint
+places the scale at (13.5, 18.5) on the canvas. Its two round caps move
+with the outline width to keep the full length at 8.2 px. Both strokes
+measure 0.875 px by default.
+
+The accent is a single circle of radius 7 with its center at x = 18.5.
+It meets the inner wall at x = 13.75. The default center is
+(18.5, 6.766741), leaving 0.569895 px to the nearest end of the scale.
+The fixed outer stroke and clipped inner stroke follow the same contour
+as in the drafting pen. Raster exports average 8 × 8 samples per pixel.
+
 ### Magnifiers
 
 [Zoom in](../Amber/zoom-in.svg) and [zoom out](../Amber/zoom-out.svg) share

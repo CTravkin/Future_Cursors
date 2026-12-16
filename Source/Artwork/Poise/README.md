@@ -10,7 +10,7 @@ The main, centered and mirrored arrows share the same body outline and solid cir
 
 The [approved pointer](Drafts/README.md#pointer-6) has a 45° tip and a 19 px upright height. The default and progress hotspots are (4, 4), the mirrored hotspot is (28, 4) and the upright hotspot is (14, 7). The SVG positions apply directly to all exports. Raster builds sample the pointer at eight times the target resolution on each axis and average the covered area. Every badge and progress frame reuses the same default pointer pixels at a given size.
 
-For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling. The color picker expands only the exterior subpath of the inner fill, preserving its cutouts.
+For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling.
 
 The [pencil](Drafts/README.md#pencil) shares the magnifier handle's width and round end. The outline setting offsets the straight sides and circular shoulders inside the silhouette. The lead stays 2.8 px long. The pencil and both magnifiers have centered painted bounds. Their raster hotspots select the pixels containing the centers of the rounded tip and lens respectively.
 
@@ -23,6 +23,8 @@ The plain pointing hand, open palm and fist have a theme-colored sector at the w
 Windows Location Select and Person Select reuse the pointing hand and its hotspot, with the 13 px badge centered at (23, 23). Location Select adapts the [Fluent Location 16 Filled icon](https://github.com/microsoft/fluentui-system-icons/blob/main/assets/Location/SVG/ic_fluent_location_16_filled.svg) by enlarging the cutout. The Windows package includes the [Microsoft MIT license](Fluent-MIT.txt).
 
 The [drafting pen](Drafts/README.md#drafting-pen) shares the pencil's tip, length, rounded handle and hotspot. Its accent runs from the inner shoulder to the rounded end and touches the axis at (22, 10). The outline setting adjusts the inner stroke and the accent radius together. The 1.25 px slit and 3 px hole stay fixed. Linux and KDE use this artwork for `draft`. Windows Handwriting continues to use the pencil.
+
+The [color picker](Drafts/README.md#color-picker) shares the drawing tools' contact point. Its scale follows the outline width and stays 8.2 px long. A single circle with a 7 px radius extends from the bulb into the glass. Linux exports the pipette as both Xcursor and KDE scalable artwork.
 
 Both text pointers use two opposed [F6 marks](Drafts/README.md#text-selection) around the center hotspot. The 1.25× artwork scale preserves the enlarged silhouette while the inner edge compensates for scaling. At the default setting, the outline is 0.875 px and the opening is 9 px on the 32 px canvas. The horizontal pair is a quarter turn of the vertical pair.
 

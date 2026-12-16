@@ -71,17 +71,6 @@ class PoiseOutline:
         style = _style_properties(element) | self._expansion_stroke(element)
         element.set("style", ";".join(f"{key}:{value}" for key, value in style.items()))
 
-    def _expanded_perimeter(self, element):
-        # The authored first closed subpath surrounds the face. The remaining
-        # subpaths cut holes through it and retain their original widths.
-        perimeter = re.match(r"^[^Zz]*[Zz]", element.get("d", ""))
-        if element.tag != SVG + "path" or perimeter is None:
-            raise ValueError(f"Expected a closed Poise face path: {element.get('id', element.tag)}")
-        attrs = self._expansion_stroke(element) | {"d": perimeter[0], "fill": "none"}
-        if "transform" in element.attrib:
-            attrs["transform"] = element.attrib["transform"]
-        return ET.Element(SVG + "path", attrs)
-
     def _expand_magnifier(self, face):
         # Keep the outer silhouette, end center and insertion depth fixed.
         delta = 1 - self.width
@@ -123,12 +112,23 @@ class PoiseOutline:
         accent.set("cx", _svg_number(end + distance * math.cos(angle) - 0.9 * math.sin(angle)))
         accent.set("cy", _svg_number(distance * math.sin(angle) + 0.9 * math.cos(angle)))
 
-    def _expand_nib(self, group):
+    def _expand_tool(self, group, mode):
         # The outer stroke already contributes half its width inside the
         # silhouette. Clip the adjustable stroke to the same centerline.
         edge = group.find("./*[@id='edge']")
         edge.set("stroke-width", _svg_number(2 * self.width - 0.875))
         accent = group.find("./*[@id='accent']")
+        if mode == "pipette":
+            # Keep the circle on the inner glass wall at x = 13.75.
+            accent.set("cy", _svg_number(float(accent.get("cy")) + 1 - self.width))
+            # Move the round cap centers apart to preserve the full 8.2 px span.
+            scale = group.find("./*[@id='scale']")
+            _, left, _, _, right = scale.get("d").split()
+            delta = (1 - self.width) / 2
+            scale.set("d", f"M {_svg_number(float(left) - delta)} 0 H {_svg_number(float(right) + delta)}")
+            scale.set("stroke-width", _svg_number(self.width))
+            return
+
         # Tangency at (22, 10) fixes the longitudinal coordinate. The
         # circle also passes through the inner shoulder at (12.75, -half).
         half = 5.625 - self.width
@@ -151,14 +151,12 @@ class PoiseOutline:
                     element.set("d", arrow_path(self.width))
                 elif mode == "face":
                     self._expand_fill(element)
-                elif mode == "face-outer":
-                    parent.insert(list(parent).index(element) + 1, self._expanded_perimeter(element))
                 elif mode == "magnifier":
                     self._expand_magnifier(element)
                 elif mode == "pencil":
                     self._expand_pencil(parent, element)
-                elif mode == "nib":
-                    self._expand_nib(element)
+                elif mode in ("nib", "pipette"):
+                    self._expand_tool(element, mode)
                 elif mode == "text-edge":
                     # Each stroke supplies one side of the scaled mark's border.
                     factor = float(element.get("stroke-width"))

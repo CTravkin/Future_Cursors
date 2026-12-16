@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.15.0"
-build = 63
+version = "1.16.0"
+build = 64
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -64,8 +64,8 @@ name = "Poise"
 author = "Constantine Travkin"
 artwork_base = "Poise"
 outline_width = 0.875
-# Select the pixel containing the center of the tip or lens.
-pixel_center_roles = ["draft", "pencil", "zoom-in", "zoom-out"]
+# Select the pixel containing the tool contact point or lens center.
+pixel_center_roles = ["color-picker", "draft", "pencil", "zoom-in", "zoom-out"]
 
 [editions.poise.windows.additional_animation_sizes]
 # These frames keep the Arrow hotspot at the intermediate Windows sizes too.
@@ -106,7 +106,7 @@ bottom_left_corner = [5, 27]
 bottom_right_corner = [27, 27]
 cell = [16, 16]
 center_ptr = [14, 7]
-"color-picker" = [7.875, 24.4375]
+"color-picker" = [6.6366856172, 25.3633143828]
 "context-menu" = [4, 4]
 copy = [4, 4]
 default = [4, 4]
