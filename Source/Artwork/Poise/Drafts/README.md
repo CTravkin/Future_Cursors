@@ -444,6 +444,12 @@ Study 14 retains the four crown heights, three crease end heights, thumb junctio
 - [14 A](closed-hand-14a.svg) keeps the four inner radii of 13 B at 1.25, 1.25, 1.25 and 1.175 px.
 - [14 B](closed-hand-14b.svg) retains the 1.25 px index radius to preserve the thumb junction. The middle, ring and little fingers use the scaled radii of open hand 10, approximately 1.164, 1.164 and 1.091 px. Their centers move along the same axes to keep the tops level with 13 B. This leaves more ink between the fingers at 32 px.
 
+[Closed hand 15](closed-hand-15.svg) matches all four finger widths and axes of [open hand 10](open-hand-10.svg) after its scale transform. The inner diameters are 2.327425 px for the first three fingers and 2.181961 px for the little finger. Each semicircle uses two 90° arcs. The outer crowns are concentric with a 0.875 px outline.
+
+The index narrows equally on both sides of its −4° axis. Its straight edge and the 20° thumb crease meet at (13.004828, 17.45). The four crown heights, 15.41 px overall height and 6.5 px wrist base remain as in 14 B.
+
+The crease tips keep their heights from 14 B. Each reverse arc is tangent to both adjacent finger edges. From index to little finger, their radii are 0.199991, 0.209321 and 0.178003 px. The three outer joins retain the 0.145 px radius.
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
