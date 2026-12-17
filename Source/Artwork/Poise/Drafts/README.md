@@ -377,6 +377,11 @@ All three 05 studies share a straight outer wrist base from (15, 25) to (21.5, 2
 - [Open hand 05](open-hand-05.svg) keeps the index at 7.01 px and multiplies each length difference from the index in 04 by 1.6. The resulting middle, ring and little finger spans are 8.51, 7.69 and 4.80 px. The right edge curves into the wrist slope and ends in a 0.65 px outer radius.
 - [Closed hand 05](closed-hand-05.svg) keeps the knuckles of 04. The side below the little finger stays nearly vertical before turning into a shorter slope with a 0.85 px outer radius.
 
+Study 06 retains [pointing hand 05](pointing-hand-05.svg) as the reference. Both new hands follow its 11.46° straight tangent from the little finger towards the same 6.5 px wrist base. A 0.29 px outer radius softens the lower right corner on both.
+
+- [Open hand 06](open-hand-06.svg) leans the fingers −4°, 0°, 4.5° and 10.5° from vertical along their inner sides. The middle and little fingers gain 0.24 and 0.32 px respectively, with the index and ring lengths unchanged. The outer thumb contour matches the pointing hand from the wrist to the web at (11.925, 15.233).
+- [Closed hand 06](closed-hand-06.svg) shifts the knuckles to the right and aligns the middle finger vertically. The knuckle heights and crease depths stay as in 05. The thumb meets the shifted index while keeping the lower palm and wrist in place.
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
