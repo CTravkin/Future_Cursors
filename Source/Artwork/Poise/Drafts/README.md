@@ -363,6 +363,14 @@ The third studies widen the first three finger faces from 2.25 to 2.4 px and the
 - [Open hand 03](open-hand-03.svg) shares the nail, lower palm and wrist with the pointing hand. The fingers lean −4.5°, −1.5°, 1.5° and 4.5° from vertical. Each finger has parallel sides. The three crease centers share y = 14.12. The little finger curves into the 8.5° outer palm edge.
 - [Closed hand 03](closed-hand-03.svg) keeps the curved wrist and aligns the two outer finger sides vertically. All three creases have vertical axes, a 3.4° taper on each side and 0.2125 px tip radii centered at y = 12.69.
 
+The fourth studies keep the cap widths and shallow pointing-hand creases from 03.
+
+- [Pointing hand 04](pointing-hand-04.svg) and [open hand 04](open-hand-04.svg) share a deeper thumb curve. The nail keeps its inner corner at (7.25, 15.6), its 99° included angle and its 0.28 px outer radius. Both hands use a continuous curve from the little finger to the wrist.
+- The open hand keeps the index tip at y = 7.25 and its first web at y = 14.26. The inner sides of the fingers lean −7°, −2°, 2.5° and 8° from vertical. The outer sides curve into the palm.
+- [Closed hand 04](closed-hand-04.svg) uses slightly divergent knuckles and staggered crease ends. The index and little finger flow into curved sides.
+
+The open hand adapts the mean web-to-tip lengths in [Human Hand: Kinematics, Statics, and Dynamics, table 1](https://iris.polito.it/retrieve/handle/11583/2460637/55259/2011%20-%20Chen%20Chen%20-%20Human%20Hand%3D%20Kinematics%2C%20Statics%2C%20and%20Dynamics.pdf#page=3). Normalize each group's means to its index length, then average the two ratios equally. Apply the resulting 1.000, 1.134, 1.061 and 0.803 ratios to a 7.01 px vertical span. Measure to the outer tips from the adjacent web ends, averaging both ends for the middle and ring fingers. This is a drawing convention for the stylized hand.
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
