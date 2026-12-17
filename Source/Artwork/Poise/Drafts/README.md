@@ -371,6 +371,12 @@ The fourth studies keep the cap widths and shallow pointing-hand creases from 03
 
 The open hand adapts the mean web-to-tip lengths in [Human Hand: Kinematics, Statics, and Dynamics, table 1](https://iris.polito.it/retrieve/handle/11583/2460637/55259/2011%20-%20Chen%20Chen%20-%20Human%20Hand%3D%20Kinematics%2C%20Statics%2C%20and%20Dynamics.pdf#page=3). Normalize each group's means to its index length, then average the two ratios equally. Apply the resulting 1.000, 1.134, 1.061 and 0.803 ratios to a 7.01 px vertical span. Measure to the outer tips from the adjacent web ends, averaging both ends for the middle and ring fingers. This is a drawing convention for the stylized hand.
 
+All three 05 studies share a straight outer wrist base from (15, 25) to (21.5, 25). The lower right edge leans 11.46° from vertical. The inner base lengths vary with the outer corner radius.
+
+- [Pointing hand 05](pointing-hand-05.svg) runs a straight tangent from the little finger to the wrist corner. The pointing and open hands restore the thumb fullness of 03 with a slight bend and the same 99° nail angle.
+- [Open hand 05](open-hand-05.svg) keeps the index at 7.01 px and multiplies each length difference from the index in 04 by 1.6. The resulting middle, ring and little finger spans are 8.51, 7.69 and 4.80 px. The right edge curves into the wrist slope and ends in a 0.65 px outer radius.
+- [Closed hand 05](closed-hand-05.svg) keeps the knuckles of 04. The side below the little finger stays nearly vertical before turning into a shorter slope with a 0.85 px outer radius.
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
