@@ -393,6 +393,17 @@ The four closed hands share a 6.5 px wrist base and a curved right edge. The lef
 | [07 C](closed-hand-07c.svg) | 14.98 | 0.83, 0.99, 0.76 | Shallow scallops replace most straight crease sides |
 | [07 D](closed-hand-07d.svg) | 15.78 | 1.45, 1.68, 1.27 | Stronger fall from the middle knuckle to the little finger |
 
+The agreed hand shapes are [pointing hand 05](pointing-hand-05.svg) and [open hand 07](open-hand-07.svg). Study 08 keeps both unchanged and explores four closed hands based on 07 B.
+
+Each knuckle center in 08 lies on the corresponding finger axis of open hand 07. The axes run through the circular cap centers at −4°, 0°, 4.5° and 10.5° from vertical. At y = 14 they cross x = 13.919, 16.640, 19.351 and 21.972. The 6.5 px wrist base runs from (15, 25) to (21.5, 25) in all four studies.
+
+| Closed hand | Height (px) | Profile |
+| --- | ---: | --- |
+| [08 A](closed-hand-08a.svg) | 15.42 | Preserves the knuckle heights and crease depths of 07 B on the shared axes |
+| [08 B](closed-hand-08b.svg) | 15.66 | Higher middle knuckle, lower little knuckle and a tighter turn into the wrist |
+| [08 C](closed-hand-08c.svg) | 15.25 | Lower crown, tucked thumb and a broader wrist curve |
+| [08 D](closed-hand-08d.svg) | 15.65 | Thumb overlaps the index with a short inward crease |
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
