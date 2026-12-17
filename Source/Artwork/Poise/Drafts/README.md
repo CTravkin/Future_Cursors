@@ -324,7 +324,7 @@ The selected [1.25 px hand](closed-fist-vertical-125.svg) supplies the four crow
 
 ### Hand placement
 
-All three silhouettes share the baseline at y = 24 on the 32 px canvas. Use
+All three shipped hands share the baseline at y = 24 on the 32 px canvas. Use
 the midpoint of the outer silhouette at y = 18 as the horizontal reference.
 The accepted closed fist places this point at x = 15.3544. Align the open
 and pointing hands to that section by translation. Keep the different
@@ -351,7 +351,7 @@ On both hands the inner edge from the thumb to the wrist follows one cubic Bézi
 
 ### Hand silhouette studies
 
-These studies use a 32 px canvas and a fixed 0.875 px outline. Placement, hotspots and palm accents remain open. The shipped hands and badges are unchanged.
+These studies use a 32 px canvas and a fixed 0.875 px outline. Studies 01–16 explore the silhouettes. [Study 17](#hand-placement-study-17) applies the shared wrist placement, hotspots and palm accents. The shipped hands and badges are unchanged.
 
 - [Pointing hand 02](pointing-hand-02.svg) is 19 px tall with index edges at x = 12 and 16. The folded crowns descend by 0.9 px per step. Reverse arcs of radius 0.225 px join the inner caps directly. The horizontal center spacing is 2.425 px up to the ring finger and 2.31 px to the little finger. The little finger uses a 1.925 px outer radius and a 1.05 px inner radius. The right edge leans 8.5° from vertical.
 - [Open hand 02](open-hand-02.svg) shares the pointing hand's thumb curves, lower palm, wrist and right edge. The upper thumb meets the tilted index earlier on the outer contour. Both thumb tip arcs are centered at (8.22, 15.77), with radii of 1.225 and 0.35 px.
@@ -466,9 +466,23 @@ The selected silhouettes are [pointing hand 05](pointing-hand-05.svg), [open han
 
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
+### Hand placement study 17
+
+The three hands move 1 px left and 1 px up from the selected silhouettes. Align the full outer wrist from (14, 24) to (20.5, 24) across all six roles. The wrist takes priority over matching the midpoint at y = 18. The section centers are x = 14.9804, 15.0718 and 15.4693 for the pointing, open and closed hands.
+
+| Hand | Related roles | Draft hotspot at 32 px | Margins at alpha 128, left / top / right / bottom (px) |
+| --- | --- | --- | --- |
+| [Pointing](pointing-hand-17.svg) | [Location](pointing-hand-17-pin.svg), [Person](pointing-hand-17-person.svg) | (13, 6) | 5 / 5 / 10 / 8 |
+| [Open](open-hand-17.svg) | Grab | (16, 16) | 6 / 5 / 9 / 8 |
+| [Closed](closed-hand-17.svg) | [Prohibited drag](closed-hand-17-no-drop.svg) | (16, 16) | 8 / 9 / 9 / 8 |
+
+Margins refer to the plain hands. The pointing hotspot lies on the index axis 1 px below the tip. The open hand uses canvas coordinates throughout. Split the semicircular caps into quarter arcs and keep the 0.875 px offset along the thumb curves. The closed hand retains the profile of 16 C.
+
+The face masks expose the original 13 px accent disc centered at (23, 23). The visible areas are approximately 17.32, 18.49 and 23.12 square pixels respectively. The three badge roles omit the accent and use the same paths as their plain hands. The prohibition clip follows the ring centerline at radius 5.375 px.
+
 ### Windows hand badges
 
-Location Select and Person Select share the pointing hand's position and hotspot (13.342, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
+In the shipped artwork, Location Select and Person Select share the pointing hand's position and hotspot (13.342, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
 
 The Person Select head is 4.1 px wide with a 1.35 px gap below it. The torso has 0.625 px top corner radii and a 4.4 px lower arc concentric with the disc. Location Select keeps the Fluent Filled outer silhouette and enlarges the circular cutout from about 2.5 to 3 px. Dimensions refer to the 32 px canvas.
 
