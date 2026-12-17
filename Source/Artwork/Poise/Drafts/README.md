@@ -393,7 +393,7 @@ The four closed hands share a 6.5 px wrist base and a curved right edge. The lef
 | [07 C](closed-hand-07c.svg) | 14.98 | 0.83, 0.99, 0.76 | Shallow scallops replace most straight crease sides |
 | [07 D](closed-hand-07d.svg) | 15.78 | 1.45, 1.68, 1.27 | Stronger fall from the middle knuckle to the little finger |
 
-The agreed hand shapes are [pointing hand 05](pointing-hand-05.svg) and [open hand 07](open-hand-07.svg). Study 08 keeps both unchanged and explores four closed hands based on 07 B.
+Study 08 keeps [pointing hand 05](pointing-hand-05.svg) and [open hand 07](open-hand-07.svg) unchanged and explores four closed hands based on 07 B.
 
 Each knuckle center in 08 lies on the corresponding finger axis of open hand 07. The axes run through the circular cap centers at −4°, 0°, 4.5° and 10.5° from vertical. At y = 14 they cross x = 13.919, 16.640, 19.351 and 21.972. The 6.5 px wrist base runs from (15, 25) to (21.5, 25) in all four studies.
 
@@ -403,6 +403,14 @@ Each knuckle center in 08 lies on the corresponding finger axis of open hand 07.
 | [08 B](closed-hand-08b.svg) | 15.66 | Higher middle knuckle, lower little knuckle and a tighter turn into the wrist |
 | [08 C](closed-hand-08c.svg) | 15.25 | Lower crown, tucked thumb and a broader wrist curve |
 | [08 D](closed-hand-08d.svg) | 15.65 | Thumb overlaps the index with a short inward crease |
+
+The agreed shapes are [pointing hand 05](pointing-hand-05.svg) and [open hand 07 at 19 px](open-hand-07-19px.svg). The latter preserves the approved preview transform. Measure the paths after applying the group transform. Both silhouettes span y = 6 to 25 and retain the 0.875 px outline and 6.5 px wrist base.
+
+Study 09 aligns the knuckles of 08 B with the resized palm. The axes now cross y = 14 at x = 13.930, 16.591, 19.244 and 21.818. All three versions retain the knuckle heights and finger crease depths of 08 B. They share one outer contour and differ only at the crease between the thumb and index. This crease starts at the outline width of 0.875 px.
+
+- [09 A](closed-hand-09a.svg) tapers to a sharp point.
+- [09 B](closed-hand-09b.svg) shortens the taper and rounds its tip to a radius of 0.135 px.
+- [09 C](closed-hand-09c.svg) keeps the full outline width and ends in a semicircle of radius 0.4375 px.
 
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
