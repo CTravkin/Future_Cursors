@@ -434,6 +434,11 @@ Study 12 compares the three knuckle creases at 32 px. In 11 their ends lie at y 
 
 In B and C the right curve starts at the lowered little finger and retains the wrist tangent. Compare the native raster and the enlarged pixels in both polarities, including the prohibition ring.
 
+Study 13 returns to the circular knuckles of 11. The inner and outer crowns share centers again. Short curves join the inner arcs to rounded crease tips. Relative to the knuckles, the three creases extend 0.74, 0.96 and 0.60 px deeper than in 11, from index to little finger. The thumb junction, finger axes, height differences between knuckles and 6.5 px wrist base stay fixed.
+
+- [13 A](closed-hand-13a.svg) retains the exact outer path of 11 and its 15.66 px height.
+- [13 B](closed-hand-13b.svg) lowers each knuckle center by 0.25 px vertically along its finger axis. At 15.41 px tall it retains the same crease depths as 13 A. The curve below the little finger meets the original wrist corner.
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
