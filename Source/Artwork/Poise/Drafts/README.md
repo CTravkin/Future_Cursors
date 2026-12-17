@@ -357,7 +357,13 @@ These studies use a 32 px canvas and a fixed 0.875 px outline. Placement, hotspo
 - [Open hand 02](open-hand-02.svg) shares the pointing hand's thumb curves, lower palm, wrist and right edge. The upper thumb meets the tilted index earlier on the outer contour. Both thumb tip arcs are centered at (8.22, 15.77), with radii of 1.225 and 0.35 px.
 - [Closed hand 02](closed-hand-02.svg) keeps the folded thumb and curved side. All three hands use the same cap radii, with 2 px outer and 1.125 px inner radii for the first three fingers. The wrist baseline is at y = 25 for comparison.
 
-Use the second pointing silhouette for both Windows badges and the second closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
+The third studies widen the first three finger faces from 2.25 to 2.4 px and the little finger from 2.1 to 2.25 px. Each outer cap shares its center with the inner cap.
+
+- [Pointing hand 03](pointing-hand-03.svg) keeps the 19 px height and x = 14 index axis. The outer edges move to x = 11.925 and 16.075. The folded fingers retain the 0.9 px step and shallow grooves. Two cubic curves meet at the inner nail corner (7.25, 15.6). The outer corner uses a tangent 0.28 px arc.
+- [Open hand 03](open-hand-03.svg) shares the nail, lower palm and wrist with the pointing hand. The fingers lean −4.5°, −1.5°, 1.5° and 4.5° from vertical. Each finger has parallel sides. The three crease centers share y = 14.12. The little finger curves into the 8.5° outer palm edge.
+- [Closed hand 03](closed-hand-03.svg) keeps the curved wrist and aligns the two outer finger sides vertically. All three creases have vertical axes, a 3.4° taper on each side and 0.2125 px tip radii centered at y = 12.69.
+
+For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
 
