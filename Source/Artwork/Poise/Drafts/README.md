@@ -480,6 +480,22 @@ Margins refer to the plain hands. The pointing hotspot lies on the index axis 1 
 
 The face masks expose the original 13 px accent disc centered at (23, 23). The visible areas are approximately 17.32, 18.49 and 23.12 square pixels respectively. The three badge roles omit the accent and use the same paths as their plain hands. The prohibition clip follows the ring centerline at radius 5.375 px.
 
+### Hand accent study 18
+
+These comparisons vary only the radius of the accent circle in the three plain hands from [study 17](#hand-placement-study-17). Keep the center at (23, 23). Each triple lists the pointing, open and closed hands in order. Areas measure the intersection of the disc and the face inside the outline on a 32 px canvas.
+
+| Study | Diameter (px) | Visible area (px²) |
+| --- | --- | --- |
+| 17 | 13 | 17.32 / 18.49 / 23.12 |
+| 18 A | 13.5 | 19.47 / 20.68 / 25.46 |
+| 18 B | 14 | 21.74 / 22.98 / 27.91 |
+| 18 C | 14.5 | 24.11 / 25.39 / 30.46 |
+| 18 D | 15 | 26.60 / 27.91 / 33.11 |
+| 18 E | 14.29 / 14.03 / 13 | 23.10 / 23.12 / 23.12 |
+| 18 F | 14.05 / 14.90 / 13 | 21.97 / 27.40 / 23.12 |
+
+E and F keep the original closed hand as the reference. E matches its visible area. F matches its share of the face, approximately 17.55%. Diameters are rounded to 0.01 px.
+
 ### Windows hand badges
 
 In the shipped artwork, Location Select and Person Select share the pointing hand's position and hotspot (13.342, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
