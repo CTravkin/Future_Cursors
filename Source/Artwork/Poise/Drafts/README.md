@@ -424,6 +424,16 @@ The closed hands in study 10 keep the knuckle centers, right edge and wrist of 0
 
 The outer thumb curve meets the straight index edge directly. The parallel inner edge runs from the index cap to the 20° crease tip at (12.918, 17.45). A straight segment connects the tip to the thumb curve.
 
+Study 12 compares the three knuckle creases at 32 px. In 11 their ends lie at y = 12.205, 11.766 and 12.740. The new inner curves taper into small tangent arcs centered at x = 15.33, 18.27 and 20.56 to separate the knuckles on the pixel grid. All three studies retain the thumb and index junction of 11, the straight 6.5 px wrist base and the four finger axes of open hand 10.
+
+| Closed hand | Height (px) | Crease ends, y (px) | Profile |
+| --- | ---: | --- | --- |
+| [12 A](closed-hand-12a.svg) | 15.66 | 14.36, 14.23, 14.57 | Keeps the entire outer contour of 11 |
+| [12 B](closed-hand-12b.svg) | 14.56 | 15.163, 15.074, 15.267 | Adds 1.10 px to each knuckle center's y coordinate on its finger axis and matches the web heights of open hand 10 |
+| [12 C](closed-hand-12c.svg) | 14.105 | 15.163, 15.074, 15.267 | Keeps the same web heights with a lower, flatter knuckle profile and wider crease tips |
+
+In B and C the right curve starts at the lowered little finger and retains the wrist tangent. Compare the native raster and the enlarged pixels in both polarities, including the prohibition ring.
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
