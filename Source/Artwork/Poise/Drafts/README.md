@@ -462,6 +462,8 @@ A through C leave the circle at its rightmost point with a vertical tangent. The
 | [16 D](closed-hand-16d.svg) | A straight continuation of the finger axis with a sharp inner wrist corner | 0.335 |
 | [16 E](closed-hand-16e.svg) | A shallow S curve that reaches 14° from vertical at the wrist corner | 1.12 |
 
+The selected silhouettes are [pointing hand 05](pointing-hand-05.svg), [open hand 10](open-hand-10.svg) and [closed hand 16 C](closed-hand-16c.svg). In 16 C the right edge follows one circle per contour. The concentric arcs share the center (−21.210379, 13.255981) and have radii of 45.131887 and 44.256887 px, keeping the outline 0.875 px wide. Both leave the little finger vertically and turn 13.968580° before meeting the wrist rounding tangentially.
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
