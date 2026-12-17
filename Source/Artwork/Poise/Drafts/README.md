@@ -404,7 +404,7 @@ Each knuckle center in 08 lies on the corresponding finger axis of open hand 07.
 | [08 C](closed-hand-08c.svg) | 15.25 | Lower crown, tucked thumb and a broader wrist curve |
 | [08 D](closed-hand-08d.svg) | 15.65 | Thumb overlaps the index with a short inward crease |
 
-The agreed shapes are [pointing hand 05](pointing-hand-05.svg) and [open hand 07 at 19 px](open-hand-07-19px.svg). The latter preserves the approved preview transform. Measure the paths after applying the group transform. Both silhouettes span y = 6 to 25 and retain the 0.875 px outline and 6.5 px wrist base.
+Study 09 pairs [pointing hand 05](pointing-hand-05.svg) with [open hand 07 at 19 px](open-hand-07-19px.svg). The latter preserves the approved preview transform. Measure the paths after applying the group transform. Both silhouettes span y = 6 to 25 and retain the 0.875 px outline and 6.5 px wrist base.
 
 Study 09 aligns the knuckles of 08 B with the resized palm. The axes now cross y = 14 at x = 13.930, 16.591, 19.244 and 21.818. All three versions retain the knuckle heights and finger crease depths of 08 B. They share one outer contour and differ only at the crease between the thumb and index. This crease starts at the outline width of 0.875 px.
 
@@ -412,13 +412,17 @@ Study 09 aligns the knuckles of 08 B with the resized palm. The axes now cross y
 - [09 B](closed-hand-09b.svg) shortens the taper and rounds its tip to a radius of 0.135 px.
 - [09 C](closed-hand-09c.svg) keeps the full outline width and ends in a semicircle of radius 0.4375 px.
 
-[Open hand 10](open-hand-10.svg) extends all three webs 0.60 px towards the wrist along the existing finger sides. Their ends lie at y = 15.163, 15.074 and 15.267 on the 32 px canvas. The 19 px silhouette, thumb and finger axes are unchanged.
+The selected pair is [pointing hand 05](pointing-hand-05.svg) and [open hand 10](open-hand-10.svg). The open hand extends all three webs 0.60 px towards the wrist along the existing finger sides. Their ends lie at y = 15.163, 15.074 and 15.267 on the 32 px canvas. The 19 px silhouette, thumb and finger axes are unchanged.
 
 The closed hands in study 10 keep the knuckle centers, right edge and wrist of 09 B. Each finger crease tapers to a 0.035 px radius at the previous depth. The upper thumb curve and the side of the index meet directly at a sharp point. The included angle is measured between the tangents there.
 
 - [10 A](closed-hand-10a.svg) has a broad thumb curve and a 25° point.
 - [10 B](closed-hand-10b.svg) turns closer to the index and ends at 24°.
 - [10 C](closed-hand-10c.svg) has the tightest turn and a 20° point.
+
+[Closed hand 11](closed-hand-11.svg) keeps the knuckle centers, right edge and wrist of 10 C. The finger joins use tangent arcs as in pointing hand 05. From index to little finger, the inner radii are 0.20, 0.20 and 0.15 px. All three outer radii are 0.145 px.
+
+The outer thumb curve meets the straight index edge directly. The parallel inner edge runs from the index cap to the 20° crease tip at (12.918, 17.45). A straight segment connects the tip to the thumb curve.
 
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
