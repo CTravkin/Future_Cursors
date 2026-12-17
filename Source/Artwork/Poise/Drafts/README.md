@@ -382,6 +382,17 @@ Study 06 retains [pointing hand 05](pointing-hand-05.svg) as the reference. Both
 - [Open hand 06](open-hand-06.svg) leans the fingers −4°, 0°, 4.5° and 10.5° from vertical along their inner sides. The middle and little fingers gain 0.24 and 0.32 px respectively, with the index and ring lengths unchanged. The outer thumb contour matches the pointing hand from the wrist to the web at (11.925, 15.233).
 - [Closed hand 06](closed-hand-06.svg) shifts the knuckles to the right and aligns the middle finger vertically. The knuckle heights and crease depths stay as in 05. The thumb meets the shifted index while keeping the lower palm and wrist in place.
 
+Study 07 keeps the pointing hand from 05. The [open hand 07](open-hand-07.svg) raises the index tip by 0.20 px along its existing direction. The other tip heights and the outer thumb contour stay fixed. All three gaps between the inner finger edges measure 0.406 px horizontally at y = 12.75. The web next to the little finger ends at y = 14.37, up from 14.56 in 06.
+
+The four closed hands share a 6.5 px wrist base and a curved right edge. The leftmost point of the thumb moves 0.58 to 1.26 px right from 06. A, B and D use the open hand's finger directions of −4°, 0°, 4.5° and 10.5° on the straight sides of the creases. Measure each crease vertically from the lower of its two adjacent inner tips to its deepest point.
+
+| Closed hand | Height (px) | Crease depths from index to little finger (px) | Profile |
+| --- | ---: | --- | --- |
+| [07 A](closed-hand-07a.svg) | 16.00 | 1.70, 2.02, 1.57 | Taller knuckles and a gradual turn into the wrist |
+| [07 B](closed-hand-07b.svg) | 15.42 | 1.34, 1.52, 1.20 | Rounded knuckles and a softer wrist corner |
+| [07 C](closed-hand-07c.svg) | 14.98 | 0.83, 0.99, 0.76 | Shallow scallops replace most straight crease sides |
+| [07 D](closed-hand-07d.svg) | 15.78 | 1.45, 1.68, 1.27 | Stronger fall from the middle knuckle to the little finger |
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
