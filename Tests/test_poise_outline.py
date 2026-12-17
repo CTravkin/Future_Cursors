@@ -1,7 +1,7 @@
 import json
 import math
 import os
-import runpy
+import re
 import shutil
 import tarfile
 import tempfile
@@ -21,115 +21,100 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 
 class PoiseOutlineTests(unittest.TestCase):
-    def test_closed_knuckles_follow_the_tangent_construction(self):
+    def test_hand_contours_match_the_selected_paths_and_share_the_wrist(self):
         root = build.ARTWORK / "Poise"
-        model = runpy.run_path(str(root / "Drafts/closed_fist.py"))
-        for role, draft in model["REFERENCES"].items():
-            expected = model["hand_paths"](ET.parse(root / "Drafts" / draft))
-            contours = {}
-            for name, path in expected.items():
-                for base in ("Amber", "Black", "Cyan", "Dark"):
-                    svg = ET.parse(root / base / role)
-                    with self.subTest(role=role, path=name, base=base):
-                        actual = svg.find(f".//*[@id='{name}']").get("d")
-                        self.assertEqual(actual.split(), path.split())
+        for study, roles in (
+            ("pointing", ("pointer", "pointer-pin", "pointer-person")),
+            ("open", ("openhand",)),
+            ("closed", ("dnd-move", "dnd-no-drop")),
+        ):
+            draft = ET.parse(root / "Drafts" / f"{study}-hand-17.svg")
+            for base in ("Amber", "Black", "Cyan", "Dark"):
+                for role in roles:
+                    with self.subTest(base=base, role=role):
+                        svg = ET.parse(root / base / f"{role}.svg")
+                        for part in ("outline", "face"):
+                            query = f".//*[@id='{part}']"
+                            self.assertEqual(svg.find(query).get("d").split(), draft.find(query).get("d").split())
+                        self.assertIn("20.5 24 L 14 24", " ".join(svg.find(".//*[@id='outline']").get("d").split()))
 
-                # Recover tangent directions and circle centers from the shipped arc flags.
-                segments = [s.split() for s in path.splitlines()]
-                start = complex(*map(float, segments[0][-2:]))
-                little_join = max(i for i, s in enumerate(segments[:-2]) if s[0] == "C")
-                palm = segments[little_join - 1]
-                position = complex(*map(float, palm[-2:]))
-                heading = position - complex(*map(float, segments[little_join - 2][-2:]))
-                caps = []
-                for offset, segment in enumerate(segments[little_join:]):
-                    end = start if segment[0] == "Z" else complex(*map(float, segment[-2:]))
-                    chord = end - position
-                    entry = exit_tangent = chord
-                    if segment[0] == "C":
-                        entry = complex(*map(float, segment[1:3])) - position
-                        exit_tangent = end - complex(*map(float, segment[3:5]))
-                        if offset == 0:
-                            # Both controls leave the wall vertically. The ordered control
-                            # directions keep the transition convex up to the circular crown.
-                            middle = (end - exit_tangent) - (position + entry)
-                            self.assertAlmostEqual(entry.real, 0, places=5)
-                            self.assertAlmostEqual(middle.real, 0, places=5)
-                            self.assertLess(entry.imag, 0)
-                            self.assertLess(middle.imag, 0)
-                            self.assertLess(exit_tangent.real, 0)
-                            self.assertLess(exit_tangent.imag, 0)
-                            shoulder_curvature = (2 / 3) * (exit_tangent.conjugate() *
-                                                            (-middle)).imag / abs(exit_tangent)**3
-                    if segment[0] == "A":
-                        rx, ry, rotation, large, sweep = map(float, segment[1:6])
-                        self.assertEqual((rx, rotation), (ry, 0))
-                        rise = math.sqrt(rx**2 - abs(chord)**2 / 4)
-                        sign = 1 if large != sweep else -1
-                        center = (position + end) / 2 + sign * 1j * chord / abs(chord) * rise
-                        direction = 1j if sweep else -1j
-                        entry = direction * (position - center)
-                        exit_tangent = direction * (end - center)
-                        if not sweep:
-                            caps.append((center, rx))
-                            if len(caps) == 1:
-                                self.assertAlmostEqual(shoulder_curvature, -1 / rx, places=3)
-                            if name == "hand-face":
-                                # The little finger's outside shoulder blends into the palm
-                                # earlier. Every crown shares the inner side taper.
-                                left = (end - center) / rx
-                                self.assertAlmostEqual(left.imag, -math.sin(math.radians(4.25)), places=4)
-                                if len(caps) > 1:
-                                    self.assertAlmostEqual((position + end).real / 2, center.real, places=4)
-                                    self.assertAlmostEqual(position.imag, end.imag, places=4)
-                    turn = entry / heading
-                    with self.subTest(role=role, path=name, end=end):
-                        self.assertLess(abs(math.degrees(math.atan2(turn.imag, turn.real))), .01)
-                    position, heading = end, exit_tangent
-                self.assertEqual(len(caps), 4)
-                self.assertEqual(len({radius for _, radius in caps}), 1)
-                contours[name] = caps
-            for (outer, radius), (inner, face_radius) in zip(contours["hand-outline"], contours["hand-face"]):
-                self.assertLess(abs(outer - inner), .0001)
-                self.assertAlmostEqual(radius - face_radius, .70)
+    def test_closed_knuckles_follow_the_open_finger_axes(self):
+        # Recover each circular crown from its chord and SVG arc flags.
+        def arcs(role, part):
+            path = ET.parse(build.ARTWORK / "Poise/Amber" / f"{role}.svg").find(f".//*[@id='{part}']")
+            result = []
+            for segment in re.findall(r"[MLACZ][^MLACZ]*", path.get("d")):
+                if segment[0] == "Z":
+                    break
+                args = list(map(float, segment[1:].split()))
+                end = complex(*args[-2:])
+                if segment[0] == "A":
+                    r, ry, rotation, large, sweep = args[:5]
+                    self.assertEqual((ry, rotation), (r, 0))
+                    chord = end - start
+                    rise = math.sqrt(r**2 - abs(chord)**2 / 4)
+                    sign = 1 if large != sweep else -1
+                    center = (start + end) / 2 + sign * 1j * chord / abs(chord) * rise
+                    result.append((center, r, start, end))
+                start = end
+            return result
 
-    def test_closed_hand_keeps_the_selected_wrist_and_thumb(self):
+        crowns = {}
+        for role in ("openhand", "dnd-move"):
+            outer = [arc for arc in arcs(role, "outline") if 1.9 < arc[1] < 2.1]
+            inner = [arc for arc in arcs(role, "face") if 1 < arc[1] < 1.2]
+            self.assertEqual((len(outer), len(inner)), (4, 8))
+            for i, (center, radius, _, _) in enumerate(outer):
+                for c, r, _, _ in inner[2*i:2*i+2]:
+                    self.assertLess(abs(center - c), 1e-7)
+                    self.assertAlmostEqual(radius - r, .875)
+            crowns[role] = inner[::2]
+        for palm, fist, angle in zip(crowns["openhand"], crowns["dnd-move"], (-4, 0, 4.5, 10.5)):
+            normal = complex(math.cos(math.radians(angle)), math.sin(math.radians(angle)))
+            self.assertAlmostEqual(palm[1], fist[1])
+            self.assertAlmostEqual(((fist[0] - palm[0]) / normal).real, 0)
+            for center, radius, start, end in (palm, fist):
+                self.assertLess(abs(start - center + normal * radius), 1e-7)
+                self.assertLess(abs(end - center + 1j * normal * radius), 1e-7)
+
+        # The 16 C wall is a single tangent arc between the little finger and wrist.
+        for part, radius in (("outline", 45.1318873938), ("face", 44.2568873938)):
+            finger, wall, wrist = arcs("dnd-move", part)[-3:]
+            self.assertAlmostEqual(wall[1], radius)
+            self.assertAlmostEqual(wall[2].imag, wall[0].imag)
+            for a, b in ((finger, wall), (wall, wrist)):
+                self.assertLess(abs((a[3] - a[0]) / a[1] - (b[2] - b[0]) / b[1]), 1e-7)
+
+    def test_hand_pixels_match_study_18c_at_every_size(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
-            self.skipTest("Inkscape is required for the approved-hand comparison")
+            self.skipTest("Inkscape is required for hand raster verification")
         root = build.ARTWORK / "Poise"
-        expected = {"dnd-move.svg": "closed-fist-vertical-125.svg",
-                    "dnd-no-drop.svg": "closed-fist-vertical-125.svg"}
-        sizes = [32, 48, 64, 96, 128]
-        width = build.load_theme()["editions"]["poise"]["outline_width"]
+        theme = build.load_theme()
+        sizes = sorted(set(theme["windows"]["static_sizes"]) | set(theme["pixel_sizes"]))
+        pairs = {
+            "pointer": "pointing-hand-17", "openhand": "open-hand-17", "dnd-move": "closed-hand-17",
+            "pointer-pin": "pointing-hand-17-pin", "pointer-person": "pointing-hand-17-person",
+            "dnd-no-drop": "closed-hand-17-no-drop",
+        }
+        generated = {}
+        for name in pairs.values():
+            draft = ET.parse(root / "Drafts" / f"{name}.svg")
+            accent = draft.find(".//*[@id='accent']")
+            if accent is not None:
+                accent.set("r", "7.25")
+            generated[name + ".svg"] = ET.tostring(draft.getroot(), encoding="unicode")
         with tempfile.TemporaryDirectory() as directory:
-            work = Path(directory)
-            outline = PoiseOutline(width)
-            plan = dict.fromkeys([*expected, *expected.values()], sizes)
-            references = {name: root / "Drafts" / name for name in expected.values()}
-            # Compare the underlying contours against the unpainted approved draft.
-            fist = ET.parse(root / "Amber/dnd-move.svg").getroot()
-            face = fist.find(".//*[@id='hand-face']")
-            face.set("fill", fist.find(f".//{SVG}rect").get("fill"))
-            fist.remove(fist.find(SVG + "defs"))
-            fist.remove(fist.find(SVG + "g"))
-            fist.append(face)
-            # Compare the same palm before clipping it under the moved prohibition ring.
-            blocked = ET.parse(root / "Amber/dnd-no-drop.svg").getroot()
-            blocked.remove(blocked.find("./*[@id='badge']"))
-            del blocked.find(SVG + "g").attrib["clip-path"]
-            hands = {"dnd-move.svg": fist, "dnd-no-drop.svg": blocked}
-            render = build.InkscapeFrames(inkscape, root / "Amber", work / "renders", plan,
-                                          overrides=references, outline=outline,
-                                          generated={k: ET.tostring(v, encoding="unicode") for k, v in hands.items()})
-            for name, draft in expected.items():
+            plan = dict.fromkeys([*(role + ".svg" for role in pairs), *generated], sizes)
+            render = build.InkscapeFrames(inkscape, root / "Amber", Path(directory) / "hands", plan,
+                                          outline=PoiseOutline(theme["editions"]["poise"]["outline_width"]),
+                                          generated=generated)
+            for role, draft in pairs.items():
                 for size in sizes:
-                    with self.subTest(role=name, size=size):
-                        reference = render(Path(draft), size)
-                        actual = render(Path(name), size)
-                        # The new shoulder runs into the straight side above this band.
-                        band = (0, math.ceil(13 * size / 32), size, size)
-                        self.assertEqual(actual.crop(band).tobytes(), reference.crop(band).tobytes())
+                    with self.subTest(role=role, size=size):
+                        expected = render(Path(draft + ".svg"), size)
+                        actual = render(Path(role + ".svg"), size)
+                        self.assertIsNone(ImageChops.difference(actual, expected).getbbox(alpha_only=False))
 
     def test_only_plain_hands_have_the_shared_theme_sector(self):
         theme = build.load_theme()
@@ -150,9 +135,9 @@ class PoiseOutlineTests(unittest.TestCase):
                     layer = hand.find("./*[@mask='url(#palm)']")
                     circle, = layer.iter(SVG + "circle")
                     self.assertEqual(circle.attrib, {"id": "accent", "cx": "23", "cy": "23",
-                                                     "r": "6.5", "fill": accent})
+                                                     "r": "7.25", "fill": accent})
                     face, = hand.find(".//*[@id='palm']").iter(SVG + "path")
-                    self.assertEqual(face.get("data-poise-outline"), "face")
+                    self.assertEqual(face.get("data-poise-outline"), "hand")
                     self.assertEqual(face.get("transform"), hand.find(SVG + "path").get("transform"))
 
     def test_hand_sector_only_recolors_the_face_inside_the_circle(self):
@@ -193,7 +178,7 @@ class PoiseOutlineTests(unittest.TestCase):
                         for reference, sign in ((plain, 1), (solid, -1)):
                             delta = ImageChops.difference(actual, reference).convert("RGB")
                             mask = Image.new("L", actual.size)
-                            mask.putdata([255 if sign * (d - 6.5 * scale) > math.sqrt(.5) else 0 for d in distances])
+                            mask.putdata([255 if sign * (d - 7.25 * scale) > math.sqrt(.5) else 0 for d in distances])
                             self.assertIsNone(Image.composite(delta, Image.new("RGB", actual.size), mask).getbbox())
 
     def test_closed_finger_faces_keep_a_visible_border_at_the_shoulders(self):
@@ -295,7 +280,7 @@ class PoiseOutlineTests(unittest.TestCase):
                 f"a {r:g} {r:g} 0 1 0 {-2*r:g} 0 Z"
             ))
             hand = svg.find("./*[@clip-path='url(#outside-ring)']/*[@id='hand']")
-            self.assertEqual([path.get("id") for path in hand], ["hand-outline", "hand-face"])
+            self.assertEqual([path.get("id") for path in hand], ["outline", "face"])
 
     def test_hand_placement_and_grab_hotspots(self):
         manifest = build.load_theme()
@@ -307,7 +292,7 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(cursor["hotspot_32"], [16, 16])
                     self.assertEqual(cursor["hotspots"], [[n // 2, n // 2] for n in theme["pixel_sizes"]])
 
-    def test_hand_silhouettes_share_a_palm_axis_and_wrist_baseline(self):
+    def test_hand_silhouettes_keep_their_wrist_and_palm_sections(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for hand placement verification")
@@ -320,14 +305,14 @@ class PoiseOutlineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             render = build.InkscapeFrames(inkscape, artwork, Path(directory) / "hands",
                                           dict.fromkeys(names, [size]))
-            for name in names:
+            for name, midpoint in zip(names, (15.0718, 14.9804, 15.4693)):
                 with self.subTest(name=name):
                     alpha = render(Path(name), size).getchannel("A").point(lambda a: 255 if a >= 128 else 0)
                     _, top, _, bottom = alpha.getbbox()
                     self.assertEqual(bottom, 24 * scale)
                     y = 18 * scale
                     left, _, right, _ = alpha.crop((0, y - 1, size, y + 1)).getbbox()
-                    self.assertAlmostEqual((left + right) / (2 * scale), 15.3544, delta=1 / scale)
+                    self.assertAlmostEqual((left + right) / (2 * scale), midpoint, delta=1 / scale)
                     if name == "pointer.svg":
                         x, y = theme["cursors"]["pointer"]["hotspot_32"]
                         left, _, right, _ = alpha.crop((0, top, size, top + 2)).getbbox()
@@ -494,7 +479,7 @@ class PoiseOutlineTests(unittest.TestCase):
                     depth = float(handle.get("rx")) + float(accent.get("r")) - math.hypot(dx, dy)
                     self.assertAlmostEqual(depth, 3.5)
 
-            for role, expansion in (("pointer", "0.199705"), ("openhand", "0.1594175")):
+            for role in ("pointer", "openhand", "dnd-move"):
                 with self.subTest(role=role):
                     original_hand, original_metadata = cursor(1, role)
                     narrower_hand, narrower_metadata = cursor(0.875, role)
@@ -503,7 +488,8 @@ class PoiseOutlineTests(unittest.TestCase):
                     outer, face = list(narrower_hand.iter(f"{SVG}path"))
                     self.assertEqual(outer.attrib, original_outer.attrib)
                     self.assertEqual(face.get("d"), original_face.get("d"))
-                    self.assertIn(f"stroke-width:{expansion}", face.get("style", ""))
+                    self.assertEqual(original_face.get("stroke-width"), "0.25")
+                    self.assertIsNone(face.get("stroke"))
 
             tip = 16 - ((27.5 - 2.5 - 0.85) / math.sqrt(2) + 2.5 - 0.85) / 2
             original_tool, original_metadata = cursor(1, "color-picker")

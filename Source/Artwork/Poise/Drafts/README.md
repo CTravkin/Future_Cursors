@@ -320,28 +320,15 @@ The revised studies use one convex side curve between the rounded wrist corner a
 | 1.05 px | 14.17 px | [Study](closed-fist-vertical-105.svg) | [With prohibition](closed-fist-vertical-105-no-drop.svg) |
 | 1.25 px | 13.97 px | [Study](closed-fist-vertical-125.svg) | [With prohibition](closed-fist-vertical-125-no-drop.svg) |
 
-The selected [1.25 px hand](closed-fist-vertical-125.svg) supplies the four crown heights, palm, wrist and thumb for both roles. The [earlier prohibition study](closed-fist-vertical-125-no-drop.svg) records the old cutout. The current clip uses a 5.375 px radius at (23, 23), directly under the ring. Both roles share a hotspot at (16, 16). The [knuckle construction](closed_fist.py) uses four 1.54-unit circular crowns with concentric 0.84-unit faces in the hand's local coordinates. The three creases have vertical axes, 4.25° of taper on each side and round tips. The little finger meets the right wall through a convex cubic on each contour. Its curvature matches the circular shoulder at one end and reaches zero at the straight side. Run `python Source/Artwork/Poise/Drafts/closed_fist.py` from the repository root to regenerate both roles in all four artwork bases.
+The earlier [1.25 px hand](closed-fist-vertical-125.svg) and [prohibition study](closed-fist-vertical-125-no-drop.svg) record the previous wrist and cutout. The [historical knuckle construction](closed_fist.py) uses four 1.54-unit circular crowns with concentric 0.84-unit faces in local coordinates. Run it to print the earlier paths.
 
 ### Hand placement
 
-All three shipped hands share the baseline at y = 24 on the 32 px canvas. Use
-the midpoint of the outer silhouette at y = 18 as the horizontal reference.
-The accepted closed fist places this point at x = 15.3544. Align the open
-and pointing hands to that section by translation. Keep the different
-wrist widths and the cutout around the fixed prohibition badge.
+The shipped hands use [study 17](#hand-placement-study-17) with the [18 C accent](#hand-accent-study-18). On a 32 px canvas, all three outer wrists run from (14, 24) to (20.5, 24). The plain hands use a 14.5 px disc centered at (23, 23) clipped to the face. Location, Person and drag prohibition keep their 13 px indicators at the same center and omit the palm accent. The thumb, finger paths and wrist match the corresponding plain hand.
 
-For a grab or drag, `openhand`, `dnd-move` and `dnd-no-drop` share the palm
-hotspot (16, 16). The pointing roles use the fingertip instead. Compare
-each group at a fixed screen hotspot and the two groups on the same canvas.
-In the full previews, center the entire 140 px canvas in each 194 × 162 px
-cell. Use the same (27, 11) origin for all six roles, including the badges.
+For a grab or drag, `openhand`, `dnd-move` and `dnd-no-drop` share the palm hotspot (16, 16). The pointing roles share (13, 6). Compare each group at a fixed screen hotspot and the two groups on the same canvas. In the full previews, center the entire 140 px canvas in each 194 × 162 px cell. Use the same (27, 11) origin for all six roles, including the badges.
 
-For `pointer`, `openhand` and `dnd-move`, place the 6.5 px radius accent at
-(23, 23) in canvas coordinates. Keep the outer path and face mask
-aligned when moving a hand. Apply the outline adjustment to the mask path.
-Leave the accent out of `pointer-pin`, `pointer-person` and `dnd-no-drop`.
-
-### Open and pointing hands
+### Earlier open and pointing hands
 
 On the 32 px canvas, the four open fingers have circular caps with a face diameter of 2.3965 px. The middle cap is about 0.69 px higher than the ring cap. The little finger leans 9.5° from vertical, with its outer edge tangent to the palm. From the index finger toward the little finger, the three creases end at y = 13.65, 13.46 and 13.93 px after the standard outline adjustment. Each crease uses a 0.161-unit reverse arc in the hand's local coordinates and straight sides tangent to the adjacent caps.
 
@@ -351,7 +338,7 @@ On both hands the inner edge from the thumb to the wrist follows one cubic Bézi
 
 ### Hand silhouette studies
 
-These studies use a 32 px canvas and a fixed 0.875 px outline. Studies 01–16 explore the silhouettes. [Study 17](#hand-placement-study-17) applies the shared wrist placement, hotspots and palm accents. The shipped hands and badges are unchanged.
+These studies use a 32 px canvas and a fixed 0.875 px outline. Studies 01–16 explore the silhouettes. [Study 17](#hand-placement-study-17) applies the shared wrist placement, hotspots and palm accents. Study 18 varies the accent diameter only.
 
 - [Pointing hand 02](pointing-hand-02.svg) is 19 px tall with index edges at x = 12 and 16. The folded crowns descend by 0.9 px per step. Reverse arcs of radius 0.225 px join the inner caps directly. The horizontal center spacing is 2.425 px up to the ring finger and 2.31 px to the little finger. The little finger uses a 1.925 px outer radius and a 1.05 px inner radius. The right edge leans 8.5° from vertical.
 - [Open hand 02](open-hand-02.svg) shares the pointing hand's thumb curves, lower palm, wrist and right edge. The upper thumb meets the tilted index earlier on the outer contour. Both thumb tip arcs are centered at (8.22, 15.77), with radii of 1.225 and 0.35 px.
@@ -470,7 +457,7 @@ For each study, use the same pointing silhouette for both Windows badges and the
 
 The three hands move 1 px left and 1 px up from the selected silhouettes. Align the full outer wrist from (14, 24) to (20.5, 24) across all six roles. The wrist takes priority over matching the midpoint at y = 18. The section centers are x = 14.9804, 15.0718 and 15.4693 for the pointing, open and closed hands.
 
-| Hand | Related roles | Draft hotspot at 32 px | Margins at alpha 128, left / top / right / bottom (px) |
+| Hand | Related roles | Hotspot at 32 px | Margins at alpha 128, left / top / right / bottom (px) |
 | --- | --- | --- | --- |
 | [Pointing](pointing-hand-17.svg) | [Location](pointing-hand-17-pin.svg), [Person](pointing-hand-17-person.svg) | (13, 6) | 5 / 5 / 10 / 8 |
 | [Open](open-hand-17.svg) | Grab | (16, 16) | 6 / 5 / 9 / 8 |
@@ -482,7 +469,7 @@ The face masks expose the original 13 px accent disc centered at (23, 23). The v
 
 ### Hand accent study 18
 
-These comparisons vary only the radius of the accent circle in the three plain hands from [study 17](#hand-placement-study-17). Keep the center at (23, 23). Each triple lists the pointing, open and closed hands in order. Areas measure the intersection of the disc and the face inside the outline on a 32 px canvas.
+The selected variant is **18 C**. These comparisons vary only the radius of the accent circle in the three plain hands from [study 17](#hand-placement-study-17). Keep the center at (23, 23). Each triple lists the pointing, open and closed hands in order. Areas measure the intersection of the disc and the face inside the outline on a 32 px canvas.
 
 | Study | Diameter (px) | Visible area (px²) |
 | --- | --- | --- |
@@ -498,7 +485,7 @@ E and F keep the original closed hand as the reference. E matches its visible ar
 
 ### Windows hand badges
 
-In the shipped artwork, Location Select and Person Select share the pointing hand's position and hotspot (13.342, 8). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
+Location Select and Person Select share the pointing hand's position and hotspot (13, 6). Both badges use the shared 13 px disc and keep approximately 2.1 px between the mark and the disc edge.
 
 The Person Select head is 4.1 px wide with a 1.35 px gap below it. The torso has 0.625 px top corner radii and a 4.4 px lower arc concentric with the disc. Location Select keeps the Fluent Filled outer silhouette and enlarges the circular cutout from about 2.5 to 3 px. Dimensions refer to the 32 px canvas.
 

@@ -1,4 +1,4 @@
-"""Rebuild the Poise fist knuckles with tangent circular arcs in SVG hand coordinates."""
+"""Reconstruct the historical Poise fist knuckles with tangent circular arcs in SVG hand coordinates."""
 import math
 import re
 import xml.etree.ElementTree as ET
@@ -152,19 +152,7 @@ def hand_paths(reference):
     return paths
 
 
-def main():
-    ET.register_namespace("", "http://www.w3.org/2000/svg")
-    for role, ref in REFERENCES.items():
-        geometry = hand_paths(ET.parse(DRAFTS / ref))
-        for base in ("Amber", "Black", "Cyan", "Dark"):
-            target = DRAFTS.parent / base / role
-            svg = ET.parse(target)
-            for name, path in geometry.items():
-                svg.find(f".//*[@id='{name}']").set("d", path)
-            data = ET.tostring(svg.getroot(), encoding="unicode")
-            # Literal newlines keep the editable path commands on individual lines.
-            target.write_bytes((data.replace("&#10;", "\n") + "\n").encode("utf-8"))
-
-
 if __name__ == "__main__":
-    main()
+    for role, ref in REFERENCES.items():
+        for name, path in hand_paths(ET.parse(DRAFTS / ref)).items():
+            print(role, name, path, sep="\n")

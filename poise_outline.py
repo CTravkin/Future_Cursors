@@ -71,6 +71,18 @@ class PoiseOutline:
         style = _style_properties(element) | self._expansion_stroke(element)
         element.set("style", ";".join(f"{key}:{value}" for key, value in style.items()))
 
+    def _hand_face(self, face):
+        # The hand paths describe the approved 0.875 px face. The reference
+        # stroke insets it for 1 px, using black for a luminance mask.
+        delta = self.width - 0.875
+        if delta == 0:
+            for name in ("stroke", "stroke-width", "stroke-linejoin"):
+                del face.attrib[name]
+        else:
+            if delta < 0:
+                face.set("stroke", face.get("fill"))
+            face.set("stroke-width", _svg_number(2 * abs(delta)))
+
     def _expand_magnifier(self, face):
         # Keep the outer silhouette, end center and insertion depth fixed.
         delta = 1 - self.width
@@ -151,6 +163,8 @@ class PoiseOutline:
                     element.set("d", arrow_path(self.width))
                 elif mode == "face":
                     self._expand_fill(element)
+                elif mode == "hand":
+                    self._hand_face(element)
                 elif mode == "magnifier":
                     self._expand_magnifier(element)
                 elif mode == "pencil":

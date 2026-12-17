@@ -10,15 +10,15 @@ The main, centered and mirrored arrows share the same body outline and solid cir
 
 The [approved pointer](Drafts/README.md#pointer-6) has a 45° tip and a 19 px upright height. The default and progress hotspots are (4, 4), the mirrored hotspot is (28, 4) and the upright hotspot is (14, 7). The SVG positions apply directly to all exports. Raster builds sample the pointer at eight times the target resolution on each axis and average the covered area. Every badge and progress frame reuses the same default pointer pixels at a given size.
 
-For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands keep their own weight relative to the setting and read it in their local SVG coordinates before scaling.
+For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands use the approved 0.875 px face on the 32 px canvas. A 0.25 px centered stroke insets the face for the 1 px reference. The default build removes this stroke. Thinner settings expand the face in its own color.
 
 The [pencil](Drafts/README.md#pencil) shares the magnifier handle's width and round end. The outline setting offsets the straight sides and circular shoulders inside the silhouette. The lead stays 2.8 px long. The pencil and both magnifiers have centered painted bounds. Their raster hotspots select the pixels containing the centers of the rounded tip and lens respectively.
 
 The [magnifiers](Drafts/README.md#magnifiers) share a 16 px lens and a straight handle. The circular accent is rotated 45° clockwise around the center of the rounded end. The outline setting changes the lens and handle together while preserving the accent angle and depth. Both signs retain the copy badge's 1.5 px stroke and round ends.
 
-The hand cursors [align across the palm](Drafts/README.md#hand-placement) and share a wrist baseline at y = 24. The closed hand and drag prohibition retain the [1.25 px wrist inset](Drafts/closed-fist-vertical-125.svg). Both use the open palm's hotspot at (16, 16) so closing the hand keeps the grip in place. The pointing hand uses the fingertip at (13.342, 8).
+The [18 C hands](Drafts/README.md#hand-placement) share the wrist from (14, 24) to (20.5, 24). The closed hand, drag prohibition and open palm share the hotspot (16, 16). The pointing hand uses (13, 6), one pixel below the tip.
 
-The plain pointing hand, open palm and fist have a theme-colored sector at the wrist. A 13 px circle shares the badge center at (23, 23). The inner hand path masks the fill and the circle together, so the outline stays intact and the arc has no stroke. Hands with a badge keep their solid fill.
+The plain pointing hand, open palm and fist have a theme-colored sector at the wrist. A 14.5 px circle shares the badge center at (23, 23). The inner hand path masks the fill and the circle together, so the outline stays intact and the arc has no stroke. Hands with a badge keep their solid fill.
 
 Windows Location Select and Person Select reuse the pointing hand and its hotspot, with the 13 px badge centered at (23, 23). Location Select adapts the [Fluent Location 16 Filled icon](https://github.com/microsoft/fluentui-system-icons/blob/main/assets/Location/SVG/ic_fluent_location_16_filled.svg) by enlarging the cutout. The Windows package includes the [Microsoft MIT license](Fluent-MIT.txt).
 
