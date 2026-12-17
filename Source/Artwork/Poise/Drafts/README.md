@@ -412,6 +412,14 @@ Study 09 aligns the knuckles of 08 B with the resized palm. The axes now cross y
 - [09 B](closed-hand-09b.svg) shortens the taper and rounds its tip to a radius of 0.135 px.
 - [09 C](closed-hand-09c.svg) keeps the full outline width and ends in a semicircle of radius 0.4375 px.
 
+[Open hand 10](open-hand-10.svg) extends all three webs 0.60 px towards the wrist along the existing finger sides. Their ends lie at y = 15.163, 15.074 and 15.267 on the 32 px canvas. The 19 px silhouette, thumb and finger axes are unchanged.
+
+The closed hands in study 10 keep the knuckle centers, right edge and wrist of 09 B. Each finger crease tapers to a 0.035 px radius at the previous depth. The upper thumb curve and the side of the index meet directly at a sharp point. The included angle is measured between the tangents there.
+
+- [10 A](closed-hand-10a.svg) has a broad thumb curve and a 25° point.
+- [10 B](closed-hand-10b.svg) turns closer to the index and ends at 24°.
+- [10 C](closed-hand-10c.svg) has the tightest turn and a 20° point.
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
