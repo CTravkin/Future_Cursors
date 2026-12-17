@@ -439,6 +439,11 @@ Study 13 returns to the circular knuckles of 11. The inner and outer crowns shar
 - [13 A](closed-hand-13a.svg) retains the exact outer path of 11 and its 15.66 px height.
 - [13 B](closed-hand-13b.svg) lowers each knuckle center by 0.25 px vertically along its finger axis. At 15.41 px tall it retains the same crease depths as 13 A. The curve below the little finger meets the original wrist corner.
 
+Study 14 retains the four crown heights, three crease end heights, thumb junction and wrist of 13 B. Each inner crown consists of two concentric 90° arcs. Straight tangents between the crowns and crease tips follow the finger axes of open hand 10 at −4°, 0°, 4.5° and 10.5° from vertical. The outer crowns share the inner centers and add 0.875 px to each radius. The right side leaves the little finger tangent to its axis before curving into the wrist.
+
+- [14 A](closed-hand-14a.svg) keeps the four inner radii of 13 B at 1.25, 1.25, 1.25 and 1.175 px.
+- [14 B](closed-hand-14b.svg) retains the 1.25 px index radius to preserve the thumb junction. The middle, ring and little fingers use the scaled radii of open hand 10, approximately 1.164, 1.164 and 1.091 px. Their centers move along the same axes to keep the tops level with 13 B. This leaves more ink between the fingers at 32 px.
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
