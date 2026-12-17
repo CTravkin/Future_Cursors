@@ -450,6 +450,18 @@ The index narrows equally on both sides of its −4° axis. Its straight edge an
 
 The crease tips keep their heights from 14 B. Each reverse arc is tangent to both adjacent finger edges. From index to little finger, their radii are 0.199991, 0.209321 and 0.178003 px. The three outer joins retain the 0.145 px radius.
 
+Study 16 varies the right edge of closed hand 15. The little finger keeps its center (21.955528, 13.255981), 10.5° axis and inner and outer radii of 1.090981 and 1.965981 px. The outer wrist base runs from (21.5, 25) to (15, 25) in all five profiles.
+
+A through C leave the circle at its rightmost point with a vertical tangent. The visible inner arc spans 169.5°. D and E retain the full inner semicircle and the original outer tangent point at (23.888588, 13.614252).
+
+| Closed hand | Right edge | Outer wrist corner radius (px) |
+| --- | --- | ---: |
+| [16 A](closed-hand-16a.svg) | A gradual curve that reaches 24° from vertical at the wrist corner | 1.12 |
+| [16 B](closed-hand-16b.svg) | A 5.85 px vertical section followed by a circular arc of radius 10.526 px | 1.12 |
+| [16 C](closed-hand-16c.svg) | One circular arc of radius 45.132 px leading into the corner | 1.12 |
+| [16 D](closed-hand-16d.svg) | A straight continuation of the finger axis with a sharp inner wrist corner | 0.335 |
+| [16 E](closed-hand-16e.svg) | A shallow S curve that reaches 14° from vertical at the wrist corner | 1.12 |
+
 For each study, use the same pointing silhouette for both Windows badges and the same closed silhouette for the prohibition ring. Keep the badge artwork and the existing ring clip separate from the hand paths.
 
 ### Windows hand badges
