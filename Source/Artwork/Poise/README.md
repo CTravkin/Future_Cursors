@@ -16,7 +16,7 @@ The [pencil](Drafts/README.md#pencil) shares the magnifier handle's width and ro
 
 The [magnifiers](Drafts/README.md#magnifiers) share a 16 px lens and a straight handle. The circular accent is rotated 45° clockwise around the center of the rounded end. The outline setting changes the lens and handle together while preserving the accent angle and depth. Both signs retain the copy badge's 1.5 px stroke and round ends.
 
-The [18 C hands](Drafts/README.md#hand-placement) share the wrist from (14, 24) to (20.5, 24). The closed hand, drag prohibition and open palm share the hotspot (16, 16). The pointing hand uses (13, 6), one pixel below the tip.
+The [three hand shapes](Drafts/README.md#hand-placement) share the wrist from (14, 24) to (20.5, 24). The [22 A fist](Drafts/README.md#closed-hand-study-22-a), drag prohibition and open palm share the hotspot (16, 16). The pointing hand uses (13, 6), one pixel below the tip.
 
 The plain pointing hand, open palm and fist have a theme-colored sector at the wrist. A 14.5 px circle shares the badge center at (23, 23). The inner hand path masks the fill and the circle together, so the outline stays intact and the arc has no stroke. Hands with a badge keep their solid fill.
 

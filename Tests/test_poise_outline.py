@@ -24,11 +24,11 @@ class PoiseOutlineTests(unittest.TestCase):
     def test_hand_contours_match_the_selected_paths_and_share_the_wrist(self):
         root = build.ARTWORK / "Poise"
         for study, roles in (
-            ("pointing", ("pointer", "pointer-pin", "pointer-person")),
-            ("open", ("openhand",)),
-            ("closed", ("dnd-move", "dnd-no-drop")),
+            ("pointing-hand-17", ("pointer", "pointer-pin", "pointer-person")),
+            ("open-hand-17", ("openhand",)),
+            ("closed-hand-22a", ("dnd-move", "dnd-no-drop")),
         ):
-            draft = ET.parse(root / "Drafts" / f"{study}-hand-17.svg")
+            draft = ET.parse(root / "Drafts" / f"{study}.svg")
             for base in ("Amber", "Black", "Cyan", "Dark"):
                 for role in roles:
                     with self.subTest(base=base, role=role):
@@ -38,7 +38,7 @@ class PoiseOutlineTests(unittest.TestCase):
                             self.assertEqual(svg.find(query).get("d").split(), draft.find(query).get("d").split())
                         self.assertIn("20.5 24 L 14 24", " ".join(svg.find(".//*[@id='outline']").get("d").split()))
 
-    def test_closed_knuckles_follow_the_open_finger_axes(self):
+    def test_open_and_closed_crowns_and_wrist_are_concentric(self):
         # Recover each circular crown from its chord and SVG arc flags.
         def arcs(role, part):
             path = ET.parse(build.ARTWORK / "Poise/Amber" / f"{role}.svg").find(f".//*[@id='{part}']")
@@ -69,23 +69,38 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertLess(abs(center - c), 1e-7)
                     self.assertAlmostEqual(radius - r, .875)
             crowns[role] = inner[::2]
-        for palm, fist, angle in zip(crowns["openhand"], crowns["dnd-move"], (-4, 0, 4.5, 10.5)):
+        # 22 A spreads the knuckles while keeping the open hand's widths to 0.001 px.
+        centers = (12.017481703 + 12.048713j, 15 + 11.1j, 18 + 11.46j, 20.955528053 + 12.975980679j)
+        for palm, fist, expected, angle in zip(crowns["openhand"], crowns["dnd-move"], centers,
+                                               (-4, 0, 4.5, 10.5), strict=True):
             normal = complex(math.cos(math.radians(angle)), math.sin(math.radians(angle)))
-            self.assertAlmostEqual(palm[1], fist[1])
-            self.assertAlmostEqual(((fist[0] - palm[0]) / normal).real, 0)
-            for center, radius, start, end in (palm, fist):
-                self.assertLess(abs(start - center + normal * radius), 1e-7)
-                self.assertLess(abs(end - center + 1j * normal * radius), 1e-7)
+            self.assertLess(abs(palm[2] - palm[0] + normal * palm[1]), 1e-7)
+            self.assertLess(abs(palm[3] - palm[0] + 1j * normal * palm[1]), 1e-7)
+            self.assertLess(abs(fist[0] - expected), 1e-7)
+            self.assertLess(abs(fist[3] - fist[0] + 1j * fist[1]), 1e-7)
+            self.assertAlmostEqual(2 * palm[1], 2 * fist[1], delta=.001)
 
-        # The 16 C wall is a single tangent arc between the little finger and wrist.
-        for part, radius in (("outline", 45.1318873938), ("face", 44.2568873938)):
-            finger, wall, wrist = arcs("dnd-move", part)[-3:]
+        # The thumb crease follows the wrist in the path. Each tip uses two quarter arcs.
+        tips = [a for a in arcs("dnd-move", "face") if a[1] == .045]
+        self.assertEqual(len(tips), 8)
+        for left, right in zip(tips[::2], tips[1::2]):
+            self.assertLess(abs(left[0] - right[0]), 1e-7)
+            self.assertLess(abs(left[2] - left[0] + .045), 1e-7)
+            self.assertLess(abs(left[3] - left[0] - .045j), 1e-7)
+            self.assertLess(abs(right[3] - right[0] - .045), 1e-7)
+
+        for part, radius in (("outline", 39.453789561), ("face", 38.578789561)):
+            contour = arcs("dnd-move", part)
+            index, = (i for i, arc in enumerate(contour) if arc[1] > 30)
+            finger, wall, wrist = contour[index-1:index+2]
             self.assertAlmostEqual(wall[1], radius)
+            self.assertLess(abs(wall[0] - complex(-16.532280829, 12.975980679)), 1e-7)
             self.assertAlmostEqual(wall[2].imag, wall[0].imag)
+            self.assertAlmostEqual(wrist[3].real, wrist[0].real)
             for a, b in ((finger, wall), (wall, wrist)):
                 self.assertLess(abs((a[3] - a[0]) / a[1] - (b[2] - b[0]) / b[1]), 1e-7)
 
-    def test_hand_pixels_match_study_18c_at_every_size(self):
+    def test_hand_pixels_match_selected_studies_at_every_size(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for hand raster verification")
@@ -93,9 +108,9 @@ class PoiseOutlineTests(unittest.TestCase):
         theme = build.load_theme()
         sizes = sorted(set(theme["windows"]["static_sizes"]) | set(theme["pixel_sizes"]))
         pairs = {
-            "pointer": "pointing-hand-17", "openhand": "open-hand-17", "dnd-move": "closed-hand-17",
+            "pointer": "pointing-hand-17", "openhand": "open-hand-17", "dnd-move": "closed-hand-22a",
             "pointer-pin": "pointing-hand-17-pin", "pointer-person": "pointing-hand-17-person",
-            "dnd-no-drop": "closed-hand-17-no-drop",
+            "dnd-no-drop": "closed-hand-22a-no-drop",
         }
         generated = {}
         for name in pairs.values():
@@ -115,6 +130,13 @@ class PoiseOutlineTests(unittest.TestCase):
                         expected = render(Path(draft + ".svg"), size)
                         actual = render(Path(role + ".svg"), size)
                         self.assertIsNone(ImageChops.difference(actual, expected).getbbox(alpha_only=False))
+                        if size == 32 and role in ("dnd-move", "dnd-no-drop"):
+                            # A crease must retain at least a quarter of the face/outline contrast
+                            # against both adjacent fingers, even after antialiasing.
+                            red = actual.getchannel("R")
+                            for x in (13, 16, 19):
+                                neighbors = min(red.getpixel((x + dx, 12)) for dx in (-1, 1))
+                                self.assertGreaterEqual(neighbors - red.getpixel((x, 12)), (248 - 24) // 4)
 
     def test_only_plain_hands_have_the_shared_theme_sector(self):
         theme = build.load_theme()
@@ -305,7 +327,7 @@ class PoiseOutlineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             render = build.InkscapeFrames(inkscape, artwork, Path(directory) / "hands",
                                           dict.fromkeys(names, [size]))
-            for name, midpoint in zip(names, (15.0718, 14.9804, 15.4693)):
+            for name, midpoint in zip(names, (15.0718, 14.9804, 15.0691)):
                 with self.subTest(name=name):
                     alpha = render(Path(name), size).getchannel("A").point(lambda a: 255 if a >= 128 else 0)
                     _, top, _, bottom = alpha.getbbox()

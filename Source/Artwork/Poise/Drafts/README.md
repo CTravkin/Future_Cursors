@@ -324,7 +324,7 @@ The earlier [1.25 px hand](closed-fist-vertical-125.svg) and [prohibition study]
 
 ### Hand placement
 
-The shipped hands use [study 17](#hand-placement-study-17) with the [18 C accent](#hand-accent-study-18). On a 32 px canvas, all three outer wrists run from (14, 24) to (20.5, 24). The plain hands use a 14.5 px disc centered at (23, 23) clipped to the face. Location, Person and drag prohibition keep their 13 px indicators at the same center and omit the palm accent. The thumb, finger paths and wrist match the corresponding plain hand.
+The pointing hand and open palm use [study 17](#hand-placement-study-17). The closed hand uses [22 A](#closed-hand-study-22-a). On a 32 px canvas, all three outer wrists run from (14, 24) to (20.5, 24). The plain hands use the [18 C accent](#hand-accent-study-18), a 14.5 px disc centered at (23, 23) clipped to the face. Location, Person and drag prohibition keep their 13 px indicators at the same center and omit the palm accent. The thumb, finger paths and wrist match the corresponding plain hand.
 
 For a grab or drag, `openhand`, `dnd-move` and `dnd-no-drop` share the palm hotspot (16, 16). The pointing roles share (13, 6). Compare each group at a fixed screen hotspot and the two groups on the same canvas. In the full previews, center the entire 140 px canvas in each 194 × 162 px cell. Use the same (27, 11) origin for all six roles, including the badges.
 
@@ -482,6 +482,12 @@ The selected variant is **18 C**. These comparisons vary only the radius of the 
 | 18 F | 14.05 / 14.90 / 13 | 21.97 / 27.40 / 23.12 |
 
 E and F keep the original closed hand as the reference. E matches its visible area. F matches its share of the face, approximately 17.55%. Diameters are rounded to 0.01 px.
+
+### Closed hand study 22 A
+
+The [closed hand](closed-hand-22a.svg) and [prohibited drag](closed-hand-22a-no-drop.svg) share the 21 A silhouette and the rounded thumb crease of 22 A. On the 32 px canvas, the four circular knuckles have centers (12.017482, 12.048713), (15, 11.1), (18, 11.46) and (20.955528, 12.975981). The spacing leaves room for three sloping creases. All four crease tips, including the one at (11.111, 16.45) between the thumb and index finger, have a 0.045 px radius.
+
+The right edge follows concentric arcs centered at (−16.532281, 12.975981), with radii of 39.453790 and 38.578790 px. They meet the little finger and the wrist rounding tangentially. The plain silhouette measures 15.451 × 14.939 px. At y = 18 its midpoint is x = 15.0691, compared with 15.0718 for the open palm. The shared wrist and (16, 16) grab hotspot stay fixed. At alpha 128 the left, top, right and bottom margins are 8, 9, 9 and 8 px. The visible area of the 18 C accent is about 30.71 px².
 
 ### Windows hand badges
 
