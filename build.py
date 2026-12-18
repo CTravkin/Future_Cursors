@@ -304,7 +304,8 @@ class InkscapeFrames:
         overlays = set()
         detail = set()
         if outline is not None:
-            detail = {"color-picker.svg", "draft.svg", "pencil.svg", "default.svg", "right_ptr.svg", "center_ptr.svg"}
+            detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
+                      "right_ptr.svg", "center_ptr.svg"}
             overlays = {name for name in plan if name.startswith("progress-") or name in
                         {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
             if overlays:

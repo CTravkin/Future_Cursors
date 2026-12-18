@@ -495,6 +495,14 @@ Location Select and Person Select share the pointing hand's position and hotspot
 
 The Person Select head is 4.1 px wide with a 1.35 px gap below it. The torso has 0.625 px top corner radii and a 4.4 px lower arc concentric with the disc. Location Select keeps the Fluent Filled outer silhouette and enlarges the circular cutout from about 2.5 to 3 px. Dimensions refer to the 32 px canvas.
 
+### Cell selection
+
+The [cell cursor](../Amber/cell.svg) spans 13 × 13 px from 9 to 22 on both axes. Each 5 px arm ends in a 4 px circular arc with 1.25 px corner radii. A 0.3125 px fillet joins neighboring arms. The inner arcs share the outer arc centers. At the default 0.875 px inset their radii are 3.125, 0.375 and 1.1875 px respectively.
+
+The accent circle has radius 5.5 px and center (21, 18.6736814595) at the default inset. Its leftmost point touches the vertical axis at x = 15.5. The circle meets the straight top edge of the right arm at the inside fillet (18.3125, 13.875). Changing the inset moves the circle vertically with this junction. The face clips both colors together.
+
+Raster exports sample at eight times the target resolution on each axis. The center at (15.5, 15.5) gives Xcursor hotspot indices 15, 19, 23 and 31 on both axes for 32, 40, 48 and 64 px. KDE and Mousecape retain the fractional coordinates. Linux also exposes `plus` as an alias. Windows uses the separate `crosshair` artwork for Precision Select.
+
 ### Five-dot loading states
 
 On the 32 px canvas, the `progress` spinner is centered at (23, 23) and shares its arrow and hotspot with `default`. The `wait` spinner is centered at its (16, 16) hotspot. The expanded overall diameters are 15 and 26 px. The dot diameters range from 4.2 to 5 px in `progress` and 7.3 to 8.7 px in `wait`.

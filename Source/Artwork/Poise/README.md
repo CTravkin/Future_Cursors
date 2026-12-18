@@ -10,7 +10,9 @@ The main, centered and mirrored arrows share the same body outline and solid cir
 
 The [approved pointer](Drafts/README.md#pointer-6) has a 45° tip and a 19 px upright height. The default and progress hotspots are (4, 4), the mirrored hotspot is (28, 4) and the upright hotspot is (14, 7). The SVG positions apply directly to all exports. Raster builds sample the pointer at eight times the target resolution on each axis and average the covered area. Every badge and progress frame reuses the same default pointer pixels at a given size.
 
-For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, cell, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands use the approved 0.875 px face on the 32 px canvas. A 0.25 px centered stroke insets the face for the 1 px reference. The default build removes this stroke. Thinner settings expand the face in its own color.
+The [cell cursor](Drafts/README.md#cell-selection) has four 5 px arms and a 13 px span. Its 5.5 px accent radius stays fixed while the circle follows the top edge of the right arm. The raster hotspot selects the pixel containing the center at (15.5, 15.5).
+
+For layered artwork, the setting expands the inner painted shapes and leaves the outer paths in place. This covers the crosshair, all-scroll and move cursors, the side, corner, directional and other resize cursors, and the zoom cursors. Hands use the approved 0.875 px face on the 32 px canvas. A 0.25 px centered stroke insets the face for the 1 px reference. The default build removes this stroke. Thinner settings expand the face in its own color.
 
 The [pencil](Drafts/README.md#pencil) shares the magnifier handle's width and round end. The outline setting offsets the straight sides and circular shoulders inside the silhouette. The lead stays 2.8 px long. The pencil and both magnifiers have centered painted bounds. Their raster hotspots select the pixels containing the centers of the rounded tip and lens respectively.
 

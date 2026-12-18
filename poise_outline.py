@@ -43,6 +43,45 @@ def arrow_path(inset):
     )
 
 
+def cell_path(inset):
+    """Rotate one arm and its inside corner about the center of pixel (15, 15)."""
+    center, half = 15.5, 2.5
+    cap, corner, join = 4, 1.25, 0.3125
+    # A parallel offset preserves both arc centers and their common tangent.
+    dx = half - corner
+    dy = math.sqrt((cap - corner) ** 2 - dx ** 2)
+    scale = (cap - inset) / (cap - corner)
+    x, y = dx * scale, half + dy * scale
+    side, elbow = half - inset, half + join
+
+    def point(turn, u, v):
+        for _ in range(turn):
+            u, v = -v, u
+        return f"{_svg_number(center + u)} {_svg_number(center + v)}"
+
+    def arc(radius, sweep, end):
+        r = _svg_number(radius)
+        return f"A {r} {r} 0 0 {sweep} {end}"
+
+    segments = [f"M {point(0, -x, -y)}"]
+    for turn in range(4):
+        segments.extend((
+            arc(cap - inset, 1, point(turn, x, -y)),
+            arc(corner - inset, 1, point(turn, side, -half - dy)),
+            f"L {point(turn, side, -elbow)}",
+            arc(join + inset, 0, point(turn, elbow, -side)),
+            f"L {point(turn, half + dy, -side)}",
+            arc(corner - inset, 1, point(turn, y, -x)),
+        ))
+    return " ".join(segments) + " Z"
+
+
+def cell_accent_y(inset):
+    # The circle touches the vertical axis and the inboard end of the
+    # right arm's top edge. Only its height changes with the outline.
+    return 13 + inset + math.sqrt(5.5 ** 2 - (21 - 18.3125) ** 2)
+
+
 class PoiseOutline:
     def __init__(self, width):
         if isinstance(width, bool) or not isinstance(width, (int, float)) or not 0.5 <= width <= 1:
@@ -161,6 +200,9 @@ class PoiseOutline:
                 mode = element.attrib.pop(OUTLINE, None)
                 if mode == "arrow":
                     element.set("d", arrow_path(self.width))
+                elif mode == "cell":
+                    element.set("d", cell_path(self.width))
+                    tree.find(".//*[@id='accent']").set("cy", _svg_number(cell_accent_y(self.width)))
                 elif mode == "face":
                     self._expand_fill(element)
                 elif mode == "hand":

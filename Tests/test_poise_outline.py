@@ -13,7 +13,7 @@ from unittest.mock import patch
 from PIL import Image, ImageChops
 
 import build
-from poise_outline import PoiseOutline, arrow_path
+from poise_outline import PoiseOutline, arrow_path, cell_path
 from Windows.build import cursor_hotspots
 
 
@@ -21,6 +21,56 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 
 class PoiseOutlineTests(unittest.TestCase):
+    def test_cell_outline_and_accent_anchors(self):
+        theme = build.load_theme()
+        for variant in build.edition_variants(theme, "poise"):
+            base, _ = build.edition_artwork(theme, "poise", variant)
+            source = (base / "cell.svg").read_text(encoding="utf-8")
+            if "accent" in variant:
+                source = build.apply_accent(source, variant)
+            for width in (0.5, 0.875, 1):
+                with self.subTest(variant=variant["name"], width=width):
+                    svg = ET.fromstring(PoiseOutline(width).apply(source))
+                    outline = svg.find("./*[@id='outline']")
+                    face = svg.find(".//*[@id='inside']/*[@id='face']")
+                    self.assertEqual(" ".join(outline.get("d").split()), cell_path(0))
+                    path = " ".join(face.get("d").split())
+                    self.assertEqual(path, cell_path(width))
+                    self.assertIn(f"18.3125 {13 + width:g} L 20.4494897428 {13 + width:g}", path)
+                    self.assertEqual(path.count(f"A {4 - width:g} "), 4)
+                    self.assertEqual(path.count(f"A {1.25 - width:g} "), 8)
+                    self.assertEqual(path.count(f"A {0.3125 + width:g} "), 4)
+                    accent = svg.find("./*[@clip-path='url(#inside)']/*[@id='accent']")
+                    x, y, r = (float(accent.get(key)) for key in ("cx", "cy", "r"))
+                    self.assertEqual((x - r, r), (15.5, 5.5))
+                    self.assertGreater(y, 15.5)
+                    self.assertAlmostEqual(math.hypot(x - 18.3125, y - 13 - width), r, places=9)
+
+    def test_cell_center_and_raster_coverage(self):
+        theme = build.edition_theme(build.load_theme(), "poise", "Amber")
+        cell = theme["cursors"]["cell"]
+        self.assertEqual(cell["hotspot_32"], [15.5, 15.5])
+        self.assertEqual(cell["hotspots"], [[15, 15], [19, 19], [23, 23], [31, 31]])
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for cell raster verification")
+        base = build.ARTWORK / "Poise" / "Amber"
+        sizes = sorted(set(theme["pixel_sizes"]) | set(theme["windows"]["static_sizes"]))
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "cell",
+                                          {"cell.svg": sizes}, outline=PoiseOutline(.875))
+            for n in sizes:
+                with self.subTest(size=n):
+                    image = render(base / "cell.svg", n)
+                    alpha = image.getchannel("A")
+                    mirror = alpha.transpose(Image.Transpose.TRANSPOSE)
+                    self.assertLessEqual(ImageChops.difference(alpha, mirror).getextrema()[1], 2)
+                    center = int(15.5 * n / 32)
+                    self.assertEqual(image.getpixel((center, center)), (248, 247, 244, 255))
+                    if n == 32:
+                        self.assertEqual(alpha.getbbox(), (9, 9, 22, 22))
+                        self.assertEqual(image.getpixel((19, 15)), (255, 185, 0, 255))
+
     def test_hand_contours_match_the_selected_paths_and_share_the_wrist(self):
         root = build.ARTWORK / "Poise"
         for study, roles in (
