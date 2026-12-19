@@ -21,6 +21,33 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 
 class PoiseOutlineTests(unittest.TestCase):
+    def test_pirate_symmetry_and_tooth_gaps_at_xcursor_sizes(self):
+        theme = build.edition_theme(build.load_theme(), "poise", "Amber", platform="Linux")
+        sizes = theme["pixel_sizes"]
+        self.assertEqual(theme["cursors"]["pirate"]["hotspots"], [[n // 2] * 2 for n in sizes])
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for pirate raster verification")
+        base = build.ARTWORK / "Poise" / "Amber"
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "pirate",
+                                          {"pirate.svg": sizes}, outline=PoiseOutline(.875))
+            for n in sizes:
+                with self.subTest(size=n):
+                    image = render(base / "pirate.svg", n)
+                    self.assertEqual(image.tobytes(), image.transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
+                    margin = 6 * n // 32
+                    self.assertEqual(image.getbbox(), (margin, margin, n - margin, n - margin))
+                    self.assertEqual(image.getpixel((n // 2, n // 2)), (217, 8, 19, 255))
+                    self.assertEqual(image.getpixel((n // 2, 20 * n // 32)), (248, 247, 244, 255))
+                    bottom = n - margin - 1
+                    alpha = image.getchannel("A")
+                    row = [alpha.getpixel((x, bottom)) for x in range(n)]
+                    # At 40 px the jaw ends on a half pixel. Compare relative coverage.
+                    threshold = max(row) * .6
+                    self.assertEqual(sum(a < threshold <= b for a, b in zip(row, row[1:])), 3)
+                    self.assertLess(row[14 * n // 32], 80)
+
     def test_cell_outline_and_accent_anchors(self):
         theme = build.load_theme()
         for variant in build.edition_variants(theme, "poise"):

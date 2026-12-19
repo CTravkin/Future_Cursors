@@ -305,7 +305,7 @@ class InkscapeFrames:
         detail = set()
         if outline is not None:
             detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
-                      "right_ptr.svg", "center_ptr.svg"}
+                      "right_ptr.svg", "center_ptr.svg", "pirate.svg"}
             overlays = {name for name in plan if name.startswith("progress-") or name in
                         {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
             if overlays:
@@ -409,6 +409,11 @@ class InkscapeFrames:
                 elif name in detail:
                     with Image.open(path) as source:
                         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+                    if name == "pirate.svg":
+                        # Keep both tooth gaps and the face symmetric after antialiasing.
+                        half = size // 2
+                        left = image.crop((0, 0, half, size))
+                        image.paste(left.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
                     image.save(path)
             for name in overlays:
                 for size in plan[name]:

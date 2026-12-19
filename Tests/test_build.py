@@ -271,14 +271,19 @@ class DistributionTests(unittest.TestCase):
                     self.assertAlmostEqual(alignment.imag, 0, places=6)
                     self.assertGreater(alignment.real, 0)
 
-    def test_poise_pirate_uses_the_prohibition_color(self):
+    def test_poise_pirate_has_one_silhouette_across_palettes(self):
         theme = self.builder.load_theme()
         bases = {self.builder.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
+        reference = ET.parse(self.builder.ARTWORK / "Poise" / "Amber" / "pirate.svg")
         for artwork in sorted(bases):
             with self.subTest(artwork=artwork.name):
-                svg = ET.parse(artwork / "pirate.svg")
-                self.assertEqual(svg.find(".//*[@id='skull']").get("fill"), "#d90813")
-                self.assertIsNone(svg.find(".//*[@id='skull-gradient']"))
+                svg = ET.parse(artwork / "pirate.svg").getroot()
+                self.assertEqual(ET.tostring(svg), ET.tostring(reference.getroot()))
+                self.assertEqual([part.get("id") for part in svg], ["skull", "left-eye", "right-eye", "nose"])
+                self.assertEqual([part.get("fill") for part in svg], ["#d90813"] + ["#f8f7f4"] * 3)
+                self.assertEqual(svg[0].get("d").count("A 0.8125 1.25 "), 2)
+                for eye, x in zip(svg[1:3], (12, 20), strict=True):
+                    self.assertEqual(tuple(float(eye.get(k)) for k in ("cx", "cy", "r")), (x, 15.5, 3))
 
     def test_linux_archive_preserves_relative_aliases(self):
         with tempfile.TemporaryDirectory() as workspace:

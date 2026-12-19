@@ -503,6 +503,14 @@ The accent circle has radius 5.5 px and center (21, 18.6736814595) at the defaul
 
 Raster exports sample at eight times the target resolution on each axis. The center at (15.5, 15.5) gives Xcursor hotspot indices 15, 19, 23 and 31 on both axes for 32, 40, 48 and 64 px. KDE and Mousecape retain the fractional coordinates. Linux also exposes `plus` as an alias. Windows uses the separate `crosshair` artwork for Precision Select.
 
+### Pirate
+
+The [13B skull](../Amber/pirate.svg) spans 6 to 26 on both axes of the 32 px canvas. A semicircle of radius 10 centered on the (16, 16) hotspot meets two cheek arcs of radius 7. The jaw slopes 22.5° from vertical with 0.8125 px fillets at both ends of each side. Two half-ellipses centered at (14, 26) and (18, 26) with radii 0.8125 and 1.25 px separate the three teeth.
+
+The eyes have radius 3 and centers (12, 15.5) and (20, 15.5). The 3 px wide nose repeats the jaw angle and fillet radius and ends in a flat base at y = 22. The eyes and nose use #F8F7F4 in every theme. The red silhouette has no outline.
+
+Xcursor samples at eight times the output resolution on each axis and mirrors the left half after downsampling. Hotspots are 16, 20, 24 and 32 on both axes at 32, 40, 48 and 64 px. KDE uses the complete vector paths.
+
 ### Five-dot loading states
 
 On the 32 px canvas, the `progress` spinner is centered at (23, 23) and shares its arrow and hotspot with `default`. The `wait` spinner is centered at its (16, 16) hotspot. The expanded overall diameters are 15 and 26 px. The dot diameters range from 4.2 to 5 px in `progress` and 7.3 to 8.7 px in `wait`.

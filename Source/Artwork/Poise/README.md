@@ -32,7 +32,7 @@ Both text pointers use two opposed [F6 marks](Drafts/README.md#text-selection) a
 
 The arrow and closed hand share the same 13 px prohibition badge centered at (23, 23). The ring and rising diagonal use a 2.25 px stroke in #D90813. A shared clip cuts both hand paths at the 5.375 px ring centerline. The standalone prohibition cursor scales the symbol to 22 px. In all three contexts the red ring forms the outer edge and both sectors are transparent.
 
-The pirate skull uses the same solid #D90813 as the prohibition symbols. The pirate, Wayland and X cursors retain their authored shapes.
+The [pirate skull](Drafts/README.md#pirate) uses the same solid #D90813 as the prohibition symbols. All ten themes share its 20 px silhouette, off-white eyes and nose, and centered hotspot. Linux includes both Xcursor and KDE scalable versions. The Wayland and X cursors retain their authored shapes.
 
 The source SVGs render as the 1 px reference in a vector editor. Authoring attributes on the matching elements identify the geometry that follows the setting. The prepared files contain ordinary SVG paths and explicit dimensions for the raster builders and KDE scalable cursors.
 
