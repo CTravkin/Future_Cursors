@@ -72,6 +72,16 @@ class DistributionTests(unittest.TestCase):
                 path = themed.find(f".//*[@id='{element}']")
                 self.assertIn("fill:" + ("#fefefe" if variant["dark"] else "#151515"), path.get("style"))
 
+    def test_poise_badges_keep_white_symbols_on_the_palette_accent(self):
+        for name, symbol in (("pointer-person", "badge"), ("pointer-pin", "location")):
+            source = (build.ARTWORK / "Poise" / f"{name}.svg").read_text(encoding="utf-8")
+            for variant in build.load_theme()["variants"]:
+                with self.subTest(name=name, accent=variant["accent"]):
+                    svg = ET.fromstring(build.apply_palette(source, variant))
+                    face = svg.find(".//*[@id='badge-face']")
+                    self.assertEqual(face.get("fill"), variant["accent"].lower())
+                    self.assertEqual(svg.find(f".//*[@id='{symbol}']").get("fill"), "#f8f7f4")
+
     def test_one_archive_per_platform_and_edition(self):
         for edition in ("Future Original", "Future Legacy", "Poise"):
             prefix = edition.replace(" ", "_")
