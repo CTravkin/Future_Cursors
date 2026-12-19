@@ -6,6 +6,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
 
 from PIL import Image
 
@@ -138,9 +140,51 @@ class WindowsBuildTests(unittest.TestCase):
         for index, (_, frame) in enumerate(frames, 1):
             self.assertEqual(read_cur(frame)[(32, 32)][1].getpixel((16, 16))[0], index)
 
+    def test_original_working_preserves_the_authored_hotspots_at_large_windows_sizes(self):
+        manifest = build.load_theme()
+        variant = build.edition_variants(manifest, "original")[0]
+
+        def fixture_renderer(executable, artwork, working, plan, variant, overrides, ramp, **kwargs):
+            def render(path, size):
+                self.assertIn(size, plan[path.name], f"No raster export for {path.name} at {size} px")
+                return Image.new("RGBA", (size, size))
+
+            return render
+
+        with patch.object(build, "edition_variants", return_value=[variant]), \
+                patch.object(build, "InkscapeFrames", side_effect=fixture_renderer):
+            build.build_distributions(None, self.destination, ("Windows",), sys.executable, ("original",))
+
+        name = manifest["editions"]["original"]["name"]
+        archive = self.destination / name / build.archive_names(manifest["release"]["version"], name)["Windows"]
+        with ZipFile(archive) as package:
+            working_path = Path(package.extract(f"{name}/{variant['name']}/future_working.ani", self.destination))
+        [(_, riff)] = list(read_chunks(working_path.read_bytes()))
+        chunks = dict(read_chunks(riff[4:]))
+        frames = list(read_chunks(chunks[b"LIST"][4:]))
+        self.assertEqual(len(frames), 23)
+        self.assertEqual(struct.unpack("<23I", chunks[b"rate"]), (2, 2, 1, 2, 2) * 4 + (2, 2, 1))
+        for index, (_, frame) in enumerate(frames, 1):
+            with self.subTest(frame=index):
+                entries = read_cur(frame)
+                self.assertIn((256, 256), entries)
+                self.assertEqual(entries[(256, 256)][0], (49, 40))
+
+        if sys.platform == "win32":
+            expected = (
+                (32, (6, 5)), (48, (9, 8)), (64, (12, 10)), (72, (14, 11)),
+                (80, (15, 12)), (96, (18, 15)), (112, (21, 18)), (120, (23, 19)),
+                (128, (24, 20)), (144, (28, 22)), (160, (31, 25)), (168, (32, 26)),
+                (176, (34, 28)), (192, (37, 30)), (200, (38, 31)), (208, (40, 32)),
+                (216, (41, 34)), (224, (43, 35)), (240, (46, 38)), (256, (49, 40)),
+            )
+            for size, hotspot in expected:
+                with self.subTest(size=size):
+                    self.assertEqual(load_native_cursor(working_path, size), (False, hotspot))
+
     def test_poise_working_matches_the_arrow_hotspot_at_windows_sizes(self):
         manifest = build.load_theme()
-        theme = build.edition_theme(manifest, "poise", "Light-Amber", platform="Windows")
+        theme = build.edition_theme(manifest, "poise", platform="Windows")
         variant = build.edition_variants(manifest, "poise")[0]
         plan = build.render_plan(theme, ("Windows",))
         artwork = Path("art")

@@ -108,7 +108,7 @@ def main() -> None:
             raise ValueError(f"{root}: expected scheme directories {', '.join(schemes)}")
         for variant in variants:
             scheme = variant["name"]
-            check_scheme(root / scheme, edition_theme(theme, args.edition, variant["artwork"], platform="Windows"))
+            check_scheme(root / scheme, edition_theme(theme, args.edition, platform="Windows"))
             print(f"{scheme}: 17 cursors loaded at all configured sizes, setup scripts verified")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")

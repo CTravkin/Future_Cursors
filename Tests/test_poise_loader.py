@@ -71,8 +71,8 @@ class PoiseLoaderTests(unittest.TestCase):
         self.assertEqual(len(variants), len(cases))
         for variant in variants:
             color = cases[variant["id"]]
-            theme = build.edition_theme(manifest, "poise", variant["artwork"], platform="macOS")
-            artwork, _ = build.edition_artwork(manifest, "poise", variant)
+            theme = build.edition_theme(manifest, "poise", platform="macOS")
+            artwork, _ = build.edition_artwork(manifest, "poise")
             sources = animation_sources(settings, [theme], variant, artwork)
             self.assertEqual(len(sources), 48)
             for role, (opened, closed, center) in expected.items():

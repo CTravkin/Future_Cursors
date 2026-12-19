@@ -27,11 +27,11 @@ Poise is a cursor theme for Linux, Windows, and macOS, derived from [yeyushengfa
 
 ## Features
 
-- **Three editions.** Poise uses shadowless artwork. Future Original preserves the final upstream artwork. Future Legacy restores nine cursor shapes redesigned in March 2021. The editions can be installed side by side.
+- **Three editions.** Poise uses shadowless artwork. Future Original uses triangular directional pointers with a dot. Future Legacy restores 23 earlier shapes, including classic arrows and I-beams. The editions can be installed side by side.
 - **Loading animations.** Poise uses five solid dots that rotate and pulse. Colored Future Original spinners use six shades of the theme accent.
 - **Ten themes per edition.** The white pointer comes in Amber, Graphite, Cyan, Scarlet, and Violet. The black pointer comes in Gray, Amber, Cyan, Scarlet, and Violet.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
-- **Themes.** [Ten palettes](Source/theme.toml) share [four SVG sets](Source/Artwork/). Scarlet and Violet reuse Light-Amber. All dark palettes use Dark-Gray. Legacy stores only the shapes that differ from Original.
+- **Themes.** [Ten palettes](Source/palettes.toml) share the same [SVG geometry](Source/Artwork/) in each edition. Legacy stores only the shapes that differ from Original.
 - **Build scripts.** Scripts for [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py), and [macOS](Source/Platforms/macos.py).
 - **Previews**
   - **Poise** · [Full previews](Assets/Previews/Poise/) · [Thumbnails](Assets/Previews/Poise/Thumbnails/)
@@ -92,7 +92,7 @@ python -m pip install -r Source/requirements.txt
 python -m Source.build --edition poise --output Builds
 ```
 
-Use `--edition original` or `--edition legacy` to build the corresponding edition, or omit `--edition` to build all nine archives. Use `--platform Linux`, `--platform Windows`, or `--platform macOS` to select one platform. Pass the Inkscape path with `--inkscape` when needed. On Windows, use `inkscape.com`.
+Use `--edition original` or `--edition legacy` to build the corresponding edition, or omit `--edition` to build Original and Legacy together. Use `--platform Linux`, `--platform Windows`, or `--platform macOS` to select one platform. Pass the Inkscape path with `--inkscape` when needed. On Windows, use `inkscape.com`.
 
 ## Branches
 
@@ -101,4 +101,4 @@ Use `--edition original` or `--edition legacy` to build the corresponding editio
 | `main` | Main development branch |
 | `release` | Release builds and platform checks |
 
-[GitHub Actions](.github/workflows/build.yml) runs the checks on pushes to `release`. A release tag `X.Y.Z` must point to a commit in `release` and match the version in [`Source/theme.toml`](Source/theme.toml). The same file holds the increasing build number `N`. After the checks pass, Actions attaches the nine archives to a draft titled **Future Cursors X.Y.Z (build N)**.
+[GitHub Actions](.github/workflows/build.yml) runs the checks on pushes to `release`. A release tag `X.Y.Z` must point to a commit in `release` and match the version in [`Source/theme.toml`](Source/theme.toml). The same file holds the increasing build number `N`. After the checks pass, Actions attaches the six Original and Legacy archives to a draft titled **Future Cursors X.Y.Z (build N)**.

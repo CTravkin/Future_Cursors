@@ -27,11 +27,11 @@ Poise — набор тем курсоров для Linux, Windows и macOS, с�
 
 ## Функции
 
-- **Три серии.** Poise использует графику без теней. Future Original сохраняет последнюю графику автора. Future Legacy возвращает девять форм, перерисованных в марте 2021 года. Серии можно установить одновременно.
+- **Три серии.** В Poise у указателей нет теней. В Future Original направление отмечено треугольником с точкой. Future Legacy возвращает 23 более ранние формы, включая классические стрелки и текстовые указатели. Серии можно установить одновременно.
 - **Анимации загрузки.** В Poise пять однотонных точек вращаются и плавно пульсируют. В цветных темах Future Original используются шесть оттенков акцента.
 - **Десять тем в каждой серии.** Белый указатель доступен с акцентами Amber, Graphite, Cyan, Scarlet и Violet, черный — с серым, Amber, Cyan, Scarlet и Violet.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
-- **Темы.** [Десять палитр](Source/theme.toml) используют [четыре набора SVG](Source/Artwork/). Scarlet и Violet основаны на Light-Amber, все темные палитры используют Dark-Gray. В Legacy хранятся только формы, которые отличаются от Original.
+- **Темы.** В каждой серии [десять палитр](Source/palettes.toml) используют [общие формы SVG](Source/Artwork/). В Legacy хранятся только формы, которые отличаются от Original.
 - **Сборщики.** Скрипты для [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py) и [macOS](Source/Platforms/macos.py).
 - **Превью**
   - **Poise** · [Полные превью](Assets/Previews/Poise/) · [Миниатюры](Assets/Previews/Poise/Thumbnails/)
@@ -92,7 +92,7 @@ python -m pip install -r Source/requirements.txt
 python -m Source.build --edition poise --output Builds
 ```
 
-Чтобы собрать другую серию, укажите `--edition original` или `--edition legacy`. Без `--edition` сборка создаст все девять архивов. Для одной системы укажите `--platform Linux`, `--platform Windows` или `--platform macOS`. При необходимости укажите путь к Inkscape через `--inkscape`. На Windows используйте `inkscape.com`.
+Чтобы собрать другую серию, укажите `--edition original` или `--edition legacy`. Без `--edition` сборка создаст шесть архивов Original и Legacy. Для одной системы укажите `--platform Linux`, `--platform Windows` или `--platform macOS`. При необходимости укажите путь к Inkscape через `--inkscape`. На Windows используйте `inkscape.com`.
 
 ## Ветки
 
@@ -101,4 +101,4 @@ python -m Source.build --edition poise --output Builds
 | `main` | Основная ветка разработки |
 | `release` | Сборка релизов и проверки на платформах |
 
-[GitHub Actions](.github/workflows/build.yml) запускает проверки при отправке изменений в `release`. Тег релиза `X.Y.Z` должен указывать на коммит из `release` и совпадать с версией в [`Source/theme.toml`](Source/theme.toml). В том же файле хранится сквозной номер сборки `N`. После проверок Actions прикрепляет девять архивов к черновику **Future Cursors X.Y.Z (build N)**.
+[GitHub Actions](.github/workflows/build.yml) запускает проверки при отправке изменений в `release`. Тег релиза `X.Y.Z` должен указывать на коммит из `release` и совпадать с версией в [`Source/theme.toml`](Source/theme.toml). В том же файле хранится сквозной номер сборки `N`. После проверок Actions прикрепляет шесть архивов Original и Legacy к черновику **Future Cursors X.Y.Z (build N)**.

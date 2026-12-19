@@ -1,30 +1,27 @@
 # Shared editable metadata. Hotspots are indexed by pixel_sizes.
-# Each frame path is relative to Artwork/<edition>/<artwork>.
+# Each frame path is relative to Artwork/<edition>.
 nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
-# The four artwork directories supply all ten themes in each edition.
-# Accent overrides reuse the named base. IDs are stable Mousecape identifiers.
-variants = [
-    { id = "amber",         name = "Future",               artwork = "Light-Amber" },
-    { id = "cyan",          name = "Future Cyan",          artwork = "Light-Cyan" },
-    { id = "dark",          name = "Future Graphite",      artwork = "Light-Graphite" },
-    { id = "black",         name = "Future Dark",          artwork = "Dark-Gray", windows_reuses_name = true },
-    { id = "black-amber",   name = "Future Dark Amber",    artwork = "Dark-Gray", accent = "#FFBC18" },
-    { id = "black-cyan",    name = "Future Dark Cyan",     artwork = "Dark-Gray", accent = "#2DB9D0" },
-    { id = "scarlet",       name = "Future Scarlet",       artwork = "Light-Amber", accent = "#EF3B21" },
-    { id = "black-scarlet", name = "Future Dark Scarlet",  artwork = "Dark-Gray", accent = "#F8432A" },
-    { id = "violet",        name = "Future Violet",        artwork = "Light-Amber", accent = "#6441EB" },
-    { id = "black-violet",  name = "Future Dark Violet",   artwork = "Dark-Gray", accent = "#6F4DF1" },
-]
-
 [release]
-version = "1.17.5"
-build = 70
+version = "1.17.6"
+build = 71
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
 [hotspots_32]
+"up-arrow" = [16, 10]
+"right-arrow" = [22, 16]
+"down-arrow" = [16, 22]
+"left-arrow" = [10, 16]
+"top_left_corner" = [5, 5]
+"top_right_corner" = [27, 5]
+"bottom_right_corner" = [27, 27]
+"bottom_left_corner" = [5, 27]
+"top_side" = [16, 4]
+"right_side" = [28, 16]
+"bottom_side" = [16, 28]
+"left_side" = [4, 16]
 alias = [6.125, 5]
 "all-scroll" = [16, 15]
 cell = [15, 15]
@@ -32,45 +29,34 @@ cell = [15, 15]
 "context-menu" = [6.125, 4.75]
 copy = [6.125, 4.75]
 default = [6.125, 4.75]
-"down-arrow" = [16, 21.125]
 draft = [3.5, 29]
 help = [6.125, 5]
-"left-arrow" = [9.5, 15]
 "no-drop" = [6.125, 5]
 pencil = [2.625, 29.375]
 progress = [6.125, 5]
-"right-arrow" = [22.5, 15]
 right_ptr = [27.875, 5]
-"up-arrow" = [16, 8.75]
-
-[artwork_hotspots_32.Light-Graphite]
-copy = [7.25, 5]
-
-[artwork_hotspots_32.Dark-Gray]
-copy = [7.25, 5]
 
 [editions.original]
 name = "Future Original"
 artwork_base = "Future Original"
 
+[editions.original.windows.additional_animation_sizes]
+progress = [172, 193, 256]
+
 [editions.original.loader_ramp]
 step = 0.024
 
-# The two upstream colors that do not need an accent override.
-[editions.original.loader_ramp.accents]
-Light-Amber = "#FFBA00"
-Light-Cyan = "#23AFC8"
-
-# Legacy artwork from yeyushengfan258/Future-cursors:
-# Amber uses src/svg at 34a4a2447f3af4279cbf90ed9db36dcafea309d4.
-# Cyan and Graphite use src/svg-cyan and src/svg-dark at e0e29b82564dbefce72bd00dbc0d36ccc90c9afb.
-# Dark-Gray recolors the Light-Graphite paths.
+# Legacy retains the earlier resize, text and directional cursor shapes.
 [editions.legacy]
 name = "Future Legacy"
 artwork_base = "Future Original"
 overrides = [
     "col-resize.svg", "crosshair.svg", "fleur.svg", "pencil.svg", "row-resize.svg",
     "size_bdiag.svg", "size_fdiag.svg", "size_hor.svg", "size_ver.svg",
+    "text.svg", "vertical-text.svg",
+    "up-arrow.svg", "right-arrow.svg", "down-arrow.svg", "left-arrow.svg",
+    "top_side.svg", "right_side.svg", "bottom_side.svg", "left_side.svg",
+    "top_left_corner.svg", "top_right_corner.svg", "bottom_right_corner.svg", "bottom_left_corner.svg",
 ]
 
 # Reference coordinates measured on the historical artwork in a 32 px frame.
@@ -102,12 +88,6 @@ cycle_ms = 2150
 frames = 129
 mousecape_frames = 24
 
-[editions.poise.loader.accents]
-Light-Amber = "#ffb900"
-Light-Cyan = "#23afc8"
-Light-Graphite = "#a0a0a0"
-Dark-Gray = "#a0a0a0"
-
 [editions.poise.loader.roles.progress]
 arrow = "default.svg"
 center = [23, 23]
@@ -123,8 +103,6 @@ dot_diameters = [7.3, 8.7]
 [editions.poise.hotspots_32]
 alias = [4, 4]
 "all-scroll" = [16, 16]
-bottom_left_corner = [5, 27]
-bottom_right_corner = [27, 27]
 cell = [15.5, 15.5]
 center_ptr = [14, 7]
 "color-picker" = [6.6366856172, 25.3633143828]
@@ -134,21 +112,15 @@ default = [4, 4]
 # Grab, drag and drag prohibition share the same point in the palm.
 "dnd-move" = [16, 16]
 "dnd-no-drop" = [16, 16]
-"down-arrow" = [16, 22.25]
 draft = [6.6366856172, 25.3633143828]
 help = [4, 4]
-"left-arrow" = [9.75, 16]
 "no-drop" = [4, 4]
 pencil = [6.6366856172, 25.3633143828]
 openhand = [16, 16]
 pointer = [13, 6]
 progress = [4, 4]
-"right-arrow" = [22.25, 16]
 right_ptr = [28, 4]
 text = [16, 16]
-top_left_corner = [5, 5]
-top_right_corner = [27, 5]
-"up-arrow" = [16, 9.75]
 "vertical-text" = [16, 16]
 "zoom-in" = [13.4466991411, 13.4466991411]
 "zoom-out" = [13.4466991411, 13.4466991411]
@@ -165,12 +137,12 @@ delays = [0]
 
 [cursors."bottom_left_corner"]
 frames = ["bottom_left_corner.svg"]
-hotspots = [[5, 27], [7, 33], [8, 40], [10, 53]]
+hotspots = [[5, 27], [6, 34], [8, 40], [10, 54]]
 delays = [0]
 
 [cursors."bottom_right_corner"]
 frames = ["bottom_right_corner.svg"]
-hotspots = [[29, 27], [36, 33], [43, 40], [58, 53]]
+hotspots = [[27, 27], [34, 34], [40, 40], [54, 54]]
 delays = [0]
 
 [cursors."bottom_side"]
@@ -230,7 +202,7 @@ delays = [0]
 
 [cursors."down-arrow"]
 frames = ["down-arrow.svg"]
-hotspots = [[16, 28], [20, 35], [24, 42], [32, 56]]
+hotspots = [[16, 22], [20, 28], [24, 33], [32, 44]]
 delays = [0]
 
 [cursors."draft"]
@@ -250,7 +222,7 @@ delays = [0]
 
 [cursors."left-arrow"]
 frames = ["left-arrow.svg"]
-hotspots = [[4, 16], [5, 20], [6, 24], [8, 32]]
+hotspots = [[10, 16], [12, 20], [15, 24], [20, 32]]
 delays = [0]
 
 [cursors."left_side"]
@@ -295,7 +267,7 @@ delays = [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30
 
 [cursors."right-arrow"]
 frames = ["right-arrow.svg"]
-hotspots = [[28, 16], [35, 20], [42, 24], [56, 32]]
+hotspots = [[22, 16], [28, 20], [33, 24], [44, 32]]
 delays = [0]
 
 [cursors."right_ptr"]
@@ -340,12 +312,12 @@ delays = [0]
 
 [cursors."top_left_corner"]
 frames = ["top_left_corner.svg"]
-hotspots = [[9, 9], [11, 11], [14, 14], [18, 18]]
+hotspots = [[5, 5], [6, 6], [8, 8], [10, 10]]
 delays = [0]
 
 [cursors."top_right_corner"]
 frames = ["top_right_corner.svg"]
-hotspots = [[21, 9], [26, 11], [31, 14], [42, 18]]
+hotspots = [[27, 5], [34, 6], [40, 8], [54, 10]]
 delays = [0]
 
 [cursors."top_side"]
@@ -355,7 +327,7 @@ delays = [0]
 
 [cursors."up-arrow"]
 frames = ["up-arrow.svg"]
-hotspots = [[16, 4], [20, 5], [24, 6], [32, 8]]
+hotspots = [[16, 10], [20, 12], [24, 15], [32, 20]]
 delays = [0]
 
 [cursors."vertical-text"]

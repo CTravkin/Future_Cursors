@@ -48,7 +48,7 @@ def _draw_dots(root, role, color, phase):
 
 def animation_sources(settings, themes, variant, artwork):
     """Return each required SVG once, sharing authored arrow geometry."""
-    color = variant.get("accent") or settings["accents"][variant["artwork"]]
+    color = variant.get("dots", variant["accent"])
     arrows = {name: ET.parse(artwork / role["arrow"]).getroot()
               for name, role in settings["roles"].items() if "arrow" in role}
     material = {}

@@ -17,23 +17,30 @@ from typing import NamedTuple
 
 from PIL import Image, ImageChops, ImageDraw
 
-from Source.loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
+from Source.loader_colors import LOADER_GRAYS, loader_ramp
 from Source.Platforms import linux, macos, windows
 from Source.Poise.loader import animation_sources, animation_theme
 from Source.Poise.outline import PoiseOutline
 
+
+ET.register_namespace("", "http://www.w3.org/2000/svg")
+ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 
 SOURCE = Path(__file__).resolve().parent
 ROOT = SOURCE.parent
 ARTWORK = SOURCE / "Artwork"
 PLATFORMS = {"Windows": windows, "Linux": linux, "macOS": macos}
 DETAIL_SAMPLES = 8
+STYLE_PAINT = re.compile(r"((?:^|;\s*)(?:fill|stroke)\s*:\s*)(#[\da-fA-F]{3,6})\b")
 SVG_FILL = re.compile(r'''(?<![\w:-])(fill(?:\s*:\s*|\s*=\s*["']))(#[\da-fA-F]{6})(?![\w-])''')
 
 
 def load_theme():
     with (SOURCE / "theme.toml").open("rb") as source:
-        return tomllib.load(source)
+        theme = tomllib.load(source)
+    with (SOURCE / "palettes.toml").open("rb") as palettes:
+        theme["variants"] = tomllib.load(palettes)["variants"]
+    return theme
 
 
 def archive_names(version, edition):
@@ -63,24 +70,22 @@ def edition_variants(theme, edition):
     ]
 
 
-def edition_artwork(theme, edition, variant):
-    name = variant["artwork"]
+def edition_artwork(theme, edition):
     settings = theme["editions"][edition]
-    base = ARTWORK / settings["artwork_base"] / name
+    base = ARTWORK / settings["artwork_base"]
     overrides = {
-        filename: ARTWORK / settings["name"] / name / filename
+        filename: ARTWORK / settings["name"] / filename
         for filename in settings.get("overrides", ())
     }
     return base, overrides
 
 
-def edition_theme(theme, edition, artwork=None, *, platform=None):
+def edition_theme(theme, edition, *, platform=None):
     settings = theme["editions"][edition]
     if windows := settings.get("windows"):
         theme = {**theme, "windows": {**theme["windows"], **windows}}
     hotspots = {
         **theme.get("hotspots_32", {}),
-        **theme.get("artwork_hotspots_32", {}).get(artwork, {}),
         **settings.get("hotspots_32", {}),
     }
     if not hotspots:
@@ -109,18 +114,18 @@ def edition_theme(theme, edition, artwork=None, *, platform=None):
 
 
 def edition_loader_ramp(theme, edition, variant):
-    ramp_edition = theme["editions"][edition].get("loader_ramp_from", edition)
-    settings = theme["editions"][ramp_edition].get("loader_ramp")
+    settings = theme["editions"][edition].get("loader_ramp")
     if not settings:
         return {}
-    accent = variant.get("accent", settings["accents"].get(variant["artwork"]))
-    return loader_ramp(accent, settings["step"]) if accent else {}
+    color = variant.get("loader", variant["accent"])
+    if color == LOADER_GRAYS[3]:
+        return dict(zip(LOADER_GRAYS, LOADER_GRAYS))
+    return loader_ramp(color, settings["step"])
 
 
 def edition_loader_colors(theme, edition, variant):
-    # Legacy shares source frames with six gray shades baked into the artwork.
-    if edition == "legacy" and variant["artwork"] in {"Light-Graphite", "Dark-Gray"}:
-        return dict.fromkeys(LOADER_GRAYS, variant.get("accent", LOADER_GRAYS[0]).lower())
+    if edition == "legacy":
+        return dict.fromkeys(LOADER_GRAYS, variant["accent"])
     return edition_loader_ramp(theme, edition, variant)
 
 
@@ -143,17 +148,38 @@ def render_plan(theme, platforms):
     return plan
 
 
-def apply_accent(svg, variant):
+def apply_palette(svg, variant, ramp=None):
+    """Map the editable light SVG paints to a palette without switching geometry."""
     accent = variant["accent"].lower()
     if not re.fullmatch(r"#[0-9a-f]{6}", accent):
         raise ValueError(f"Invalid SVG accent: {accent}")
+    colors = {"#ffb900": accent, "#ffba00": accent, "#7bba00": accent, **(ramp or {})}
+    if accent not in ("#ffb900", "#23afc8"):
+        colors["#f67400"] = accent
+    if variant["dark"]:
+        colors.update({
+            "#151515": "#fefefe", "#ffffff": "#151515", "#fff": "#151515",
+            "#fefefe": "#151515", "#fffffe": "#151515",
+            "#181818": "#f8f7f4", "#f8f7f4": "#181818",
+        })
 
-    # Include the stray legacy fills in the animated artwork.
-    colors = dict.fromkeys(("#ffb900", "#ffba00", "#7bba00", "#f67400"), accent)
-    if variant["artwork"] == "Dark-Gray":
-        colors.update(dict.fromkeys(LOADER_GRAYS, accent))
+    def paint(node):
+        style = node.get("style", "")
+        if (node.tag.endswith("}mask") or node.get("filter") or "filter:" in style
+                or node.attrib.pop("data-fixed", None)):
+            return
+        for key in ("fill", "stroke"):
+            value = node.get(key, "").lower()
+            if value in colors:
+                node.set(key, colors[value])
+        if style:
+            node.set("style", STYLE_PAINT.sub(lambda m: m[1] + colors.get(m[2].lower(), m[2]), style))
+        for child in node:
+            paint(child)
 
-    return SVG_FILL.sub(lambda match: match[1] + colors.get(match[2].lower(), match[2]), svg)
+    root = ET.fromstring(svg)
+    paint(root)
+    return ET.tostring(root, encoding="unicode")
 
 
 class _Magnifier(NamedTuple):
@@ -317,25 +343,14 @@ class InkscapeFrames:
             source = overrides.get(filename, artwork / filename) if overrides else artwork / filename
             target = working / svg_name
             self.svg_sources[filename] = target
-            needs_accent = variant and "accent" in variant
-            needs_ramp = ramp and filename.startswith(("wait-", "progress-"))
             svg = generated.get(filename) if generated else None
-            if svg is not None or needs_accent or needs_ramp:
-                if svg is None:
-                    svg = source.read_text(encoding="utf-8")
-                if needs_accent:
-                    svg = apply_accent(svg, variant)
-                if needs_ramp:
-                    reference = artwork.parent / "Light-Graphite" / filename
-                    svg = apply_loader_ramp(svg, reference.read_text(encoding="utf-8"), ramp)
-                if outline is not None:
-                    svg = outline.apply(svg)
-                target.write_text(svg, encoding="utf-8")
-            elif outline is not None:
-                svg = outline.apply(source.read_bytes().decode("utf-8"))
-                target.write_bytes(svg.encode("utf-8"))
-            else:
-                shutil.copyfile(source, target)
+            if svg is None:
+                svg = source.read_text(encoding="utf-8")
+            if variant:
+                svg = apply_palette(svg, variant, ramp if filename.startswith(("wait-", "progress-")) else None)
+            if outline is not None:
+                svg = outline.apply(svg)
+            target.write_bytes(svg.encode("utf-8"))
             render_sources = {target: sorted(sizes)}
             plain = {}
             silhouette = None
@@ -467,7 +482,7 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
         version = release["version"]
     packages = {
         edition: archive_names(version, theme["editions"][edition]["name"])
-        for edition in editions or theme["editions"]
+        for edition in editions or ("original", "legacy")
     }
     if poise_outline_width is not None and "poise" not in packages:
         raise ValueError("An outline width override requires the Poise edition")
@@ -518,10 +533,10 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
 
             for variant in edition_variants(theme, edition):
                 print(f"{edition_name}: rendering {variant['name']}", flush=True)
-                artwork, overrides = edition_artwork(theme, edition, variant)
+                artwork, overrides = edition_artwork(theme, edition)
                 colors = edition_loader_colors(theme, edition, variant)
                 configurations = {
-                    platform: edition_theme(theme, edition, variant["artwork"], platform=platform)
+                    platform: edition_theme(theme, edition, platform=platform)
                     for platform in platforms
                 }
                 plan = {}
@@ -558,7 +573,7 @@ def main():
     parser.add_argument("--version", metavar="X.Y.Z", help="Override the version in Source/theme.toml")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--platform", choices=PLATFORMS, action="append", help="Default: all three platforms")
-    parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: all editions")
+    parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: Original and Legacy")
     parser.add_argument("--inkscape", default=os.environ.get("INKSCAPE", "inkscape"))
     parser.add_argument("--poise-outline-width", type=float, help="Override the Poise outline width on the 32 px canvas")
     args = parser.parse_args()

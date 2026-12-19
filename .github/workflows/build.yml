@@ -63,7 +63,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           python -m unittest discover -s Tests -v
-          python -m Source.build --version "$VERSION" --output Builds
+          python -m Source.build --edition original --edition legacy --edition poise --version "$VERSION" --output Builds
       - name: Load the Xcursor themes on an X11 server
         env:
           VERSION: ${{ steps.version.outputs.value }}
@@ -157,7 +157,4 @@ jobs:
             "Builds/Future Original/Future_Original_macOS_${VERSION}.zip#Future Original for macOS" \
             "Builds/Future Legacy/Future_Legacy_Windows_${VERSION}.zip#Future Legacy for Windows" \
             "Builds/Future Legacy/Future_Legacy_Linux_${VERSION}.tar.gz#Future Legacy for Linux" \
-            "Builds/Future Legacy/Future_Legacy_macOS_${VERSION}.zip#Future Legacy for macOS" \
-            "Builds/Poise/Poise_Windows_${VERSION}.zip#Poise for Windows" \
-            "Builds/Poise/Poise_Linux_${VERSION}.tar.gz#Poise for Linux" \
-            "Builds/Poise/Poise_macOS_${VERSION}.zip#Poise for macOS"
+            "Builds/Future Legacy/Future_Legacy_macOS_${VERSION}.zip#Future Legacy for macOS"
