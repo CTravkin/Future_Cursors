@@ -50,6 +50,10 @@ step = 0.024
 Amber = "#FFBA00"
 Cyan = "#23AFC8"
 
+# Legacy artwork from yeyushengfan258/Future-cursors:
+# Amber uses src/svg at 34a4a2447f3af4279cbf90ed9db36dcafea309d4.
+# Cyan and Graphite use src/svg-cyan and src/svg-dark at e0e29b82564dbefce72bd00dbc0d36ccc90c9afb.
+# Black recolors the Graphite paths.
 [editions.legacy]
 name = "Future Legacy"
 overrides = [
