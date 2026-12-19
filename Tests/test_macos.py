@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from macOS.build import build_variant
+from Source.Platforms.macos import build_variant
 
 
 def cursor(frames, hotspot, delays):

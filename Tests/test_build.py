@@ -1,4 +1,3 @@
-import importlib
 import plistlib
 import tarfile
 import tempfile
@@ -8,26 +7,48 @@ from pathlib import Path
 
 from PIL import Image
 
+from Source import build
+
 
 class DistributionTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(__file__).resolve().parents[1]
-        self.assertTrue((self.root / 'build.py').is_file(), 'distribution builder is missing')
-        self.builder = importlib.import_module('build')
+
+    def test_palette_sources_cover_each_edition(self):
+        theme = build.load_theme()
+        variants = theme["variants"]
+        self.assertEqual(len({v["id"] for v in variants}), len(variants))
+        sources = {v["artwork"] for v in variants if "accent" not in v}
+        self.assertEqual({v["artwork"] for v in variants}, sources)
+        for edition, settings in theme["editions"].items():
+            generated = settings.get("loader", {}).get("roles", {})
+            frames = {
+                frame for role, cursor in theme["cursors"].items()
+                if role not in generated for frame in cursor["frames"]
+            }
+            frames.update(settings.get("windows", {}).get("role_artwork", {}).values())
+            for source in sources:
+                with self.subTest(edition=edition, source=source):
+                    base, overrides = build.edition_artwork(theme, edition, {"artwork": source})
+                    self.assertEqual(set(overrides), set(settings.get("overrides", ())))
+                    self.assertTrue(overrides.keys() <= frames)
+                    for frame in frames:
+                        path = overrides.get(frame, base / frame)
+                        self.assertTrue(path.is_file(), path)
 
     def test_one_archive_per_platform_and_edition(self):
         for edition in ("Future Original", "Future Legacy"):
             prefix = edition.replace(" ", "_")
-            self.assertEqual(self.builder.archive_names("0.1.0", edition), {
+            self.assertEqual(build.archive_names("0.1.0", edition), {
                 "Windows": f"{prefix}_Windows_0.1.0.zip",
                 "Linux": f"{prefix}_Linux_0.1.0.tar.gz",
                 "macOS": f"{prefix}_macOS_0.1.0.zip",
             })
 
     def test_legacy_keeps_colors_and_uses_distinct_install_names(self):
-        theme = self.builder.load_theme()
-        original = self.builder.edition_variants(theme, "original")
-        legacy = self.builder.edition_variants(theme, "legacy")
+        theme = build.load_theme()
+        original = build.edition_variants(theme, "original")
+        legacy = build.edition_variants(theme, "legacy")
         self.assertEqual(original, theme["variants"])
         self.assertEqual(len(legacy), len(original))
         for base, old in zip(original, legacy, strict=True):
@@ -38,14 +59,14 @@ class DistributionTests(unittest.TestCase):
             self.assertFalse(old.get("windows_reuses_name"))
 
     def test_legacy_replaces_historical_static_frames_for_each_artwork_base(self):
-        theme = self.builder.load_theme()
+        theme = build.load_theme()
         expected = {
             "col-resize", "crosshair", "fleur", "pencil", "row-resize",
             "size_bdiag", "size_fdiag", "size_hor", "size_ver", "text", "vertical-text",
         }
-        for variant in self.builder.edition_variants(theme, "legacy"):
+        for variant in build.edition_variants(theme, "legacy"):
             with self.subTest(variant=variant["id"]):
-                base, overrides = self.builder.edition_artwork(theme, "legacy", variant)
+                base, overrides = build.edition_artwork(theme, "legacy", variant)
                 self.assertEqual(set(overrides), {f"{role}.svg" for role in expected})
                 for role in expected:
                     filename = f"{role}.svg"
@@ -53,20 +74,20 @@ class DistributionTests(unittest.TestCase):
                     self.assertNotEqual(overrides[filename].read_bytes(), (base / filename).read_bytes())
 
     def test_legacy_hotspots_follow_the_historical_shapes(self):
-        theme = self.builder.load_theme()
-        legacy = self.builder.edition_theme(theme, "legacy")["cursors"]
+        theme = build.load_theme()
+        legacy = build.edition_theme(theme, "legacy")["cursors"]
         self.assertEqual(legacy["pencil"]["hotspots"], [[2, 29], [3, 37], [4, 44], [5, 59]])
         self.assertEqual(legacy["fleur"]["hotspots"], [[16, 15], [20, 19], [24, 22], [32, 30]])
         self.assertEqual(legacy["col-resize"]["hotspots"][-1], [31, 32])
         self.assertEqual(legacy["row-resize"]["hotspots"][-1], [32, 31])
 
     def test_shared_hotspots_follow_the_pointer_tips_in_both_editions(self):
-        theme = self.builder.load_theme()
-        from Windows.build import cursor_hotspots
+        theme = build.load_theme()
+        from Source.Platforms.windows import cursor_hotspots
 
         for edition in theme["editions"]:
-            dark = self.builder.edition_theme(theme, edition, "Black")
-            light = self.builder.edition_theme(theme, edition, "Amber")
+            dark = build.edition_theme(theme, edition, "Dark-Gray")
+            light = build.edition_theme(theme, edition, "Light-Amber")
             self.assertEqual(dark["cursors"]["copy"]["hotspots"][0], [7, 5])
             self.assertEqual(light["cursors"]["copy"]["hotspots"][0], [6, 5])
             self.assertEqual(cursor_hotspots(dark, "up-arrow", [32, 128, 256]), [(16, 9), (64, 35), (128, 70)])
@@ -80,7 +101,7 @@ class DistributionTests(unittest.TestCase):
             (cursors / 'default').write_bytes(b'Xcur')
             (cursors / 'left_ptr').write_bytes(b'Windows staging placeholder')
             archive = root / 'future.tar.gz'
-            self.builder.pack(archive, package, {'Future Cyan/cursors/left_ptr': 'default'})
+            build.pack(archive, package, {'Future Cyan/cursors/left_ptr': 'default'})
 
             with tarfile.open(archive) as stream:
                 link = stream.getmember('Future Cyan/cursors/left_ptr')
@@ -89,13 +110,13 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(stream.extractfile(link).read(), b'Xcur')
 
     def test_render_plan_uses_native_sizes_for_linux_and_macos(self):
-        plan = self.builder.render_plan(self.builder.load_theme(), ['Linux', 'macOS'])
+        plan = build.render_plan(build.load_theme(), ['Linux', 'macOS'])
         self.assertEqual(plan['default.svg'], {32, 40, 48, 64})
         self.assertEqual(plan['wait-23.svg'], {32, 40, 48, 64})
         self.assertNotIn(256, plan['default.svg'])
 
     def test_new_accents_reach_static_and_animated_artwork(self):
-        theme = self.builder.load_theme()
+        theme = build.load_theme()
         names = {
             "black-amber", "black-cyan", "scarlet", "black-scarlet", "violet", "black-violet",
         }
@@ -107,39 +128,39 @@ class DistributionTests(unittest.TestCase):
                 accent = variant["accent"].lower()
                 for filename in ("default.svg", "progress-08.svg", "wait-08.svg", "fleur.svg"):
                     original = (artwork / filename).read_text(encoding="utf-8")
-                    themed = self.builder.apply_accent(original, variant)
+                    themed = build.apply_accent(original, variant)
                     self.assertIn(accent, themed)
                     self.assertNotIn("fill=\"#ffb900\"", themed)
                 stop = (artwork / "not-allowed.svg").read_text(encoding="utf-8")
-                self.assertEqual(self.builder.apply_accent(stop, variant), stop)
+                self.assertEqual(build.apply_accent(stop, variant), stop)
 
     def test_dark_animation_uses_one_accent_without_recoloring_svg_metadata(self):
-        variant = {"artwork": "Black", "accent": "#7046FA"}
+        variant = {"artwork": "Dark-Gray", "accent": "#7046FA"}
         svg = '<g pagecolor="#c8c8c8" style="fill:#c8c8c8;stroke:#000000" fill="#646464" />'
-        themed = self.builder.apply_accent(svg, variant)
+        themed = build.apply_accent(svg, variant)
         self.assertEqual(themed, '<g pagecolor="#c8c8c8" style="fill:#7046fa;stroke:#000000" fill="#7046fa" />')
 
     def test_only_colored_original_themes_receive_six_loader_steps(self):
-        theme = self.builder.load_theme()
-        variants = self.builder.edition_variants(theme, "original")
-        colored = [variant for variant in variants if self.builder.edition_loader_ramp(theme, "original", variant)]
+        theme = build.load_theme()
+        variants = build.edition_variants(theme, "original")
+        colored = [variant for variant in variants if build.edition_loader_ramp(theme, "original", variant)]
         self.assertEqual(len(colored), 8)
         for variant in colored:
-            ramp = self.builder.edition_loader_ramp(theme, "original", variant)
+            ramp = build.edition_loader_ramp(theme, "original", variant)
             self.assertEqual(len(set(ramp.values())), 6)
-            source = variant.get("accent", {"Amber": "#FFBA00", "Cyan": "#23AFC8"}.get(variant["artwork"]))
+            source = variant.get("accent", {"Light-Amber": "#FFBA00", "Light-Cyan": "#23AFC8"}.get(variant["artwork"]))
             self.assertEqual(ramp["#a0a0a0"], source.lower())
-            self.assertFalse(self.builder.edition_loader_ramp(theme, "legacy", variant))
+            self.assertFalse(build.edition_loader_ramp(theme, "legacy", variant))
 
     def test_loader_ramp_recolors_segments_without_touching_the_pointer(self):
-        from loader_colors import apply_loader_ramp
+        from Source.loader_colors import apply_loader_ramp
 
-        theme = self.builder.load_theme()
+        theme = build.load_theme()
         cyan = next(variant for variant in theme["variants"] if variant["id"] == "cyan")
         artwork = self.root / "Source" / "Artwork" / "Future Original"
-        source = (artwork / "Cyan" / "progress-12.svg").read_text(encoding="utf-8")
-        ref = (artwork / "Dark" / "progress-12.svg").read_text(encoding="utf-8")
-        ramp = self.builder.edition_loader_ramp(theme, "original", cyan)
+        source = (artwork / "Light-Cyan" / "progress-12.svg").read_text(encoding="utf-8")
+        ref = (artwork / "Light-Graphite" / "progress-12.svg").read_text(encoding="utf-8")
+        ramp = build.edition_loader_ramp(theme, "original", cyan)
         original = {node.get("id"): node for node in ET.fromstring(source).iter() if node.get("id")}
         recolored = {node.get("id"): node for node in ET.fromstring(apply_loader_ramp(source, ref, ramp)).iter() if node.get("id")}
         self.assertEqual(ET.tostring(original["g21"]), ET.tostring(recolored["g21"]))
@@ -147,7 +168,7 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("fill-opacity:1", recolored["g1897"].get("style"))
 
     def test_base_theme_name_reaches_the_three_platform_packages(self):
-        theme = self.builder.load_theme()
+        theme = build.load_theme()
         amber = next(variant for variant in theme["variants"] if variant["id"] == "amber")
         artwork = self.root / "Source" / "Artwork" / "Future Original" / amber["artwork"]
 
@@ -156,8 +177,8 @@ class DistributionTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
-            for platform in self.builder.PLATFORMS:
-                adapter = importlib.import_module(f"{platform}.build")
+            for platform in build.PLATFORMS:
+                adapter = build.PLATFORMS[platform]
                 adapter.build_variant(theme, amber, artwork, root / platform, render)
 
             windows = root / "Windows" / "Future"

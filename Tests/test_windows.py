@@ -11,9 +11,9 @@ from zipfile import ZipFile
 
 from PIL import Image
 
-import build
-from Windows.build import build_variant
-from Windows.check_package import ROLE_ORDER, check_scheme, load_native_cursor
+from Source import build
+from Source.Platforms.windows import build_variant
+from Tests.check_windows import ROLE_ORDER, check_scheme, load_native_cursor
 
 
 def make_theme():

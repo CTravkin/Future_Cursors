@@ -6,8 +6,8 @@ from ctypes import wintypes
 from pathlib import Path
 import sys
 
-from build import edition_theme, edition_variants, load_theme
-from Windows.build import cursor_hotspots, cursor_sizes
+from Source.build import edition_theme, edition_variants, load_theme
+from Source.Platforms.windows import cursor_hotspots, cursor_sizes
 
 
 ROLE_ORDER = (
