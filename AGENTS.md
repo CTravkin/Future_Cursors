@@ -71,8 +71,7 @@ request in that thread, credit the author, and link to the relevant release.
   Future Original cursor. Keep scale, hotspot, and background consistent.
   Show the complete silhouette at 32, 48, 64, 96, and 128 px, with a larger
   view or contour overlay for geometry that is hard to judge.
-- Include the supplied hand reference, the previous draft and the new draft
-  in each Poise hand comparison. Label the reference separately from the studies.
+- Show the previous and new drafts together in Poise hand comparisons.
 - For Poise arrow geometry, start with the existing centered pointer and
   construct matching sides around its symmetry axis. Check both visible
   edges, apex curvature, joins, and rounding at the SVG and raster levels.
