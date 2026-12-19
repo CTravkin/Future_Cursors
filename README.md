@@ -22,11 +22,11 @@ This edition is based on [yeyushengfan258's original repository](https://github.
 
 ## Features
 
-- **Two editions.** Future Original uses the final upstream shapes, including the text cursors with triangular ends. Future Legacy restores nine shapes redesigned in March 2021 and the two classic text cursors for horizontal and vertical writing. Both editions can be installed side by side.
+- **Two editions.** Future Original uses triangular directional pointers with a dot. Future Legacy restores 23 earlier shapes, including classic arrows and I-beams. The editions can be installed side by side.
 - **Loading animations.** Future Original uses six lightness steps for its loading segments. Future Legacy uses a single accent color across its loading segments.
 - **Ten themes per edition.** The white pointer comes in Amber, Graphite, Cyan, Scarlet, and Violet. The black pointer comes in Gray, Amber, Cyan, Scarlet, and Violet.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
-- **Themes.** [Ten palettes](Source/theme.toml) share [four SVG sets](Source/Artwork/). Scarlet and Violet reuse Light-Amber. All dark palettes use Dark-Gray. Legacy stores only the shapes that differ from Original.
+- **Themes.** [Ten palettes](Source/palettes.toml) share the same [SVG geometry](Source/Artwork/) in each edition. Legacy stores only the shapes that differ from Original.
 - **Build scripts.** Scripts for [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py), and [macOS](Source/Platforms/macos.py).
 - **Previews**
   - **Future Original** · [Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)

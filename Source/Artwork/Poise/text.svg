@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <path id="shape"
+       d="M 0 0
+          C 0.7360211 0 1.2121239165466946 -0.655315 1.4672940884770844 -1.250574
+          L 1.895668389602656 -2.2498822505868628
+          A 2.0625 2.0625 0 1 0 -1.895668389602656 -2.2498822505868628
+          L -1.4672940884770844 -1.250574
+          C -1.2121239165466946 -0.655315 -0.7360211 0 0 0 Z" />
+    <clipPath id="inside">
+      <use xlink:href="#shape" />
+    </clipPath>
+    <g id="mark">
+      <use id="outline" xlink:href="#shape" fill="none" stroke="#181818" stroke-width="1"
+           stroke-linejoin="round" data-poise-outline="text-edge" />
+      <use xlink:href="#shape" fill="#f8f7f4" />
+      <circle id="accent" cx="0" cy="-4.5875" r="2" fill="#ffb900" clip-path="url(#inside)" />
+      <use id="inner-edge" xlink:href="#shape" fill="none" stroke="#181818" stroke-width="0.6"
+           stroke-linejoin="round" data-poise-outline="text-edge" />
+    </g>
+  </defs>
+  <g id="text-marks" transform="translate(16 16) rotate(0)">
+    <use xlink:href="#mark" transform="translate(0 -5.046875) scale(1.25)" />
+    <use xlink:href="#mark" transform="rotate(180) translate(0 -5.046875) scale(1.25)" />
+  </g>
+</svg>

@@ -144,7 +144,7 @@ class WindowsBuildTests(unittest.TestCase):
         manifest = build.load_theme()
         variant = build.edition_variants(manifest, "original")[0]
 
-        def fixture_renderer(executable, artwork, working, plan, variant, overrides, ramp):
+        def fixture_renderer(executable, artwork, working, plan, variant, overrides, ramp, **kwargs):
             def render(path, size):
                 self.assertIn(size, plan[path.name], f"No raster export for {path.name} at {size} px")
                 return Image.new("RGBA", (size, size))
@@ -181,6 +181,47 @@ class WindowsBuildTests(unittest.TestCase):
             for size, hotspot in expected:
                 with self.subTest(size=size):
                     self.assertEqual(load_native_cursor(working_path, size), (False, hotspot))
+
+    def test_poise_working_matches_the_arrow_hotspot_at_windows_sizes(self):
+        manifest = build.load_theme()
+        theme = build.edition_theme(manifest, "poise", platform="Windows")
+        variant = build.edition_variants(manifest, "poise")[0]
+        plan = build.render_plan(theme, ("Windows",))
+        artwork = Path("art")
+
+        def render(path, size):
+            self.assertIn(size, plan[path.name], f"No raster export for {path.name} at {size} px")
+            return Image.new("RGBA", (size, size))
+
+        build_variant(theme, variant, artwork, self.destination, render)
+        scheme = self.destination / variant["name"]
+        arrow_path = scheme / "future_arrow.cur"
+        working_path = scheme / "future_working.ani"
+        arrow = read_cur(arrow_path.read_bytes())
+        self.assertIn((256, 256), arrow)
+        self.assertEqual(arrow[(256, 256)][0], (32, 32))
+        [(_, riff)] = list(read_chunks(working_path.read_bytes()))
+        chunks = dict(read_chunks(riff[4:]))
+        frames = list(read_chunks(chunks[b"LIST"][4:]))
+        self.assertEqual(len(frames), 129)
+        arrow_hotspots = {size: entry[0] for size, entry in arrow.items()}
+        native_sizes = (32, 48, 64, 72, 80, 96, 120, 128, 144, 160, 192, 200, 256)
+        native_hotspots = {(size, size): arrow_hotspots[(size, size)] for size in native_sizes}
+        for index, (_, frame) in enumerate(frames, 1):
+            with self.subTest(frame=index):
+                working_hotspots = {size: entry[0] for size, entry in read_cur(frame).items()}
+                self.assertEqual(working_hotspots, native_hotspots)
+
+        if sys.platform == "win32":
+            for (size, _), hotspot in arrow_hotspots.items():
+                with self.subTest(size=size):
+                    self.assertEqual(load_native_cursor(working_path, size), (False, hotspot))
+                    self.assertEqual(load_native_cursor(arrow_path, size), (False, hotspot))
+
+        [(_, busy_riff)] = list(read_chunks((scheme / "future_busy.ani").read_bytes()))
+        busy_list = dict(read_chunks(busy_riff[4:]))[b"LIST"]
+        _, busy_first_frame = next(read_chunks(busy_list[4:]))
+        self.assertEqual(set(read_cur(busy_first_frame)), {(size, size) for size in (32, 48, 64, 72, 80, 96, 120, 128, 144)})
 
     @unittest.skipUnless(sys.platform == "win32", "requires Windows PowerShell and the registry")
     def test_setup_switches_and_removes_the_correct_scheme(self):

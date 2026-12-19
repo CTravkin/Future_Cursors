@@ -63,16 +63,18 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           python -m unittest discover -s Tests -v
-          python -m Source.build --version "$VERSION" --output Builds
+          python -m Source.build --edition original --edition legacy --edition poise --version "$VERSION" --output Builds
       - name: Load the Xcursor themes on an X11 server
         env:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
-          for edition in Original Legacy; do
+          for entry in 'original:Future Original' 'legacy:Future Legacy' 'poise:Poise'; do
+            edition="${entry%%:*}"
+            name="${entry#*:}"
             path="$RUNNER_TEMP/xcursor/$edition"
             mkdir -p "$path"
-            tar -xzf "Builds/Future $edition/Future_${edition}_Linux_${VERSION}.tar.gz" -C "$path"
-            xvfb-run -a python -m Tests.check_linux "$path/Future $edition" --edition "${edition,,}"
+            tar -xzf "Builds/$name/${name// /_}_Linux_${VERSION}.tar.gz" -C "$path"
+            xvfb-run -a python -m Tests.check_linux "$path/$name" --edition "$edition"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -100,10 +102,13 @@ jobs:
           python -m pip install -r Source/requirements.txt
           python -m unittest Tests.test_windows -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          foreach ($edition in 'Original', 'Legacy') {
-            $path = Join-Path $env:RUNNER_TEMP "future-windows-$edition"
-            Expand-Archive -LiteralPath "Builds/Future $edition/Future_${edition}_Windows_$env:VERSION.zip" -DestinationPath $path
-            python -m Tests.check_windows (Join-Path $path "Future $edition") --edition ($edition.ToLowerInvariant())
+          $editions = [ordered]@{ original = 'Future Original'; legacy = 'Future Legacy'; poise = 'Poise' }
+          foreach ($edition in $editions.GetEnumerator()) {
+            $name = $edition.Value
+            $prefix = $name.Replace(' ', '_')
+            $path = Join-Path $env:RUNNER_TEMP "future-windows-$($edition.Key)"
+            Expand-Archive -LiteralPath "Builds/$name/${prefix}_Windows_$env:VERSION.zip" -DestinationPath $path
+            python -m Tests.check_windows (Join-Path $path $name) --edition $edition.Key
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 
@@ -119,9 +124,9 @@ jobs:
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          for edition in Original Legacy; do
-            unzip -q "Builds/Future $edition/Future_${edition}_macOS_${VERSION}.zip" -d "$RUNNER_TEMP/capes"
-            plutil -lint -- "$RUNNER_TEMP/capes/Future $edition/"*.cape
+          for name in 'Future Original' 'Future Legacy' 'Poise'; do
+            unzip -q "Builds/$name/${name// /_}_macOS_${VERSION}.zip" -d "$RUNNER_TEMP/capes"
+            plutil -lint -- "$RUNNER_TEMP/capes/$name/"*.cape
           done
 
   release:
@@ -135,7 +140,7 @@ jobs:
         with:
           name: future-packages
           path: Builds
-      - name: Attach the six packages to a draft release
+      - name: Attach the packages to a draft release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}

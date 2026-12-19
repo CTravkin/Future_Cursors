@@ -22,11 +22,11 @@
 
 ## Функции
 
-- **Две серии.** Future Original использует поздние формы автора, включая текстовые указатели с треугольниками. Future Legacy возвращает девять форм, перерисованных в марте 2021 года, и два классических указателя для горизонтального и вертикального текста. Обе серии можно установить одновременно.
+- **Две серии.** В Future Original направление отмечено треугольником с точкой. Future Legacy возвращает 23 более ранние формы, включая классические стрелки и текстовые указатели. Серии можно установить одновременно.
 - **Анимации загрузки.** В Future Original сегменты используют шесть ступеней светлоты. В Future Legacy все сегменты используют один цвет акцента темы.
 - **Десять тем в каждой серии.** Белый указатель доступен с акцентами Amber, Graphite, Cyan, Scarlet и Violet, черный — с серым, Amber, Cyan, Scarlet и Violet.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
-- **Темы.** [Десять палитр](Source/theme.toml) используют [четыре набора SVG](Source/Artwork/). Scarlet и Violet основаны на Light-Amber, все темные палитры используют Dark-Gray. В Legacy хранятся только формы, которые отличаются от Original.
+- **Темы.** В каждой серии [десять палитр](Source/palettes.toml) используют [общие формы SVG](Source/Artwork/). В Legacy хранятся только формы, которые отличаются от Original.
 - **Сборщики.** Скрипты для [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py) и [macOS](Source/Platforms/macos.py).
 - **Превью**
   - **Future Original** · [Полные превью](Assets/Previews/Future%20Original/) · [Миниатюры](Assets/Previews/Future%20Original/Thumbnails/)

@@ -2,6 +2,7 @@
 
 import argparse
 import gzip
+import math
 import os
 import re
 import shutil
@@ -9,25 +10,37 @@ import subprocess
 import tarfile
 import tempfile
 import tomllib
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
+from typing import NamedTuple
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw
 
+from Source.loader_colors import LOADER_GRAYS, loader_ramp
 from Source.Platforms import linux, macos, windows
-from Source.loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
+from Source.Poise.loader import animation_sources, animation_theme
+from Source.Poise.outline import PoiseOutline
 
+
+ET.register_namespace("", "http://www.w3.org/2000/svg")
+ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 
 SOURCE = Path(__file__).resolve().parent
 ROOT = SOURCE.parent
 ARTWORK = SOURCE / "Artwork"
 PLATFORMS = {"Windows": windows, "Linux": linux, "macOS": macos}
+DETAIL_SAMPLES = 8
+STYLE_PAINT = re.compile(r"((?:^|;\s*)(?:fill|stroke)\s*:\s*)(#[\da-fA-F]{3,6})\b")
 SVG_FILL = re.compile(r'''(?<![\w:-])(fill(?:\s*:\s*|\s*=\s*["']))(#[\da-fA-F]{6})(?![\w-])''')
 
 
 def load_theme():
     with (SOURCE / "theme.toml").open("rb") as source:
-        return tomllib.load(source)
+        theme = tomllib.load(source)
+    with (SOURCE / "palettes.toml").open("rb") as palettes:
+        theme["variants"] = tomllib.load(palettes)["variants"]
+    return theme
 
 
 def archive_names(version, edition):
@@ -42,10 +55,13 @@ def archive_names(version, edition):
 def edition_variants(theme, edition):
     if edition == "original":
         return theme["variants"]
-    prefix = theme["editions"][edition]["name"]
+    settings = theme["editions"][edition]
+    prefix = settings["name"]
+    attribution = {"author": settings["author"]} if "author" in settings else {}
     return [
         {
             **variant,
+            **attribution,
             "id": f"{edition}.{variant['id']}",
             "name": prefix + variant["name"].removeprefix("Future"),
             "windows_reuses_name": False,
@@ -54,50 +70,62 @@ def edition_variants(theme, edition):
     ]
 
 
-def edition_artwork(theme, edition, variant):
-    name = variant["artwork"]
+def edition_artwork(theme, edition):
     settings = theme["editions"][edition]
-    base = ARTWORK / settings["artwork_base"] / name
+    base = ARTWORK / settings["artwork_base"]
     overrides = {
-        filename: ARTWORK / settings["name"] / name / filename
+        filename: ARTWORK / settings["name"] / filename
         for filename in settings.get("overrides", ())
     }
     return base, overrides
 
 
-def edition_theme(theme, edition, artwork=None):
+def edition_theme(theme, edition, *, platform=None):
     settings = theme["editions"][edition]
     if windows := settings.get("windows"):
         theme = {**theme, "windows": {**theme["windows"], **windows}}
     hotspots = {
         **theme.get("hotspots_32", {}),
-        **theme.get("artwork_hotspots_32", {}).get(artwork, {}),
         **settings.get("hotspots_32", {}),
     }
     if not hotspots:
         return theme
     cursors = theme["cursors"].copy()
-    for role, point in hotspots.items():
+    for role, (x, y) in hotspots.items():
+        point = [x, y]
+        quantize = int if role in settings.get("pixel_center_roles", ()) else round
         cursors[role] = {
             **cursors[role],
             "hotspot_32": point,
-            "hotspots": [[round(coord * size / 32) for coord in point] for size in theme["pixel_sizes"]],
+            "hotspots": [[quantize(coord * size / 32) for coord in point] for size in theme["pixel_sizes"]],
         }
-    return {**theme, "cursors": cursors}
+        if quantize is int:
+            cursors[role]["pixel_center"] = True
+    if platform in (None, "Windows") and (role_artwork := theme["windows"].get("role_artwork")):
+        roles = theme["windows"]["roles"].copy()
+        for role, frame in role_artwork.items():
+            cursors[role] = {**cursors[roles[role]], "frames": [frame]}
+            roles[role] = role
+        theme = {**theme, "windows": {**theme["windows"], "roles": roles}}
+    themed = {**theme, "cursors": cursors}
+    if settings.get("loader"):
+        return animation_theme(themed, settings["loader"], platform)
+    return themed
 
 
 def edition_loader_ramp(theme, edition, variant):
     settings = theme["editions"][edition].get("loader_ramp")
     if not settings:
         return {}
-    accent = variant.get("accent", settings["accents"].get(variant["artwork"]))
-    return loader_ramp(accent, settings["step"]) if accent else {}
+    color = variant.get("loader", variant["accent"])
+    if color == LOADER_GRAYS[3]:
+        return dict(zip(LOADER_GRAYS, LOADER_GRAYS))
+    return loader_ramp(color, settings["step"])
 
 
 def edition_loader_colors(theme, edition, variant):
-    # Legacy shares source frames with six gray shades baked into the artwork.
-    if edition == "legacy" and variant["artwork"] in {"Light-Graphite", "Dark-Gray"}:
-        return dict.fromkeys(LOADER_GRAYS, variant.get("accent", LOADER_GRAYS[0]).lower())
+    if edition == "legacy":
+        return dict.fromkeys(LOADER_GRAYS, variant["accent"])
     return edition_loader_ramp(theme, edition, variant)
 
 
@@ -120,57 +148,249 @@ def render_plan(theme, platforms):
     return plan
 
 
-def apply_accent(svg, variant):
+def apply_palette(svg, variant, ramp=None):
+    """Map the editable light SVG paints to a palette without switching geometry."""
     accent = variant["accent"].lower()
     if not re.fullmatch(r"#[0-9a-f]{6}", accent):
         raise ValueError(f"Invalid SVG accent: {accent}")
+    colors = {"#ffb900": accent, "#ffba00": accent, "#7bba00": accent, **(ramp or {})}
+    if accent not in ("#ffb900", "#23afc8"):
+        colors["#f67400"] = accent
+    if variant["dark"]:
+        colors.update({
+            "#151515": "#fefefe", "#ffffff": "#151515", "#fff": "#151515",
+            "#fefefe": "#151515", "#fffffe": "#151515",
+            "#181818": "#f8f7f4", "#f8f7f4": "#181818",
+        })
 
-    # Include the stray legacy fills in the animated artwork.
-    colors = dict.fromkeys(("#ffb900", "#ffba00", "#7bba00", "#f67400"), accent)
-    if variant["artwork"] == "Dark-Gray":
-        colors.update(dict.fromkeys(LOADER_GRAYS, accent))
+    def paint(node):
+        style = node.get("style", "")
+        if (node.tag.endswith("}mask") or node.get("filter") or "filter:" in style
+                or node.attrib.pop("data-fixed", None)):
+            return
+        for key in ("fill", "stroke"):
+            value = node.get(key, "").lower()
+            if value in colors:
+                node.set(key, colors[value])
+        if style:
+            node.set("style", STYLE_PAINT.sub(lambda m: m[1] + colors.get(m[2].lower(), m[2]), style))
+        for child in node:
+            paint(child)
 
-    return SVG_FILL.sub(lambda match: match[1] + colors.get(match[2].lower(), match[2]), svg)
+    root = ET.fromstring(svg)
+    paint(root)
+    return ET.tostring(root, encoding="unicode")
+
+
+class _Magnifier(NamedTuple):
+    center: float
+    end: float
+    half_width: float
+    accent_x: float
+    accent_y: float
+    radius: float
+
+
+def _lens_position(center, size):
+    # At 32 px the last handle pixel has alpha 126. Shift by 1/64 px to
+    # balance both margins at alpha 128 without changing the hotspot pixel.
+    return center + 1 / 64 if size == 32 else center
+
+
+def _magnifier_render_sources(target, sizes):
+    tree = ET.parse(target)
+    group = tree.find("./*[@id='magnifier']")
+    x, y = map(float, group.get("transform").removeprefix("translate(").removesuffix(")").split())
+    if x != y:
+        raise ValueError("The Poise magnifier axis must follow the canvas diagonal")
+    # The accent is off axis. Export a plain body for the symmetry pass,
+    # including the same per-size hotspot adjustments as the colored SVG.
+    face = group.find(".//*[@id='face']")
+    handle = face.find("./*[@id='handle']")
+    accent = face.find("./*[@id='accent']")
+    half = float(handle.get("rx"))
+    geometry = _Magnifier(x, float(handle.get("width")) - half, half,
+                          *(float(accent.get(k)) for k in ("cx", "cy", "r")))
+    placements = {}
+    for size in sorted(sizes):
+        placements.setdefault(_lens_position(x, size), []).append(size)
+    sources = {}
+    bodies = {}
+    for offset, group_sizes in placements.items():
+        group.set("transform", f"translate({offset:.12g} {offset:.12g})")
+        source = target
+        if offset != x:
+            source = target.with_stem(f"{target.stem}-raster-{group_sizes[0]}")
+            tree.write(source, encoding="utf-8")
+        sources[source] = group_sizes
+        body = source.with_stem(f"{source.stem}-body")
+        face.remove(accent)
+        tree.write(body, encoding="utf-8")
+        face.append(accent)
+        bodies[body] = group_sizes
+    return sources, bodies, geometry
+
+
+def _mirror_quadrant(image):
+    size = image.width
+    half = size // 2
+    quarter = image.crop((0, 0, half, half))
+    image.paste(quarter.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
+    top = image.crop((0, 0, size, half))
+    image.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - half))
+
+
+def _align_magnifier(path, body, size, geometry, plus):
+    # Mirror the lens and handle across the diagonal. Keep the sign at the
+    # fractional lens center rather than rounding it to a quadrant boundary.
+    with Image.open(body) as source:
+        # Average coverage in premultiplied alpha. Rendering directly at 1x
+        # blends the face into the accent twice along the shared clip edge.
+        image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+    c = _lens_position(geometry.center, size) * size / 32
+    r = 4.1 * size / 32
+    mask = Image.new("1", image.size)
+    draw = ImageDraw.Draw(mask)
+    draw.polygon([(0, 0), (size, 0), (size, size)], fill=1)
+    if not plus:
+        lo, hi = math.floor(c - r), math.ceil(c + r) - 1
+        draw.rectangle((lo, lo, hi, hi), fill=0)
+    image.paste(image.transpose(Image.Transpose.TRANSPOSE), mask=mask)
+    # Keep the colored render only where pixels can touch both the accent
+    # circle and its handle clip. Include half a pixel diagonal for coverage.
+    with Image.open(path) as source:
+        colored = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+    colored.putalpha(image.getchannel("A"))
+    coverage = Image.new("1", image.size)
+    unit = 32 / size / math.sqrt(2)
+    for y in range(int(c), size):
+        for x in range(int(c), size):
+            u = (x + y + 1 - 2 * c) * unit
+            v = (y - x) * unit
+            if (math.hypot(u - geometry.accent_x, v - geometry.accent_y) <= geometry.radius + unit
+                    and math.hypot(max(0, u - geometry.end), v) <= geometry.half_width + unit):
+                coverage.putpixel((x, y), 1)
+    image.paste(colored, mask=coverage)
+    image.save(path)
+
+
+def _text_silhouette(target):
+    # Keep the native coverage of the single outside stroke. Compositing
+    # the inset stroke directly at 1x would darken partially covered edges.
+    tree = ET.parse(target)
+    mark = tree.find(".//*[@id='mark']")
+    mark.remove(mark.find("./*[@id='inner-edge']"))
+    outer = mark.find("./*[@id='outline']")
+    mark.remove(outer)
+    mark.append(outer)
+    path = target.with_stem(f"{target.stem}-silhouette")
+    tree.write(path, encoding="utf-8")
+    return path
+
+
+def _align_poise_text_frames(outputs, silhouettes):
+    # Preserve the original alpha at native size while sampling the new
+    # interior in detail. Reflect one quadrant for matching opposite marks.
+    sizes = {size for name, size in outputs if name in ("text.svg", "vertical-text.svg")}
+    for size in sizes:
+        upright = outputs.get(("text.svg", size))
+        sideways = outputs.get(("vertical-text.svg", size))
+        path = upright or sideways
+        with Image.open(path) as source, Image.open(silhouettes[path]) as mask:
+            image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+            coverage = mask.convert("RGBA")
+            alpha = coverage.getchannel("A")
+            # Keep native RGB too wherever either render has no coverage.
+            overlap = ImageChops.darker(alpha, image.getchannel("A"))
+            image.paste(coverage, mask=overlap.point(lambda a: 0 if a else 255))
+            image.putalpha(alpha)
+        if not upright:
+            image = image.transpose(Image.Transpose.ROTATE_270)
+        _mirror_quadrant(image)
+        if upright:
+            image.save(upright)
+        if sideways:
+            image.transpose(Image.Transpose.ROTATE_90).save(sideways)
 
 
 class InkscapeFrames:
-    def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None):
+    def __init__(self, executable, artwork, working, plan, variant=None, overrides=None, ramp=None, outline=None,
+                 generated=None):
         working.mkdir()
         profile = working / "profile"
         profile.mkdir()
         self.svg_sources = {}
         self.outputs = {}
+        magnifiers = {}
+        bodies = {}
+        silhouettes = {}
         commands = []
+        # Render the common pointer once per size, including animation-only sizes.
+        # Keep the complete SVG for KDE and rasterize the separate overlay at native resolution.
+        overlays = set()
+        detail = set()
+        if outline is not None:
+            detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
+                      "right_ptr.svg", "center_ptr.svg", "pirate.svg"}
+            overlays = {name for name in plan if name.startswith("progress-") or name in
+                        {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
+            if overlays:
+                sizes = set(plan.get("default.svg", ())).union(*(plan[name] for name in overlays))
+                plan = {**plan, "default.svg": sizes}
         for index, (filename, sizes) in enumerate(sorted(plan.items())):
             source_id = f"art-{index}"
             svg_name = f"{source_id}.svg"
             source = overrides.get(filename, artwork / filename) if overrides else artwork / filename
             target = working / svg_name
             self.svg_sources[filename] = target
-            needs_accent = variant and "accent" in variant
-            needs_ramp = ramp and filename.startswith(("wait-", "progress-"))
-            if needs_accent or needs_ramp:
+            svg = generated.get(filename) if generated else None
+            if svg is None:
                 svg = source.read_text(encoding="utf-8")
-                if needs_accent:
-                    svg = apply_accent(svg, variant)
-                if needs_ramp:
-                    reference = artwork.parent / "Light-Graphite" / filename
-                    svg = apply_loader_ramp(svg, reference.read_text(encoding="utf-8"), ramp)
-                target.write_text(svg, encoding="utf-8")
-            else:
-                shutil.copyfile(source, target)
-            actions = [f"file-open:{svg_name}"]
-            for size in sorted(sizes):
-                png_name = f"{source_id}-{size}.png"
-                self.outputs[(filename, size)] = working / png_name
-                actions.extend((
-                    f"export-width:{size}",
-                    f"export-height:{size}",
-                    f"export-filename:{png_name}",
-                    "export-do",
-                ))
-            actions.append("file-close")
-            commands.append(";".join(actions))
+            if variant:
+                svg = apply_palette(svg, variant, ramp if filename.startswith(("wait-", "progress-")) else None)
+            if outline is not None:
+                svg = outline.apply(svg)
+            target.write_bytes(svg.encode("utf-8"))
+            render_sources = {target: sorted(sizes)}
+            plain = {}
+            silhouette = None
+            if filename in overlays:
+                overlay = ET.parse(target)
+                root = overlay.getroot()
+                root.remove(root.find("./*[@id='arrow']"))
+                layer = working / f"{source_id}-overlay.svg"
+                overlay.write(layer, encoding="utf-8")
+                render_sources = {layer: sorted(sizes)}
+            elif outline is not None and filename in ("zoom-in.svg", "zoom-out.svg"):
+                render_sources, plain, magnifiers[filename] = _magnifier_render_sources(target, sizes)
+                render_sources.update(plain)
+            elif outline is not None and filename in ("text.svg", "vertical-text.svg"):
+                silhouette = _text_silhouette(target)
+                render_sources[silhouette] = sorted(sizes)
+            for render_source, render_sizes in render_sources.items():
+                actions = [f"file-open:{render_source.name}"]
+                for size in render_sizes:
+                    path = working / f"{source_id}-{size}.png"
+                    pixels = size
+                    if render_source in plain:
+                        bodies[path] = working / f"{source_id}-body-{size}.png"
+                        path = bodies[path]
+                        pixels *= DETAIL_SAMPLES
+                    elif render_source == silhouette:
+                        silhouettes[path] = working / f"{source_id}-alpha-{size}.png"
+                        path = silhouettes[path]
+                    else:
+                        self.outputs[(filename, size)] = path
+                        if filename in magnifiers or silhouette is not None or filename in detail:
+                            pixels *= DETAIL_SAMPLES
+                    actions.extend((
+                        f"export-width:{pixels}",
+                        f"export-height:{pixels}",
+                        f"export-filename:{path.name}",
+                        "export-do",
+                    ))
+                actions.append("file-close")
+                commands.append(";".join(actions))
 
         completed = subprocess.run(
             [executable, "--shell"],
@@ -190,10 +410,31 @@ class InkscapeFrames:
             timeout=420,
         )
         missing = [f"{name} @ {size}px" for (name, size), path in self.outputs.items() if not path.is_file()]
+        missing.extend(path.name for path in silhouettes.values() if not path.is_file())
+        missing.extend(path.name for path in bodies.values() if not path.is_file())
         if completed.returncode or missing:
             summary = ", ".join(missing[:8])
             raise RuntimeError(f"Inkscape rendering failed ({completed.returncode}); missing: {summary}\n"
                                f"{completed.stderr[-3000:]}")
+        if outline is not None:
+            _align_poise_text_frames(self.outputs, silhouettes)
+            for (name, size), path in self.outputs.items():
+                if name in magnifiers:
+                    _align_magnifier(path, bodies[path], size, magnifiers[name], name == "zoom-in.svg")
+                elif name in detail:
+                    with Image.open(path) as source:
+                        image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+                    if name == "pirate.svg":
+                        # Keep both tooth gaps and the face symmetric after antialiasing.
+                        half = size // 2
+                        left = image.crop((0, 0, half, size))
+                        image.paste(left.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
+                    image.save(path)
+            for name in overlays:
+                for size in plan[name]:
+                    image = self(Path("default.svg"), size)
+                    image.alpha_composite(self(Path(name), size))
+                    image.save(self.outputs[name, size])
 
     def __call__(self, svg, size):
         with Image.open(self.outputs[(svg.name, size)]) as frame:
@@ -234,18 +475,20 @@ def pack(archive, stage, aliases):
                         stream.addfile(member, file)
 
 
-def build_distributions(version, output, platforms, inkscape, editions=None):
+def build_distributions(version, output, platforms, inkscape, editions=None, *, poise_outline_width=None):
     theme = load_theme()
     release = theme["release"]
     if version is None:
         version = release["version"]
     packages = {
         edition: archive_names(version, theme["editions"][edition]["name"])
-        for edition in editions or theme["editions"]
+        for edition in editions or ("original", "legacy")
     }
-    identity = f"Future Cursors {version}"
+    if poise_outline_width is not None and "poise" not in packages:
+        raise ValueError("An outline width override requires the Poise edition")
+    version_label = version
     if version == release["version"]:
-        identity += f" (build {release['build']})"
+        version_label += f" (build {release['build']})"
     renderer = shutil.which(inkscape)
     if renderer is None:
         raise FileNotFoundError("Inkscape CLI is required; put it on PATH or set --inkscape")
@@ -256,33 +499,62 @@ def build_distributions(version, output, platforms, inkscape, editions=None):
     with tempfile.TemporaryDirectory(prefix=".future-", dir=output) as directory:
         working = Path(directory)
         for edition, names in packages.items():
-            edition_name = theme["editions"][edition]["name"]
+            settings = theme["editions"][edition]
+            edition_name = settings["name"]
+            identity = f"Future Cursors {version_label}"
+            authorship = f"{edition_name}\n\nFork by Constantine Travkin.\n"
+            upstream_credit = "Future cursors by yeyushengfan258"
+            outline = None
+            if edition == "poise":
+                identity = f"Poise Cursor {version_label}"
+                authorship = f"\nPoise redesign by {settings['author']}.\n"
+                upstream_credit = "Derived from Future Cursors by yeyushengfan258"
+                width = settings["outline_width"] if poise_outline_width is None else poise_outline_width
+                outline = PoiseOutline(width)
             stages = {platform: working / edition / platform / edition_name for platform in platforms}
             aliases = {platform: {} for platform in platforms}
-            for stage in stages.values():
+            for platform, stage in stages.items():
                 stage.mkdir(parents=True)
                 for name in ("LICENSE", "NOTICE"):
                     shutil.copyfile(ROOT / name, stage / name)
+                if edition == "poise" and platform == "Windows":
+                    license_path = ARTWORK / settings["artwork_base"] / "Fluent-MIT.txt"
+                    shutil.copyfile(license_path, stage / license_path.name)
                 (stage / "Credits.txt").write_text(
                     f"{identity}\n"
                     "Build source: https://github.com/CTravkin/Future_Cursors\n"
-                    f"{edition_name}\n\n"
-                    "Fork by Constantine Travkin.\n"
-                    "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
-                    "Original source: https://github.com/yeyushengfan258/Future-cursors\n",
+                    f"{authorship}"
+                    f"{upstream_credit}, based on Capitaine Cursors by Keefer Rourke.\n"
+                    "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
+                    + (f"Poise outline width: {outline.width:g} px on the 32 px canvas\n"
+                       if outline is not None and outline.width != 1 else ""),
                     encoding="utf-8",
                 )
 
             for variant in edition_variants(theme, edition):
                 print(f"{edition_name}: rendering {variant['name']}", flush=True)
-                edition_config = edition_theme(theme, edition, variant["artwork"])
-                artwork, overrides = edition_artwork(theme, edition, variant)
+                artwork, overrides = edition_artwork(theme, edition)
                 colors = edition_loader_colors(theme, edition, variant)
-                plan = render_plan(edition_config, platforms)
-                render = InkscapeFrames(renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors)
+                configurations = {
+                    platform: edition_theme(theme, edition, platform=platform)
+                    for platform in platforms
+                }
+                plan = {}
+                for platform, configuration in configurations.items():
+                    for filename, sizes in render_plan(configuration, (platform,)).items():
+                        plan.setdefault(filename, set()).update(sizes)
+                generated = None
+                if loader := settings.get("loader"):
+                    generated = animation_sources(loader, configurations.values(), variant, artwork)
+                render = InkscapeFrames(
+                    renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors, outline=outline,
+                    generated=generated,
+                )
                 for platform in platforms:
                     options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}
-                    links = PLATFORMS[platform].build_variant(edition_config, variant, artwork, stages[platform], render, **options)
+                    links = PLATFORMS[platform].build_variant(
+                        configurations[platform], variant, artwork, stages[platform], render, **options,
+                    )
                     if links:
                         aliases[platform].update({f"{edition_name}/{name}": target for name, target in links.items()})
 
@@ -301,12 +573,16 @@ def main():
     parser.add_argument("--version", metavar="X.Y.Z", help="Override the version in Source/theme.toml")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--platform", choices=PLATFORMS, action="append", help="Default: all three platforms")
-    parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: both editions")
+    parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: Original and Legacy")
     parser.add_argument("--inkscape", default=os.environ.get("INKSCAPE", "inkscape"))
+    parser.add_argument("--poise-outline-width", type=float, help="Override the Poise outline width on the 32 px canvas")
     args = parser.parse_args()
     platforms = tuple(dict.fromkeys(args.platform)) if args.platform else PLATFORMS
     try:
-        build_distributions(args.version, args.output, platforms, args.inkscape, args.edition)
+        build_distributions(
+            args.version, args.output, platforms, args.inkscape, args.edition,
+            poise_outline_width=args.poise_outline_width,
+        )
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         parser.exit(1, f"{exc}\n")
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1"/>
+    </filter>
+  </defs>
+  <use xlink:href="#geometry" y="1" opacity="0.3" filter="url(#shadow)"/>
+  <g id="geometry" transform="rotate(270 16 16) translate(16 10)">
+    <path d="M 0 0 L 2 9 H -2 Z" fill="#151515" stroke="#151515" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 0 0 L 2 9 H -2 Z" fill="#ffffff"/>
+    <circle cx="0" cy="14" r="2" fill="#151515" stroke="#151515" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="0" cy="14" r="2" fill="#ffb900"/>
+  </g>
+</svg>
