@@ -33,7 +33,7 @@ Poise is a cursor theme for Linux, Windows, and macOS, derived from [yeyushengfa
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
 - **Build scripts.** Scripts for [Linux](Linux/), [Windows](Windows/), and [macOS](macOS/).
 - **Previews**
-  - **Poise** · [Full previews](Assets/Previews/Poise/) · [Thumbnails](Assets/Previews/Poise/Thumbnails/) · [Pointer drafts](Source/Artwork/Poise/Drafts/)
+  - **Poise** · [Full previews](Assets/Previews/Poise/) · [Thumbnails](Assets/Previews/Poise/Thumbnails/)
   - **Future Original** · [Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)
   - **Future Legacy** · [Full previews](Assets/Previews/Future%20Legacy/) · [Thumbnails](Assets/Previews/Future%20Legacy/Thumbnails/)
 

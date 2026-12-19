@@ -98,21 +98,21 @@ class PoiseOutlineTests(unittest.TestCase):
                         self.assertEqual(alpha.getbbox(), (9, 9, 22, 22))
                         self.assertEqual(image.getpixel((19, 15)), (255, 185, 0, 255))
 
-    def test_hand_contours_match_the_selected_paths_and_share_the_wrist(self):
+    def test_hand_contours_match_across_palettes_and_badges_and_share_the_wrist(self):
         root = build.ARTWORK / "Poise"
-        for study, roles in (
-            ("pointing-hand-17", ("pointer", "pointer-pin", "pointer-person")),
-            ("open-hand-17", ("openhand",)),
-            ("closed-hand-22a", ("dnd-move", "dnd-no-drop")),
+        for roles in (
+            ("pointer", "pointer-pin", "pointer-person"),
+            ("openhand",),
+            ("dnd-move", "dnd-no-drop"),
         ):
-            draft = ET.parse(root / "Drafts" / f"{study}.svg")
+            plain = ET.parse(root / "Amber" / f"{roles[0]}.svg")
             for base in ("Amber", "Black", "Cyan", "Dark"):
                 for role in roles:
                     with self.subTest(base=base, role=role):
                         svg = ET.parse(root / base / f"{role}.svg")
                         for part in ("outline", "face"):
                             query = f".//*[@id='{part}']"
-                            self.assertEqual(svg.find(query).get("d").split(), draft.find(query).get("d").split())
+                            self.assertEqual(svg.find(query).get("d").split(), plain.find(query).get("d").split())
                         self.assertIn("20.5 24 L 14 24", " ".join(svg.find(".//*[@id='outline']").get("d").split()))
 
     def test_open_and_closed_crowns_and_wrist_are_concentric(self):
@@ -146,7 +146,7 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertLess(abs(center - c), 1e-7)
                     self.assertAlmostEqual(radius - r, .875)
             crowns[role] = inner[::2]
-        # 22 A spreads the knuckles while keeping the open hand's widths to 0.001 px.
+        # The closed hand keeps the open hand's finger widths to 0.001 px.
         centers = (12.017481703 + 12.048713j, 15 + 11.1j, 18 + 11.46j, 20.955528053 + 12.975980679j)
         for palm, fist, expected, angle in zip(crowns["openhand"], crowns["dnd-move"], centers,
                                                (-4, 0, 4.5, 10.5), strict=True):
@@ -177,36 +177,29 @@ class PoiseOutlineTests(unittest.TestCase):
             for a, b in ((finger, wall), (wall, wrist)):
                 self.assertLess(abs((a[3] - a[0]) / a[1] - (b[2] - b[0]) / b[1]), 1e-7)
 
-    def test_hand_pixels_match_selected_studies_at_every_size(self):
+    def test_light_and_dark_hand_silhouettes_match_at_every_size(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for hand raster verification")
         root = build.ARTWORK / "Poise"
         theme = build.load_theme()
         sizes = sorted(set(theme["windows"]["static_sizes"]) | set(theme["pixel_sizes"]))
-        pairs = {
-            "pointer": "pointing-hand-17", "openhand": "open-hand-17", "dnd-move": "closed-hand-22a",
-            "pointer-pin": "pointing-hand-17-pin", "pointer-person": "pointing-hand-17-person",
-            "dnd-no-drop": "closed-hand-22a-no-drop",
-        }
-        generated = {}
-        for name in pairs.values():
-            draft = ET.parse(root / "Drafts" / f"{name}.svg")
-            accent = draft.find(".//*[@id='accent']")
-            if accent is not None:
-                accent.set("r", "7.25")
-            generated[name + ".svg"] = ET.tostring(draft.getroot(), encoding="unicode")
+        roles = ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop")
+        plan = {f"{role}.svg": sizes for role in roles}
+        outline = PoiseOutline(theme["editions"]["poise"]["outline_width"])
         with tempfile.TemporaryDirectory() as directory:
-            plan = dict.fromkeys([*(role + ".svg" for role in pairs), *generated], sizes)
-            render = build.InkscapeFrames(inkscape, root / "Amber", Path(directory) / "hands", plan,
-                                          outline=PoiseOutline(theme["editions"]["poise"]["outline_width"]),
-                                          generated=generated)
-            for role, draft in pairs.items():
+            light, dark = (
+                build.InkscapeFrames(inkscape, root / base, Path(directory) / base, plan, outline=outline)
+                for base in ("Amber", "Black")
+            )
+            for role in roles:
                 for size in sizes:
                     with self.subTest(role=role, size=size):
-                        expected = render(Path(draft + ".svg"), size)
-                        actual = render(Path(role + ".svg"), size)
-                        self.assertIsNone(ImageChops.difference(actual, expected).getbbox(alpha_only=False))
+                        path = Path(f"{role}.svg")
+                        actual = light(path, size)
+                        alpha = actual.getchannel("A")
+                        self.assertIsNotNone(alpha.getbbox())
+                        self.assertEqual(alpha.tobytes(), dark(path, size).getchannel("A").tobytes())
                         if size == 32 and role in ("dnd-move", "dnd-no-drop"):
                             # A crease must retain at least a quarter of the face/outline contrast
                             # against both adjacent fingers, even after antialiasing.
