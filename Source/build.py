@@ -31,8 +31,8 @@ ROOT = SOURCE.parent
 ARTWORK = SOURCE / "Artwork"
 PLATFORMS = {"Windows": windows, "Linux": linux, "macOS": macos}
 DETAIL_SAMPLES = 8
+PROGRESS_ARROW = "progress-arrow.svg"
 STYLE_PAINT = re.compile(r"((?:^|;\s*)(?:fill|stroke)\s*:\s*)(#[\da-fA-F]{3,6})\b")
-SVG_FILL = re.compile(r'''(?<![\w:-])(fill(?:\s*:\s*|\s*=\s*["']))(#[\da-fA-F]{6})(?![\w-])''')
 
 
 def load_theme():
@@ -148,12 +148,32 @@ def render_plan(theme, platforms):
     return plan
 
 
+def frame_sources(artwork, filenames, overrides=None, generated=None):
+    """Resolve each frame before coloring, including the shared historical arrow."""
+    overrides = overrides or {}
+    generated = generated or {}
+    arrow = None
+    for filename in filenames:
+        if filename in generated:
+            yield filename, generated[filename]
+            continue
+        source = overrides.get(filename, artwork / filename)
+        if re.fullmatch(r"progress-\d{2}\.svg", filename):
+            if arrow is None:
+                arrow = ET.parse(artwork / PROGRESS_ARROW).getroot()
+            frame = ET.parse(source).getroot()
+            frame[:0] = list(arrow)
+            yield filename, ET.tostring(frame, encoding="unicode")
+        else:
+            yield filename, source.read_text(encoding="utf-8")
+
+
 def apply_palette(svg, variant, ramp=None):
     """Map the editable light SVG paints to a palette without switching geometry."""
     accent = variant["accent"].lower()
     if not re.fullmatch(r"#[0-9a-f]{6}", accent):
         raise ValueError(f"Invalid SVG accent: {accent}")
-    colors = {"#ffb900": accent, "#ffba00": accent, "#7bba00": accent, **(ramp or {})}
+    colors = {"#ffb900": accent, **(ramp or {})}
     if accent not in ("#ffb900", "#23afc8"):
         colors["#f67400"] = accent
     if variant["dark"]:
@@ -338,20 +358,28 @@ class InkscapeFrames:
             if overlays:
                 sizes = set(plan.get("default.svg", ())).union(*(plan[name] for name in overlays))
                 plan = {**plan, "default.svg": sizes}
-        for index, (filename, sizes) in enumerate(sorted(plan.items())):
+        rotated_text = {}
+        sources = frame_sources(artwork, sorted(plan), overrides, generated)
+        for index, (filename, svg) in enumerate(sources):
+            sizes = plan[filename]
             source_id = f"art-{index}"
             svg_name = f"{source_id}.svg"
-            source = overrides.get(filename, artwork / filename) if overrides else artwork / filename
             target = working / svg_name
             self.svg_sources[filename] = target
-            svg = generated.get(filename) if generated else None
-            if svg is None:
-                svg = source.read_text(encoding="utf-8")
             if variant:
                 svg = apply_palette(svg, variant, ramp if filename.startswith(("wait-", "progress-")) else None)
             if outline is not None:
                 svg = outline.apply(svg)
             target.write_bytes(svg.encode("utf-8"))
+            # Both SVGs ship with KDE. At shared raster sizes the sideways mark
+            # comes from rotating the aligned upright mark, without a second export.
+            if outline is not None and filename == "vertical-text.svg":
+                shared = set(sizes).intersection(plan.get("text.svg", ()))
+                for size in shared:
+                    rotated_text[filename, size] = working / f"{source_id}-{size}.png"
+                sizes = set(sizes) - shared
+                if not sizes:
+                    continue
             render_sources = {target: sorted(sizes)}
             plain = {}
             silhouette = None
@@ -418,6 +446,7 @@ class InkscapeFrames:
             raise RuntimeError(f"Inkscape rendering failed ({completed.returncode}); missing: {summary}\n"
                                f"{completed.stderr[-3000:]}")
         if outline is not None:
+            self.outputs.update(rotated_text)
             _align_poise_text_frames(self.outputs, silhouettes)
             for (name, size), path in self.outputs.items():
                 if name in magnifiers:

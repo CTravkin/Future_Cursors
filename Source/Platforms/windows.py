@@ -77,10 +77,9 @@ def _write_setup_scripts(
 
 def cursor_hotspots(theme: dict, source: str, sizes: list[int]) -> list[tuple[int, int]]:
     cursor = theme["cursors"][source]
-    windows = theme["windows"].get("hotspots", {})
     base_size = theme["pixel_sizes"][0]
-    base_x, base_y = windows.get(source, cursor["hotspots"][0])
-    authored = {} if source in windows else dict(zip(theme["pixel_sizes"], cursor["hotspots"], strict=True))
+    base_x, base_y = cursor["hotspots"][0]
+    authored = dict(zip(theme["pixel_sizes"], cursor["hotspots"], strict=True))
     if "hotspot_32" in cursor:
         base_x, base_y = cursor["hotspot_32"]
         base_size = 32

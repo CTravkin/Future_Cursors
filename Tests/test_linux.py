@@ -1,6 +1,7 @@
 import errno
 import json
 import os
+import re
 import shutil
 import tarfile
 import tempfile
@@ -153,7 +154,6 @@ class LinuxBuildTests(unittest.TestCase):
                         self.assertEqual(link.linkname, target)
 
     def test_legacy_distribution_flattens_gray_loader_frames(self):
-        from Source.build import SVG_FILL
         from Source.loader_colors import LOADER_GRAYS
 
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
@@ -181,7 +181,7 @@ class LinuxBuildTests(unittest.TestCase):
                     for frame in cursor["frames"]:
                         with self.subTest(variant=variant["id"], frame=frame):
                             svg = archive.extractfile(f"{prefix}/{role}/{frame}").read().decode("utf-8")
-                            colors = {value.lower() for _, value in SVG_FILL.findall(svg)}
+                            colors = set(re.findall(r'\bfill(?:\s*:\s*|=")(#[0-9a-f]{6})\b', svg.lower()))
                             self.assertIn(accent, colors)
                             self.assertFalse(colors.intersection(set(LOADER_GRAYS) - {accent}))
 
