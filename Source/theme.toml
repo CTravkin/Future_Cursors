@@ -1,11 +1,26 @@
 # Shared editable metadata. Hotspots are indexed by pixel_sizes.
-# Each frame filename is relative to its variant in Artwork.
+# Each frame path is relative to Artwork/<edition>/<artwork>.
 nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
+# The four artwork directories supply all ten themes in each edition.
+# Accent overrides reuse the named base. IDs are stable Mousecape identifiers.
+variants = [
+    { id = "amber",         name = "Future",               artwork = "Light-Amber" },
+    { id = "cyan",          name = "Future Cyan",          artwork = "Light-Cyan" },
+    { id = "dark",          name = "Future Graphite",      artwork = "Light-Graphite" },
+    { id = "black",         name = "Future Dark",          artwork = "Dark-Gray", windows_reuses_name = true },
+    { id = "black-amber",   name = "Future Dark Amber",    artwork = "Dark-Gray", accent = "#FFBC18" },
+    { id = "black-cyan",    name = "Future Dark Cyan",     artwork = "Dark-Gray", accent = "#2DB9D0" },
+    { id = "scarlet",       name = "Future Scarlet",       artwork = "Light-Amber", accent = "#EF3B21" },
+    { id = "black-scarlet", name = "Future Dark Scarlet",  artwork = "Dark-Gray", accent = "#F8432A" },
+    { id = "violet",        name = "Future Violet",        artwork = "Light-Amber", accent = "#6441EB" },
+    { id = "black-violet",  name = "Future Dark Violet",   artwork = "Dark-Gray", accent = "#6F4DF1" },
+]
+
 [release]
-version = "1.3.3"
-build = 19
+version = "1.3.4"
+build = 20
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -28,14 +43,15 @@ progress = [6.125, 5]
 right_ptr = [27.875, 5]
 "up-arrow" = [16, 8.75]
 
-[artwork_hotspots_32.Dark]
+[artwork_hotspots_32.Light-Graphite]
 copy = [7.25, 5]
 
-[artwork_hotspots_32.Black]
+[artwork_hotspots_32.Dark-Gray]
 copy = [7.25, 5]
 
 [editions.original]
 name = "Future Original"
+artwork_base = "Future Original"
 
 [editions.original.windows.additional_animation_sizes]
 # Win32 scales these intermediate frames to the authored hotspots at the Windows sizes.
@@ -47,15 +63,16 @@ step = 0.024
 
 # The two upstream colors that do not need an accent override.
 [editions.original.loader_ramp.accents]
-Amber = "#FFBA00"
-Cyan = "#23AFC8"
+Light-Amber = "#FFBA00"
+Light-Cyan = "#23AFC8"
 
 # Legacy artwork from yeyushengfan258/Future-cursors:
 # Amber uses src/svg at 34a4a2447f3af4279cbf90ed9db36dcafea309d4.
 # Cyan and Graphite use src/svg-cyan and src/svg-dark at e0e29b82564dbefce72bd00dbc0d36ccc90c9afb.
-# Black recolors the Graphite paths.
+# Dark-Gray recolors the Light-Graphite paths.
 [editions.legacy]
 name = "Future Legacy"
+artwork_base = "Future Original"
 overrides = [
     "col-resize.svg", "crosshair.svg", "fleur.svg", "pencil.svg", "row-resize.svg",
     "size_bdiag.svg", "size_fdiag.svg", "size_hor.svg", "size_ver.svg", "text.svg", "vertical-text.svg",
@@ -67,65 +84,6 @@ overrides = [
 fleur = [16, 15]
 pencil = [2.375, 29.375]
 "row-resize" = [16, 15.5]
-
-# Keep variant IDs stable so imports in Mousecape retain their identity.
-[[variants]]
-id = "amber"
-name = "Future"
-artwork = "Amber"
-
-[[variants]]
-id = "cyan"
-name = "Future Cyan"
-artwork = "Cyan"
-
-[[variants]]
-id = "dark"
-name = "Future Graphite"
-artwork = "Dark"
-
-[[variants]]
-id = "black"
-name = "Future Dark"
-artwork = "Black"
-windows_reuses_name = true
-
-# Accent overrides share the original geometry and preserve the body and warning colors.
-[[variants]]
-id = "black-amber"
-name = "Future Dark Amber"
-artwork = "Black"
-accent = "#FFBC18"
-
-[[variants]]
-id = "black-cyan"
-name = "Future Dark Cyan"
-artwork = "Black"
-accent = "#2DB9D0"
-
-[[variants]]
-id = "scarlet"
-name = "Future Scarlet"
-artwork = "Amber"
-accent = "#EF3B21"
-
-[[variants]]
-id = "black-scarlet"
-name = "Future Dark Scarlet"
-artwork = "Black"
-accent = "#F8432A"
-
-[[variants]]
-id = "violet"
-name = "Future Violet"
-artwork = "Amber"
-accent = "#6441EB"
-
-[[variants]]
-id = "black-violet"
-name = "Future Dark Violet"
-artwork = "Black"
-accent = "#6F4DF1"
 
 [cursors."alias"]
 frames = ["alias.svg"]
