@@ -24,8 +24,8 @@ def make_theme():
         "nominal_sizes": [24, 30, 36, 48],
         "cursors": {
             "default": static,
-            "help": {**static, "frames": ["help.svg"], "hotspots": [[7, 4]] * 4},
-            "up-arrow": {**static, "frames": ["up.svg"], "hotspots": [[15, 7]] * 4},
+            "help": {**static, "frames": ["help.svg"], "hotspot_32": [6, 4]},
+            "up-arrow": {**static, "frames": ["up.svg"], "hotspot_32": [16, 8]},
             "progress": {**animation, "delays": [30] * 22 + [50]},
             "wait": {**animation, "delays": [30] * 23},
         },
@@ -39,7 +39,6 @@ def make_theme():
                 "working": "progress",
                 "busy": "wait",
             },
-            "hotspots": {"help": [6, 4], "up-arrow": [16, 8]},
         },
     }
 
@@ -104,7 +103,7 @@ class WindowsBuildTests(unittest.TestCase):
         self.assertEqual(entries[(32, 32)][1].getpixel((16, 16)), (240, 100, 20, 160))
         self.assertEqual(entries[(32, 32)][1].getpixel((0, 0)), (0, 0, 0, 0))
 
-    def test_windows_hotspots_override_upstream_coordinates(self):
+    def test_shared_hotspots_override_upstream_coordinates(self):
         help_cursor = read_cur((self.output / "future_helpsel.cur").read_bytes())
         up_cursor = read_cur((self.output / "future_up.cur").read_bytes())
         self.assertEqual(help_cursor[(32, 32)][0], (6, 4))
@@ -167,15 +166,16 @@ class WindowsBuildTests(unittest.TestCase):
         for index, (_, frame) in enumerate(frames, 1):
             with self.subTest(frame=index):
                 entries = read_cur(frame)
-                self.assertIn((256, 256), entries)
-                self.assertEqual(entries[(256, 256)][0], (49, 40))
+                for size, hotspot in ((172, (33, 27)), (193, (37, 30)), (256, (49, 40))):
+                    self.assertEqual(entries[(size, size)][0], hotspot)
 
         if sys.platform == "win32":
             expected = (
                 (32, (6, 5)), (48, (9, 8)), (64, (12, 10)), (72, (14, 11)),
                 (80, (15, 12)), (96, (18, 15)), (112, (21, 18)), (120, (23, 19)),
                 (128, (24, 20)), (144, (28, 22)), (160, (31, 25)), (168, (32, 26)),
-                (176, (34, 28)), (192, (37, 30)), (200, (38, 31)), (208, (40, 32)),
+                (172, (33, 27)), (176, (34, 28)), (192, (37, 30)), (193, (37, 30)),
+                (200, (38, 31)), (208, (40, 32)),
                 (216, (41, 34)), (224, (43, 35)), (240, (46, 38)), (256, (49, 40)),
             )
             for size, hotspot in expected:
