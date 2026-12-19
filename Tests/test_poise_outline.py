@@ -311,10 +311,10 @@ class PoiseOutlineTests(unittest.TestCase):
                                     inside = ImageChops.offset(alpha, dx, dy)
                                     self.assertIsNone(ImageChops.subtract(face, inside).crop(caps).getbbox())
 
-    def test_prohibition_sectors_are_transparent_even_over_the_closed_hand(self):
+    def test_prohibition_sectors_are_opaque_off_white_even_over_the_closed_hand(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
-            self.skipTest("Inkscape is required for cursor transparency verification")
+            self.skipTest("Inkscape is required for prohibition fill verification")
         theme = build.load_theme()
         bases = {build.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
         badge = (23, 23, 13)
@@ -352,33 +352,26 @@ class PoiseOutlineTests(unittest.TestCase):
                         image = render(Path(name), size)
                         # Sample full pixel squares away from the antialiased ring and slash.
                         for direction in (-1, 1):
-                            alphas = {
-                                image.getpixel((x, y))[3]
+                            colors = {
+                                image.getpixel((x, y))
                                 for x in range(size)
                                 for y in range(size)
                                 if math.hypot(x + 0.5 - x_center, y + 0.5 - y_center) < inner_radius
                                 and direction * (x + y + 1 - x_center - y_center) > diagonal_clearance
                             }
-                            self.assertEqual(alphas, {0}, f"sector {direction}")
+                            self.assertEqual(colors, {(248, 247, 244, 255)}, f"sector {direction}")
 
     def test_width_stays_within_the_supported_layered_geometry_range(self):
         for width in (0.499, 1.001, float("nan"), True):
             with self.subTest(width=width), self.assertRaisesRegex(ValueError, "between 0.5 and 1 px"):
                 PoiseOutline(width)
 
-    def test_hand_clip_tracks_the_prohibition_centerline(self):
+    def test_prohibition_overlays_the_complete_hand(self):
         for base in ("Amber", "Black", "Cyan", "Dark"):
-            svg = ET.parse(build.ARTWORK / "Poise" / base / "dnd-no-drop.svg")
-            badge = svg.find("./*[@id='badge']")
-            x, y = map(float, badge.get("transform").removeprefix("translate(").removesuffix(")").split())
-            r = float(badge.find(".//*[@id='prohibition-ring']").get("r"))
-            clip = svg.find(".//*[@id='outside-ring']")[0]
-            self.assertEqual(clip.get("clip-rule"), "evenodd")
-            self.assertEqual(clip.get("d"), (
-                f"M 0 0 H 32 V 32 H 0 Z M {x-r:g} {y:g} a {r:g} {r:g} 0 1 0 {2*r:g} 0 "
-                f"a {r:g} {r:g} 0 1 0 {-2*r:g} 0 Z"
-            ))
-            hand = svg.find("./*[@clip-path='url(#outside-ring)']/*[@id='hand']")
+            svg = ET.parse(build.ARTWORK / "Poise" / base / "dnd-no-drop.svg").getroot()
+            self.assertEqual([layer.get("id") for layer in svg], ["hand", "badge"])
+            self.assertIsNone(svg.find(".//*[@clip-path]"))
+            hand = svg[0]
             self.assertEqual([path.get("id") for path in hand], ["outline", "face"])
 
     def test_hand_placement_and_grab_hotspots(self):

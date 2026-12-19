@@ -124,9 +124,9 @@ when inspecting cursor swaps, and check the full canvas for placement.
   nib, or lens center as the hotspot. The closed hand and its prohibited
   variant use the same point in the palm.
 - The `dnd-no-drop` and `no-drop` badges share the same center at (23, 23)
-  and outer diameter of 13 px. The hand uses the same placement as
-  `dnd-move`. A single clip cuts both hand paths at the ring centerline
-  so the two open sectors show the background throughout the overlap.
+  and outer diameter of 13 px. The hand uses the full paths and placement
+  of `dnd-move`. The opaque #F8F7F4 disc covers the hand below the ring
+  and diagonal, matching the 22 px standalone prohibition symbol.
 
 ### Text selection
 
@@ -465,7 +465,7 @@ The three hands move 1 px left and 1 px up from the selected silhouettes. Align 
 
 Margins refer to the plain hands. The pointing hotspot lies on the index axis 1 px below the tip. The open hand uses canvas coordinates throughout. Split the semicircular caps into quarter arcs and keep the 0.875 px offset along the thumb curves. The closed hand retains the profile of 16 C.
 
-The face masks expose the original 13 px accent disc centered at (23, 23). The visible areas are approximately 17.32, 18.49 and 23.12 square pixels respectively. The three badge roles omit the accent and use the same paths as their plain hands. The prohibition clip follows the ring centerline at radius 5.375 px.
+The face masks expose the original 13 px accent disc centered at (23, 23). The visible areas are approximately 17.32, 18.49 and 23.12 square pixels respectively. The three badge roles omit the accent and use the same paths as their plain hands. Study 17 used a prohibition clip at radius 5.375 px. The [current closed hand](#closed-hand-study-22-a) uses an opaque badge.
 
 ### Hand accent study 18
 

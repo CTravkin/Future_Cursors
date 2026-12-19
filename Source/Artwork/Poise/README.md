@@ -30,7 +30,7 @@ The [color picker](Drafts/README.md#color-picker) shares the drawing tools' cont
 
 Both text pointers use two opposed [F6 marks](Drafts/README.md#text-selection) around the center hotspot. The 1.25× artwork scale preserves the enlarged silhouette while the inner edge compensates for scaling. At the default setting, the outline is 0.875 px and the opening is 9 px on the 32 px canvas. The horizontal pair is a quarter turn of the vertical pair.
 
-The arrow and closed hand share the same 13 px prohibition badge centered at (23, 23). The ring and rising diagonal use a 2.25 px stroke in #D90813. A shared clip cuts both hand paths at the 5.375 px ring centerline. The standalone prohibition cursor scales the symbol to 22 px. In all three contexts the red ring forms the outer edge and both sectors are transparent.
+The arrow and closed hand share the same 13 px prohibition badge centered at (23, 23). The ring and rising diagonal use a 2.25 px stroke in #D90813. The standalone prohibition cursor scales the symbol to 22 px. All three symbols have a solid #F8F7F4 interior in every theme. The badge covers the complete 22 A hand paths without clipping them.
 
 The [pirate skull](Drafts/README.md#pirate) uses the same solid #D90813 as the prohibition symbols. All ten themes share its 20 px silhouette, off-white eyes and nose, and centered hotspot. Linux includes both Xcursor and KDE scalable versions. The Wayland and X cursors retain their authored shapes.
 

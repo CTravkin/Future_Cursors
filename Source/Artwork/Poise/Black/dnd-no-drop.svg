@@ -1,10 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
- <defs>
-  <clipPath id="outside-ring">
-   <path clip-rule="evenodd" d="M 0 0 H 32 V 32 H 0 Z M 17.625 23 a 5.375 5.375 0 1 0 10.75 0 a 5.375 5.375 0 1 0 -10.75 0 Z" />
-  </clipPath>
- </defs>
- <g clip-path="url(#outside-ring)">
  <g id="hand">
   <path id="outline" fill="#f8f7f4" d="M 9.98373518 12.190926411
        A 2.038712724 2.038712724 0 0 1 12.978459344 10.250694217
@@ -68,10 +62,9 @@
        C 11.156 16.3472 11.094922026 15.538 11.054504329 14.96
        Z" />
  </g>
- </g>
  <g id="badge" transform="translate(23 23)">
   <g id="prohibition" fill="none" stroke="#d90813" stroke-width="2.25">
-   <circle id="prohibition-ring" cx="0" cy="0" r="5.375" />
+   <circle id="prohibition-ring" fill="#f8f7f4" cx="0" cy="0" r="5.375" />
    <path id="prohibition-slash" d="M -3.80069894888 3.80069894888 L 3.80069894888 -3.80069894888" />
   </g>
  </g>

@@ -207,6 +207,7 @@ class DistributionTests(unittest.TestCase):
                         width = float(symbol.get("stroke-width"))
                         self.assertAlmostEqual(width, 2.25 * outer_diameter / 13)
                         ring, slash = symbol
+                        self.assertEqual(ring.get("fill"), "#f8f7f4")
                         circle = ring
                         _, x1, y1, _, x2, y2 = slash.get("d").split()
                         reach = float(ring.get("r")) / math.sqrt(2)
@@ -270,6 +271,22 @@ class DistributionTests(unittest.TestCase):
                     alignment = (left.conjugate() * right) / (abs(left) * abs(right))
                     self.assertAlmostEqual(alignment.imag, 0, places=6)
                     self.assertGreater(alignment.real, 0)
+
+    def test_poise_visible_white_uses_the_outline_color(self):
+        theme = self.builder.load_theme()
+        bases = {self.builder.edition_artwork(theme, "poise", variant)[0] for variant in theme["variants"]}
+        for base in sorted(bases):
+            for path in sorted(base.glob("*.svg")):
+                svg = ET.parse(path)
+                # White in a luminance mask means full coverage, not visible paint.
+                masked = {node for mask in svg.iter("{http://www.w3.org/2000/svg}mask") for node in mask.iter()}
+                for node in svg.iter():
+                    if node in masked:
+                        continue
+                    style = dict(item.split(":", 1) for item in node.get("style", "").split(";") if ":" in item)
+                    for key in ("fill", "stroke", "stop-color", "color"):
+                        paint = style.get(key, node.get(key, "")).strip().lower()
+                        self.assertNotIn(paint, ("white", "#fff", "#ffffff"), str(path))
 
     def test_poise_pirate_has_one_silhouette_across_palettes(self):
         theme = self.builder.load_theme()
