@@ -1,0 +1,13 @@
+# Stable Mousecape IDs and public scheme names. Optional loader colors override the accent.
+variants = [
+    { id = "amber", name = "Future", dark = false, accent = "#ffb900", loader = "#ffba00" },
+    { id = "cyan", name = "Future Cyan", dark = false, accent = "#23afc8" },
+    { id = "dark", name = "Future Graphite", dark = false, accent = "#646464", loader = "#a0a0a0", dots = "#a0a0a0" },
+    { id = "black", name = "Future Dark", dark = true, accent = "#646464", loader = "#a0a0a0", dots = "#a0a0a0", windows_reuses_name = true },
+    { id = "black-amber", name = "Future Dark Amber", dark = true, accent = "#ffbc18" },
+    { id = "black-cyan", name = "Future Dark Cyan", dark = true, accent = "#2db9d0" },
+    { id = "scarlet", name = "Future Scarlet", dark = false, accent = "#ef3b21" },
+    { id = "black-scarlet", name = "Future Dark Scarlet", dark = true, accent = "#f8432a" },
+    { id = "violet", name = "Future Violet", dark = false, accent = "#6441eb" },
+    { id = "black-violet", name = "Future Dark Violet", dark = true, accent = "#6f4df1" },
+]

@@ -1,12 +1,9 @@
 """Color the authored loading segments with equally spaced OKLCH lightness steps."""
 
 import re
-import xml.etree.ElementTree as ET
 
 
 LOADER_GRAYS = ("#646464", "#787878", "#8c8c8c", "#a0a0a0", "#b4b4b4", "#c8c8c8")
-SVG_NS = "http://www.w3.org/2000/svg"
-FILL_STYLE = re.compile(r"((?:^|;\s*)fill\s*:\s*)(#[0-9a-f]{6})(?![0-9a-f])", re.I)
 
 
 def _oklab(accent):
@@ -64,36 +61,3 @@ def loader_ramp(accent, step):
         gray: _hex_shade(lightness + offset*step, a, b) if offset else accent.lower()
         for gray, offset in zip(LOADER_GRAYS, range(-3, 3), strict=True)
     }
-
-
-def _fill(element):
-    match = FILL_STYLE.search(element.get("style", ""))
-    return (match[2] if match else element.get("fill", "")).lower()
-
-
-def apply_loader_ramp(svg, reference, ramp):
-    """Recolor matching SVG segment IDs using the author’s gray frame as the template."""
-    # The nearly transparent last frame uses the base fill instead of a gray shade.
-    colors = {**ramp, "#ffba00": ramp[LOADER_GRAYS[3]]}
-    target = ET.fromstring(svg)
-    elements = {node.get("id"): node for node in target.iter() if node.get("id")}
-    fills = {}
-    for group in ET.fromstring(reference).iter(f"{{{SVG_NS}}}g"):
-        if _fill(group) in colors:
-            for node in group.iter():
-                color = _fill(node)
-                if color in colors:
-                    fills[node.get("id")] = colors[color]
-    if not fills:
-        raise ValueError("No segments found in the reference loader frame")
-    for segment, color in fills.items():
-        node = elements.get(segment)
-        if node is None or not _fill(node):
-            raise ValueError(f"Missing fill on loader segment {segment}")
-        style = node.get("style", "")
-        updated, count = FILL_STYLE.subn(lambda match: match[1] + color, style, count=1)
-        if count:
-            node.set("style", updated)
-        else:
-            node.set("fill", color)
-    return ET.tostring(target, encoding="unicode")

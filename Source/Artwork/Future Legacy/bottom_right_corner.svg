@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1"/>
+    </filter>
+  </defs>
+  <use xlink:href="#geometry" y="1" opacity="0.3" filter="url(#shadow)"/>
+  <g id="geometry" transform="rotate(180 16 16) translate(5 5)">
+    <path d="M 0 0 H 10 V 2 H 3.41421356 L 11.70710678 10.29289322 L 10.29289322 11.70710678 L 2 3.41421356 V 10 H 0 Z" fill="#151515" stroke="#151515" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 0 0 H 10 V 2 H 3.41421356 L 11.70710678 10.29289322 L 10.29289322 11.70710678 L 2 3.41421356 V 10 H 0 Z" fill="#ffffff"/>
+  </g>
+</svg>
