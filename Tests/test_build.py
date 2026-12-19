@@ -1,6 +1,8 @@
 import math
+import os
 import plistlib
 import re
+import shutil
 import tarfile
 import tempfile
 import unittest
@@ -28,6 +30,8 @@ class DistributionTests(unittest.TestCase):
                 if role not in generated for frame in cursor["frames"]
             }
             frames.update(settings.get("windows", {}).get("role_artwork", {}).values())
+            if "progress" not in generated:
+                frames.add(build.PROGRESS_ARROW)
             base, overrides = build.edition_artwork(theme, edition)
             self.assertEqual(set(overrides), set(settings.get("overrides", ())))
             self.assertTrue(overrides.keys() <= frames)
@@ -35,9 +39,37 @@ class DistributionTests(unittest.TestCase):
                 path = overrides.get(frame, base / frame)
                 self.assertTrue(path.is_file(), path)
             files = {p.name for p in (build.ARTWORK / settings["name"]).glob("*.svg")}
-            if edition == "original":
-                frames.update(("progress.svg", "wait.svg"))
             self.assertEqual(files, set(overrides) if overrides else frames)
+
+    def test_all_historical_frames_share_geometry_across_palettes(self):
+        theme = build.load_theme()
+        frames = {f for role in theme["cursors"].values() for f in role["frames"]}
+        for edition in ("original", "legacy"):
+            base, overrides = build.edition_artwork(theme, edition)
+            sources = dict(build.frame_sources(base, frames, overrides))
+            self.assertEqual(sources.keys(), frames)
+            arrow = list(ET.parse(base / build.PROGRESS_ARROW).getroot())
+            for name in theme["cursors"]["progress"]["frames"]:
+                layers = list(ET.fromstring(sources[name]))
+                self.assertEqual(list(map(ET.tostring, layers[:len(arrow)])), list(map(ET.tostring, arrow)), name)
+                self.assertTrue(layers[len(arrow):], name)
+            for variant in build.edition_variants(theme, edition):
+                ramp = build.edition_loader_colors(theme, edition, variant)
+                for name, svg in sources.items():
+                    with self.subTest(edition=edition, variant=variant["id"], frame=name):
+                        colors = ramp if name.startswith(("progress-", "wait-")) else None
+                        painted = build.apply_palette(svg, variant, colors)
+                        self.assertEqual(self.geometry(painted), self.geometry(svg))
+
+    @staticmethod
+    def geometry(svg):
+        root = ET.fromstring(svg)
+        for element in root.iter():
+            element.attrib.pop("data-fixed", None)
+            for key in ("fill", "stroke", "style"):
+                if key in element.attrib:
+                    element.set(key, re.sub(r"#[0-9a-fA-F]{3,6}\b", "#color", element.get(key)))
+        return ET.tostring(root)
 
     def test_directional_families_rotate_around_the_same_center(self):
         theme = build.load_theme()
@@ -62,6 +94,28 @@ class DistributionTests(unittest.TestCase):
                             reference = list(map(ET.tostring, group))
                         self.assertEqual(list(map(ET.tostring, group)), reference)
                         x, y = 32 - y, x
+
+    def test_legacy_resize_arrows_have_comparable_contrast_in_both_orientations(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for resize arrow comparison")
+        theme = build.load_theme()
+        base, overrides = build.edition_artwork(theme, "legacy")
+        plan = dict.fromkeys(("col-resize.svg", "row-resize.svg"), theme["pixel_sizes"])
+        with tempfile.TemporaryDirectory() as folder:
+            variants = {item["id"]: item for item in build.edition_variants(theme, "legacy")}
+            for variant in (variants["legacy.amber"], variants["legacy.black"]):
+                render = build.InkscapeFrames(inkscape, base, Path(folder) / variant["id"], plan, variant, overrides)
+                for size in theme["pixel_sizes"]:
+                    with self.subTest(variant=variant["id"], size=size):
+                        # Missing paints default to black, even on a dark cursor.
+                        counts = []
+                        for name in plan:
+                            image = render(Path(name), size)
+                            ink = sum(1 for light, alpha in image.convert("LA").get_flattened_data()
+                                      if alpha > 160 and (light > 160 if variant["dark"] else light < 96))
+                            counts.append(ink)
+                        self.assertGreater(min(counts), 0.7 * max(counts))
 
     def test_crosshair_has_contrast_in_every_palette(self):
         manifest = build.load_theme()
@@ -395,7 +449,7 @@ class DistributionTests(unittest.TestCase):
                     self.assertEqual(len(set(ramp.values())), 1 if edition == "legacy" else 6)
                     expected = accent if edition == "legacy" else variant.get("loader", accent)
                     self.assertEqual(ramp["#a0a0a0"], expected)
-                    source = (base / "progress-12.svg").read_text(encoding="utf-8")
+                    _, source = next(build.frame_sources(base, ["progress-12.svg"], overrides))
                     frame = ET.fromstring(build.apply_palette(source, variant, ramp))
                     self.assertIn(accent, ET.tostring(frame.find(".//*[@id='g21']"), encoding="unicode"))
                     self.assertIn("fill:" + ramp["#787878"], frame.find(".//*[@id='g1897']").get("style"))

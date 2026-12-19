@@ -72,10 +72,10 @@ def check_scheme(directory: Path, theme: dict | None = None) -> None:
         if theme:
             windows = theme["windows"]
             source = windows["roles"][role]
+            sizes = cursor_sizes(theme, source)
             if source in windows.get("additional_animation_sizes", {}):
-                sizes = windows["static_sizes"]
-            else:
-                sizes = cursor_sizes(theme, source)
+                # Check embedded sizes and Windows' scaling to the static arrow sizes.
+                sizes = sorted(set(sizes).union(windows["static_sizes"]))
             hotspots = cursor_hotspots(theme, source, sizes)
         else:
             largest = 144 if path.suffix == ".ani" else 256
