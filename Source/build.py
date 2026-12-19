@@ -165,15 +165,16 @@ def apply_palette(svg, variant, ramp=None):
 
     def paint(node):
         style = node.get("style", "")
-        if (node.tag.endswith("}mask") or node.get("filter") or "filter:" in style
-                or node.attrib.pop("data-fixed", None)):
+        if node.tag.endswith("}mask") or node.get("filter") or "filter:" in style:
             return
-        for key in ("fill", "stroke"):
-            value = node.get(key, "").lower()
-            if value in colors:
-                node.set(key, colors[value])
-        if style:
-            node.set("style", STYLE_PAINT.sub(lambda m: m[1] + colors.get(m[2].lower(), m[2]), style))
+        # Fixed group paint is inherited, but children can override it with an accent.
+        if not node.attrib.pop("data-fixed", None):
+            for key in ("fill", "stroke"):
+                value = node.get(key, "").lower()
+                if value in colors:
+                    node.set(key, colors[value])
+            if style:
+                node.set("style", STYLE_PAINT.sub(lambda m: m[1] + colors.get(m[2].lower(), m[2]), style))
         for child in node:
             paint(child)
 
