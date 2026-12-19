@@ -127,7 +127,8 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn("fill:" + ("#fefefe" if variant["dark"] else "#151515"), path.get("style"))
 
     def test_poise_badges_keep_white_symbols_on_the_palette_accent(self):
-        for name, symbol in (("pointer-person", "badge"), ("pointer-pin", "location")):
+        for name, symbol in (("pointer-person", "badge"), ("pointer-pin", "location"),
+                             ("wayland-cursor", "wayland"), ("x-cursor", "x")):
             source = (build.ARTWORK / "Poise" / f"{name}.svg").read_text(encoding="utf-8")
             for variant in build.load_theme()["variants"]:
                 with self.subTest(name=name, accent=variant["accent"]):

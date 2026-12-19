@@ -31,6 +31,7 @@ ROOT = SOURCE.parent
 ARTWORK = SOURCE / "Artwork"
 PLATFORMS = {"Windows": windows, "Linux": linux, "macOS": macos}
 DETAIL_SAMPLES = 8
+POISE_LOGOS = {"wayland-cursor.svg", "x-cursor.svg"}
 PROGRESS_ARROW = "progress-arrow.svg"
 STYLE_PAINT = re.compile(r"((?:^|;\s*)(?:fill|stroke)\s*:\s*)(#[\da-fA-F]{3,6})\b")
 
@@ -352,7 +353,7 @@ class InkscapeFrames:
         detail = set()
         if outline is not None:
             detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
-                      "right_ptr.svg", "center_ptr.svg", "pirate.svg"}
+                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS}
             overlays = {name for name in plan if name.startswith("progress-") or name in
                         {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
             if overlays:
@@ -454,7 +455,15 @@ class InkscapeFrames:
                 elif name in detail:
                     with Image.open(path) as source:
                         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
-                    if name == "pirate.svg":
+                    if name in POISE_LOGOS:
+                        # Both discs are symmetric. Only the X also has half-turn symmetry.
+                        alpha = image.getchannel("A")
+                        _mirror_quadrant(alpha)
+                        image.putalpha(alpha)
+                        if name == "x-cursor.svg":
+                            top = image.crop((0, 0, size, size // 2))
+                            image.paste(top.transpose(Image.Transpose.ROTATE_180), (0, size - size // 2))
+                    elif name == "pirate.svg":
                         # Keep both tooth gaps and the face symmetric after antialiasing.
                         half = size // 2
                         left = image.crop((0, 0, half, size))

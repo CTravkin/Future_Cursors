@@ -35,6 +35,39 @@ class PoiseOutlineTests(unittest.TestCase):
             cls.palettes.append(target)
 
 
+    def test_logo_discs_and_x_gap_at_xcursor_sizes(self):
+        theme = build.edition_theme(build.load_theme(), "poise", platform="Linux")
+        sizes = theme["pixel_sizes"]
+        base = build.ARTWORK / "Poise"
+        plan = {}
+        for role in ("wayland-cursor", "x-cursor"):
+            cursor = theme["cursors"][role]
+            self.assertEqual(cursor["hotspots"], [[n // 2] * 2 for n in sizes])
+            name, = cursor["frames"]
+            face = ET.parse(base / name).find(".//*[@id='badge-face']")
+            self.assertEqual(tuple(float(face.get(k)) for k in ("cx", "cy", "r")), (16, 16, 11))
+            plan[name] = sizes
+
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for logo raster verification")
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "logos", plan,
+                                          outline=PoiseOutline(.875))
+            for n in sizes:
+                with self.subTest(size=n):
+                    wayland, x = (render(base / name, n) for name in plan)
+                    alpha = x.getchannel("A")
+                    self.assertEqual(alpha.tobytes(), wayland.getchannel("A").tobytes())
+                    self.assertEqual(alpha.tobytes(), alpha.transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
+                    self.assertEqual(x.tobytes(), x.transpose(Image.Transpose.ROTATE_180).tobytes())
+                    # The amber disc has no blue, the white mark has 244. Check
+                    # the slit through the center and the solid stroke beside it.
+                    mid = n // 2
+                    self.assertLess(x.getpixel((mid, mid - 1))[2], 48)
+                    stroke = 14 * n // 32
+                    self.assertEqual(x.getpixel((stroke, stroke)), (248, 247, 244, 255))
+
     def test_pirate_symmetry_and_tooth_gaps_at_xcursor_sizes(self):
         theme = build.edition_theme(build.load_theme(), "poise", platform="Linux")
         sizes = theme["pixel_sizes"]
