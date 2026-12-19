@@ -167,7 +167,6 @@ class LinuxBuildTests(unittest.TestCase):
             for role in ("wait", "progress")
         }
         theme["hotspots_32"] = {"progress": theme["hotspots_32"]["progress"]}
-        theme["artwork_hotspots_32"] = {}
         theme["editions"]["legacy"]["hotspots_32"] = {}
         with patch("Source.build.load_theme", return_value=theme):
             build_distributions("0.0.0", self.staging, ("Linux",), inkscape, ("legacy",))
