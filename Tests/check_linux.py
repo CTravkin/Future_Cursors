@@ -5,7 +5,7 @@ import os
 from ctypes import CDLL, c_char_p, c_int, c_ulong, c_void_p
 from pathlib import Path
 
-from build import edition_variants, load_theme
+from Source.build import edition_variants, load_theme
 
 
 def main() -> None:

@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from build import build_distributions, load_theme, pack
-from Linux.build import build_variant
+from Source.build import build_distributions, load_theme, pack
+from Source.Platforms.linux import build_variant
 
 
 UPSTREAM = Path(__file__).resolve().parents[1] / "Upstream"
@@ -119,7 +119,7 @@ class LinuxBuildTests(unittest.TestCase):
         theme = load_theme()
         theme["variants"] = [next(variant for variant in theme["variants"] if variant["id"] == "scarlet")]
         with (
-            patch("build.load_theme", return_value=theme),
+            patch("Source.build.load_theme", return_value=theme),
             patch.object(Path, "symlink_to", side_effect=PermissionError(errno.EPERM, "no symlink privilege")),
         ):
             build_distributions("0.0.0", self.staging, ("Linux",), inkscape, ("original",))
@@ -153,8 +153,8 @@ class LinuxBuildTests(unittest.TestCase):
                         self.assertEqual(link.linkname, target)
 
     def test_legacy_distribution_flattens_gray_loader_frames(self):
-        from build import SVG_FILL
-        from loader_colors import LOADER_GRAYS
+        from Source.build import SVG_FILL
+        from Source.loader_colors import LOADER_GRAYS
 
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if inkscape is None:
@@ -169,7 +169,7 @@ class LinuxBuildTests(unittest.TestCase):
         theme["hotspots_32"] = {"progress": theme["hotspots_32"]["progress"]}
         theme["artwork_hotspots_32"] = {}
         theme["editions"]["legacy"]["hotspots_32"] = {}
-        with patch("build.load_theme", return_value=theme):
+        with patch("Source.build.load_theme", return_value=theme):
             build_distributions("0.0.0", self.staging, ("Linux",), inkscape, ("legacy",))
 
         archive_path = self.staging / "Future Legacy" / "Future_Legacy_Linux_0.0.0.tar.gz"
