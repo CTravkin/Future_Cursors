@@ -31,7 +31,8 @@ Poise is a cursor theme for Linux, Windows, and macOS, derived from [yeyushengfa
 - **Loading animations.** Poise uses five solid dots that rotate and pulse. Colored Future Original spinners use six shades of the theme accent.
 - **Ten themes per edition.** The white pointer comes in Amber, Graphite, Cyan, Scarlet, and Violet. The black pointer comes in Gray, Amber, Cyan, Scarlet, and Violet.
 - **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
-- **Build scripts.** Scripts for [Linux](Linux/), [Windows](Windows/), and [macOS](macOS/).
+- **Themes.** [Ten palettes](Source/theme.toml) share [four SVG sets](Source/Artwork/). Scarlet and Violet reuse Light-Amber. All dark palettes use Dark-Gray. Legacy stores only the shapes that differ from Original.
+- **Build scripts.** Scripts for [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py), and [macOS](Source/Platforms/macos.py).
 - **Previews**
   - **Poise** · [Full previews](Assets/Previews/Poise/) · [Thumbnails](Assets/Previews/Poise/Thumbnails/)
   - **Future Original** · [Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)
@@ -87,8 +88,8 @@ macOS 26 may require a [compatible Mousecape build](https://github.com/alexziele
 Requires Python 3.11 or later and Inkscape.
 
 ```sh
-python -m pip install -r requirements.txt
-python build.py --edition poise --output Builds
+python -m pip install -r Source/requirements.txt
+python -m Source.build --edition poise --output Builds
 ```
 
 Use `--edition original` or `--edition legacy` to build the corresponding edition, or omit `--edition` to build all nine archives. Use `--platform Linux`, `--platform Windows`, or `--platform macOS` to select one platform. Pass the Inkscape path with `--inkscape` when needed. On Windows, use `inkscape.com`.

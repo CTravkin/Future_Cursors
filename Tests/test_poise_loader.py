@@ -3,10 +3,11 @@ import struct
 import unittest
 import xml.etree.ElementTree as ET
 
-import build
 from PIL import Image
-from poise_loader import animation_sources
-from Windows.build import _encode_ani, _encode_cur
+
+from Source import build
+from Source.Platforms.windows import _encode_ani, _encode_cur
+from Source.Poise.loader import animation_sources
 
 
 SVG = "{http://www.w3.org/2000/svg}"

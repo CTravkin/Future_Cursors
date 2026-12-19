@@ -9,9 +9,9 @@ import unittest
 
 from PIL import Image
 
-import build
-from Windows.build import build_variant
-from Windows.check_package import ROLE_ORDER, check_scheme, load_native_cursor
+from Source import build
+from Source.Platforms.windows import build_variant
+from Tests.check_windows import ROLE_ORDER, check_scheme, load_native_cursor
 
 
 def make_theme():
@@ -140,7 +140,7 @@ class WindowsBuildTests(unittest.TestCase):
 
     def test_poise_working_matches_the_arrow_hotspot_at_windows_sizes(self):
         manifest = build.load_theme()
-        theme = build.edition_theme(manifest, "poise", "Amber", platform="Windows")
+        theme = build.edition_theme(manifest, "poise", "Light-Amber", platform="Windows")
         variant = build.edition_variants(manifest, "poise")[0]
         plan = build.render_plan(theme, ("Windows",))
         artwork = Path("art")

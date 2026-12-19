@@ -12,9 +12,9 @@ from unittest.mock import patch
 
 from PIL import Image, ImageChops
 
-import build
-from poise_outline import PoiseOutline, arrow_path, cell_path
-from Windows.build import cursor_hotspots
+from Source import build
+from Source.Platforms.windows import cursor_hotspots, cursor_sizes
+from Source.Poise.outline import PoiseOutline, arrow_path, cell_path
 
 
 SVG = "{http://www.w3.org/2000/svg}"
@@ -22,13 +22,13 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 class PoiseOutlineTests(unittest.TestCase):
     def test_pirate_symmetry_and_tooth_gaps_at_xcursor_sizes(self):
-        theme = build.edition_theme(build.load_theme(), "poise", "Amber", platform="Linux")
+        theme = build.edition_theme(build.load_theme(), "poise", "Light-Amber", platform="Linux")
         sizes = theme["pixel_sizes"]
         self.assertEqual(theme["cursors"]["pirate"]["hotspots"], [[n // 2] * 2 for n in sizes])
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for pirate raster verification")
-        base = build.ARTWORK / "Poise" / "Amber"
+        base = build.ARTWORK / "Poise" / "Light-Amber"
         with tempfile.TemporaryDirectory() as directory:
             render = build.InkscapeFrames(inkscape, base, Path(directory) / "pirate",
                                           {"pirate.svg": sizes}, outline=PoiseOutline(.875))
@@ -74,14 +74,14 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertAlmostEqual(math.hypot(x - 18.3125, y - 13 - width), r, places=9)
 
     def test_cell_center_and_raster_coverage(self):
-        theme = build.edition_theme(build.load_theme(), "poise", "Amber")
+        theme = build.edition_theme(build.load_theme(), "poise", "Light-Amber")
         cell = theme["cursors"]["cell"]
         self.assertEqual(cell["hotspot_32"], [15.5, 15.5])
         self.assertEqual(cell["hotspots"], [[15, 15], [19, 19], [23, 23], [31, 31]])
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for cell raster verification")
-        base = build.ARTWORK / "Poise" / "Amber"
+        base = build.ARTWORK / "Poise" / "Light-Amber"
         sizes = sorted(set(theme["pixel_sizes"]) | set(theme["windows"]["static_sizes"]))
         with tempfile.TemporaryDirectory() as directory:
             render = build.InkscapeFrames(inkscape, base, Path(directory) / "cell",
@@ -105,8 +105,8 @@ class PoiseOutlineTests(unittest.TestCase):
             ("openhand",),
             ("dnd-move", "dnd-no-drop"),
         ):
-            plain = ET.parse(root / "Amber" / f"{roles[0]}.svg")
-            for base in ("Amber", "Black", "Cyan", "Dark"):
+            plain = ET.parse(root / "Light-Amber" / f"{roles[0]}.svg")
+            for base in ("Light-Amber", "Dark-Gray", "Light-Cyan", "Light-Graphite"):
                 for role in roles:
                     with self.subTest(base=base, role=role):
                         svg = ET.parse(root / base / f"{role}.svg")
@@ -118,7 +118,7 @@ class PoiseOutlineTests(unittest.TestCase):
     def test_open_and_closed_crowns_and_wrist_are_concentric(self):
         # Recover each circular crown from its chord and SVG arc flags.
         def arcs(role, part):
-            path = ET.parse(build.ARTWORK / "Poise/Amber" / f"{role}.svg").find(f".//*[@id='{part}']")
+            path = ET.parse(build.ARTWORK / "Poise/Light-Amber" / f"{role}.svg").find(f".//*[@id='{part}']")
             result = []
             for segment in re.findall(r"[MLACZ][^MLACZ]*", path.get("d")):
                 if segment[0] == "Z":
@@ -190,7 +190,7 @@ class PoiseOutlineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             light, dark = (
                 build.InkscapeFrames(inkscape, root / base, Path(directory) / base, plan, outline=outline)
-                for base in ("Amber", "Black")
+                for base in ("Light-Amber", "Dark-Gray")
             )
             for role in roles:
                 for size in sizes:
@@ -238,7 +238,7 @@ class PoiseOutlineTests(unittest.TestCase):
             self.skipTest("Inkscape is required for sector verification")
         theme = build.load_theme()
         sizes = sorted(set(theme["windows"]["static_sizes"]) | set(theme["pixel_sizes"]))
-        base = build.ARTWORK / "Poise" / "Amber"
+        base = build.ARTWORK / "Poise" / "Light-Amber"
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
             outline = PoiseOutline(theme["editions"]["poise"]["outline_width"])
@@ -277,7 +277,7 @@ class PoiseOutlineTests(unittest.TestCase):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for finger outline verification")
-        artwork = build.ARTWORK / "Poise" / "Amber"
+        artwork = build.ARTWORK / "Poise" / "Light-Amber"
         roles = ("dnd-move.svg", "dnd-no-drop.svg")
         size = 256
         scale = size // 32
@@ -360,7 +360,7 @@ class PoiseOutlineTests(unittest.TestCase):
                 PoiseOutline(width)
 
     def test_prohibition_overlays_the_complete_hand(self):
-        for base in ("Amber", "Black", "Cyan", "Dark"):
+        for base in ("Light-Amber", "Dark-Gray", "Light-Cyan", "Light-Graphite"):
             svg = ET.parse(build.ARTWORK / "Poise" / base / "dnd-no-drop.svg").getroot()
             self.assertEqual([layer.get("id") for layer in svg], ["hand", "badge"])
             self.assertIsNone(svg.find(".//*[@clip-path]"))
@@ -369,7 +369,7 @@ class PoiseOutlineTests(unittest.TestCase):
 
     def test_hand_placement_and_grab_hotspots(self):
         manifest = build.load_theme()
-        for base in ("Amber", "Black", "Cyan", "Dark"):
+        for base in ("Light-Amber", "Dark-Gray", "Light-Cyan", "Light-Graphite"):
             theme = build.edition_theme(manifest, "poise", base)
             for role in ("openhand", "dnd-move", "dnd-no-drop"):
                 with self.subTest(base=base, role=role):
@@ -381,8 +381,8 @@ class PoiseOutlineTests(unittest.TestCase):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for hand placement verification")
-        artwork = build.ARTWORK / "Poise" / "Amber"
-        theme = build.edition_theme(build.load_theme(), "poise", "Amber")
+        artwork = build.ARTWORK / "Poise" / "Light-Amber"
+        theme = build.edition_theme(build.load_theme(), "poise", "Light-Amber")
         scale = 32
         size = 32 * scale
         # The badge obscures the right edge, so measure each plain silhouette.
@@ -410,7 +410,7 @@ class PoiseOutlineTests(unittest.TestCase):
                     (8.3134797, 16.5606999), (9.8941654, 15.9059584),
                     (14.2486466, 16.6163061), (16.0391211, 13.1223056),
                     (5.5209077, 2.6040923), (2, 4.0625)]
-        source = ET.parse(build.ARTWORK / "Poise/Amber/default.svg")
+        source = ET.parse(build.ARTWORK / "Poise/Light-Amber/default.svg")
         self.assertEqual(source.find(".//*[@id='body']").get("d"), arrow_path(0))
         self.assertEqual(source.find(".//*[@id='face']").get("d"), arrow_path(1))
         for inset in (0, 0.5, 0.875, 1):
@@ -429,9 +429,9 @@ class PoiseOutlineTests(unittest.TestCase):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for cursor placement verification")
-        theme = build.edition_theme(build.load_theme(), "poise", "Amber")
-        artwork = build.ARTWORK / "Poise/Amber"
-        sizes = sorted(set(build.windows_cursor_sizes(theme, "default")) | {32, 40, 48, 64, 96, 128})
+        theme = build.edition_theme(build.load_theme(), "poise", "Light-Amber")
+        artwork = build.ARTWORK / "Poise/Light-Amber"
+        sizes = sorted(set(cursor_sizes(theme, "default")) | {32, 40, 48, 64, 96, 128})
         roles = ("default", "right_ptr", "center_ptr", "help", "alias", "context-menu", "copy", "no-drop")
         with tempfile.TemporaryDirectory() as directory:
             render = build.InkscapeFrames(inkscape, artwork, Path(directory) / "frames",
@@ -629,7 +629,7 @@ class PoiseOutlineTests(unittest.TestCase):
 
     def test_magnifiers_share_the_handle_and_copy_sign(self):
         manifest = build.load_theme()
-        for base in ("Amber", "Black", "Cyan", "Dark"):
+        for base in ("Light-Amber", "Dark-Gray", "Light-Cyan", "Light-Graphite"):
             art = build.ARTWORK / "Poise" / base
             config = build.edition_theme(manifest, "poise", base)
             copy = ET.parse(art / "copy.svg").find(".//*[@id='plus']")
@@ -667,7 +667,7 @@ class PoiseOutlineTests(unittest.TestCase):
         half_stroke = manifest["editions"]["poise"]["outline_width"] / 2
         offset = 9 / 2 + scale * half_stroke
         placement = f"translate(0 -{offset}) scale({scale})"
-        for base in ("Amber", "Black", "Cyan", "Dark"):
+        for base in ("Light-Amber", "Dark-Gray", "Light-Cyan", "Light-Graphite"):
             config = build.edition_theme(manifest, "poise", base)
             for role, angle in (("text", 0), ("vertical-text", -90)):
                 root = ET.parse(build.ARTWORK / "Poise" / base / f"{role}.svg")
@@ -714,7 +714,7 @@ class PoiseOutlineTests(unittest.TestCase):
             self.assertEqual(shape[right + 1], shape[left + 1])
 
     def test_nib_shoulder_and_axis_tangency(self):
-        source = (build.ARTWORK / "Poise/Amber/draft.svg").read_text(encoding="utf-8")
+        source = (build.ARTWORK / "Poise/Light-Amber/draft.svg").read_text(encoding="utf-8")
         for width in (0.5, 0.875, 1):
             with self.subTest(width=width):
                 root = ET.fromstring(PoiseOutline(width).apply(source))
@@ -738,7 +738,7 @@ class PoiseOutlineTests(unittest.TestCase):
                 self.assertAlmostEqual(math.hypot(x - 12.75, y + 5.625 - width), r)
 
     def test_pipette_scale_and_circular_accent(self):
-        for base in ("Amber", "Black", "Cyan", "Dark"):
+        for base in ("Light-Amber", "Dark-Gray", "Light-Cyan", "Light-Graphite"):
             art = build.ARTWORK / "Poise" / base
             source = (art / "color-picker.svg").read_text(encoding="utf-8")
             # The apex stays registered across tools despite the different painted bounds.
@@ -776,10 +776,10 @@ class PoiseOutlineTests(unittest.TestCase):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for drawing tool and magnifier raster verification")
-        theme = build.edition_theme(build.load_theme(), "poise", "Amber")
+        theme = build.edition_theme(build.load_theme(), "poise", "Light-Amber")
         sizes = sorted(set(theme["windows"]["static_sizes"] + theme["pixel_sizes"] + theme["macos"]["pixel_sizes"]))
         names = ("zoom-in.svg", "zoom-out.svg", "pencil.svg", "draft.svg", "color-picker.svg")
-        art = build.ARTWORK / "Poise" / "Amber"
+        art = build.ARTWORK / "Poise" / "Light-Amber"
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
             outline = PoiseOutline(0.875)
@@ -869,7 +869,7 @@ class PoiseOutlineTests(unittest.TestCase):
         theme = build.load_theme()
         sizes = sorted(set(theme["windows"]["static_sizes"] + theme["pixel_sizes"] + theme["macos"]["pixel_sizes"]))
         names = ("text.svg", "vertical-text.svg")
-        art = build.ARTWORK / "Poise" / "Amber"
+        art = build.ARTWORK / "Poise" / "Light-Amber"
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
             outline = PoiseOutline(theme["editions"]["poise"]["outline_width"])

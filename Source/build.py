@@ -2,7 +2,6 @@
 
 import argparse
 import gzip
-import importlib
 import math
 import os
 import re
@@ -18,21 +17,22 @@ from typing import NamedTuple
 
 from PIL import Image, ImageChops, ImageDraw
 
-from loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
-from poise_loader import animation_sources, animation_theme
-from poise_outline import PoiseOutline
-from Windows.build import cursor_sizes as windows_cursor_sizes
+from Source.loader_colors import LOADER_GRAYS, apply_loader_ramp, loader_ramp
+from Source.Platforms import linux, macos, windows
+from Source.Poise.loader import animation_sources, animation_theme
+from Source.Poise.outline import PoiseOutline
 
 
-ROOT = Path(__file__).resolve().parent
-ARTWORK = ROOT / "Source" / "Artwork"
-PLATFORMS = ("Windows", "Linux", "macOS")
+SOURCE = Path(__file__).resolve().parent
+ROOT = SOURCE.parent
+ARTWORK = SOURCE / "Artwork"
+PLATFORMS = {"Windows": windows, "Linux": linux, "macOS": macos}
 DETAIL_SAMPLES = 8
 SVG_FILL = re.compile(r'''(?<![\w:-])(fill(?:\s*:\s*|\s*=\s*["']))(#[\da-fA-F]{6})(?![\w-])''')
 
 
 def load_theme():
-    with (ROOT / "Source" / "theme.toml").open("rb") as source:
+    with (SOURCE / "theme.toml").open("rb") as source:
         return tomllib.load(source)
 
 
@@ -66,7 +66,7 @@ def edition_variants(theme, edition):
 def edition_artwork(theme, edition, variant):
     name = variant["artwork"]
     settings = theme["editions"][edition]
-    base = ARTWORK / settings.get("artwork_base", theme["editions"]["original"]["name"]) / name
+    base = ARTWORK / settings["artwork_base"] / name
     overrides = {
         filename: ARTWORK / settings["name"] / name / filename
         for filename in settings.get("overrides", ())
@@ -119,7 +119,7 @@ def edition_loader_ramp(theme, edition, variant):
 
 def edition_loader_colors(theme, edition, variant):
     # Legacy shares source frames with six gray shades baked into the artwork.
-    if edition == "legacy" and variant["artwork"] in {"Dark", "Black"}:
+    if edition == "legacy" and variant["artwork"] in {"Light-Graphite", "Dark-Gray"}:
         return dict.fromkeys(LOADER_GRAYS, variant.get("accent", LOADER_GRAYS[0]).lower())
     return edition_loader_ramp(theme, edition, variant)
 
@@ -130,7 +130,7 @@ def render_plan(theme, platforms):
     for platform in platforms:
         if platform == "Windows":
             sources = set(theme["windows"]["roles"].values())
-            source_sizes = ((name, windows_cursor_sizes(theme, name)) for name in sources)
+            source_sizes = ((name, windows.cursor_sizes(theme, name)) for name in sources)
         elif platform == "Linux":
             source_sizes = ((name, theme["pixel_sizes"]) for name in cursors)
         else:
@@ -150,7 +150,7 @@ def apply_accent(svg, variant):
 
     # Include the stray legacy fills in the animated artwork.
     colors = dict.fromkeys(("#ffb900", "#ffba00", "#7bba00", "#f67400"), accent)
-    if variant["artwork"] == "Black":
+    if variant["artwork"] == "Dark-Gray":
         colors.update(dict.fromkeys(LOADER_GRAYS, accent))
 
     return SVG_FILL.sub(lambda match: match[1] + colors.get(match[2].lower(), match[2]), svg)
@@ -326,7 +326,7 @@ class InkscapeFrames:
                 if needs_accent:
                     svg = apply_accent(svg, variant)
                 if needs_ramp:
-                    reference = artwork.parent / "Dark" / filename
+                    reference = artwork.parent / "Light-Graphite" / filename
                     svg = apply_loader_ramp(svg, reference.read_text(encoding="utf-8"), ramp)
                 if outline is not None:
                     svg = outline.apply(svg)
@@ -478,7 +478,6 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
     if renderer is None:
         raise FileNotFoundError("Inkscape CLI is required; put it on PATH or set --inkscape")
     renderer = str(Path(renderer).resolve())
-    adapters = {platform: importlib.import_module(f"{platform}.build") for platform in platforms}
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
 
@@ -536,9 +535,9 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                     renderer, artwork, working / variant["id"], plan, variant, overrides, ramp=colors, outline=outline,
                     generated=generated,
                 )
-                for platform, adapter in adapters.items():
+                for platform in platforms:
                     options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}
-                    links = adapter.build_variant(
+                    links = PLATFORMS[platform].build_variant(
                         configurations[platform], variant, artwork, stages[platform], render, **options,
                     )
                     if links:

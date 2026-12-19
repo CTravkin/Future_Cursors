@@ -54,7 +54,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y inkscape libxcursor1 xauth xvfb
-          python -m pip install -r requirements.txt
+          python -m pip install -r Source/requirements.txt
       - name: Verify the upstream snapshot
         run: |
           test "$(git rev-parse HEAD:Upstream)" = "$(git rev-parse '587c14d2f5bd2dc34095a4efbb1a729eb72a1d36^{tree}')"
@@ -63,9 +63,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           python -m unittest discover -s Tests -v
-          python -m unittest Linux.test_build -v
-          python -m unittest discover -s macOS -v
-          python build.py --version "$VERSION" --output Builds
+          python -m Source.build --version "$VERSION" --output Builds
       - name: Load the Xcursor themes on an X11 server
         env:
           VERSION: ${{ steps.version.outputs.value }}
@@ -76,7 +74,7 @@ jobs:
             path="$RUNNER_TEMP/xcursor/$edition"
             mkdir -p "$path"
             tar -xzf "Builds/$name/${name// /_}_Linux_${VERSION}.tar.gz" -C "$path"
-            xvfb-run -a python -m Linux.smoke_test "$path/$name" --edition "$edition"
+            xvfb-run -a python -m Tests.check_linux "$path/$name" --edition "$edition"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -101,8 +99,8 @@ jobs:
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          python -m pip install -r requirements.txt
-          python -m unittest Windows.test_windows -v
+          python -m pip install -r Source/requirements.txt
+          python -m unittest Tests.test_windows -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $editions = [ordered]@{ original = 'Future Original'; legacy = 'Future Legacy'; poise = 'Poise' }
           foreach ($edition in $editions.GetEnumerator()) {
@@ -110,7 +108,7 @@ jobs:
             $prefix = $name.Replace(' ', '_')
             $path = Join-Path $env:RUNNER_TEMP "future-windows-$($edition.Key)"
             Expand-Archive -LiteralPath "Builds/$name/${prefix}_Windows_$env:VERSION.zip" -DestinationPath $path
-            python -m Windows.check_package (Join-Path $path $name) --edition $edition.Key
+            python -m Tests.check_windows (Join-Path $path $name) --edition $edition.Key
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 
