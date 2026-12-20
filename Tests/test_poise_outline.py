@@ -35,6 +35,13 @@ class PoiseOutlineTests(unittest.TestCase):
             cls.palettes.append(target)
 
 
+    def hotspot_tile(self, frame):
+        n = frame.width
+        pad = 1 - n % 2
+        left, top, right, bottom = frame.getbbox()
+        self.assertGreater(min(left, top, n - right, n - bottom), 0)
+        return frame.crop((pad, pad, n, n))
+
     def test_resize_heads_and_accents(self):
         theme = build.edition_theme(build.load_theme(), "poise")
         angles = {"size_hor": 0, "size_ver": 90, "size_fdiag": 45, "size_bdiag": -45,
@@ -105,18 +112,19 @@ class PoiseOutlineTests(unittest.TestCase):
                     move = render(base / "fleur.svg", n)
                     scroll = render(base / "all-scroll.svg", n)
                     for image in (move, scroll):
+                        tile = self.hotspot_tile(image)
                         for op in (Image.Transpose.ROTATE_90, Image.Transpose.FLIP_LEFT_RIGHT):
-                            self.assertEqual(image.tobytes(), image.transpose(op).tobytes())
+                            self.assertEqual(tile.tobytes(), tile.transpose(op).tobytes())
                     center = n // 2
                     self.assertEqual(move.getpixel((center, center))[3], 0)
                     self.assertEqual(scroll.getpixel((center, center)), (255, 185, 0, 255))
                     if n == 32:
-                        # The circular outer edge covers most of the fourth pixel.
-                        red, green, blue, alpha = move.getpixel((19, 16))
+                        # The 8 px circle bisects the fourth pixel on the centerline.
+                        red, green, blue, alpha = move.getpixel((20, 16))
                         self.assertEqual((red, blue), (255, 0))
                         self.assertAlmostEqual(green, 185, delta=2)
-                        self.assertAlmostEqual(alpha, 244, delta=2)
-                        self.assertEqual([move.getpixel((x, 16))[3] for x in (20, 21)], [0, 0])
+                        self.assertAlmostEqual(alpha, 124, delta=2)
+                        self.assertEqual(move.getpixel((21, 16))[3], 0)
                     # Beyond the end of the stems, all four tips coincide.
                     tip = (0, 0, n, n * 6 // 32)
                     self.assertEqual(move.crop(tip).tobytes(), scroll.crop(tip).tobytes())
@@ -213,13 +221,13 @@ class PoiseOutlineTests(unittest.TestCase):
             for n in sizes:
                 for family in (build.POISE_SIDES, build.POISE_CORNERS):
                     with self.subTest(size=n, family=family):
-                        frame = render(base / family[0], n)
+                        frame = self.hotspot_tile(render(base / family[0], n))
                         mirror = (Image.Transpose.FLIP_TOP_BOTTOM if family[0] == "right_side.svg"
                                   else Image.Transpose.TRANSVERSE)
                         self.assertEqual(frame.tobytes(), frame.transpose(mirror).tobytes())
                         for name in family:
                             actual = render(base / name, n)
-                            self.assertEqual(actual.tobytes(), frame.tobytes())
+                            self.assertEqual(self.hotspot_tile(actual).tobytes(), frame.tobytes())
                             r, g, b, alpha = actual.getpixel((n // 2, n // 2))
                             self.assertEqual((r, g, b), (255, 185, 0))
                             self.assertGreaterEqual(alpha, 248)
@@ -237,7 +245,8 @@ class PoiseOutlineTests(unittest.TestCase):
                                           outline=PoiseOutline(.875))
             for n in sizes:
                 with self.subTest(size=n):
-                    frames = {name: render(base / name, n) for name in plan}
+                    frames = {name: self.hotspot_tile(render(base / name, n)) for name in plan}
+                    c = (n - 1) // 2
                     for target, source in build.RESIZE_TURNS.items():
                         turned = frames[source].transpose(Image.Transpose.ROTATE_90)
                         self.assertEqual(turned.tobytes(), frames[target].tobytes())
@@ -246,51 +255,35 @@ class PoiseOutlineTests(unittest.TestCase):
                     horizontal = frames["size_hor.svg"]
                     diagonal = frames["size_fdiag.svg"]
                     self.assertEqual(diagonal.tobytes(), diagonal.transpose(Image.Transpose.TRANSPOSE).tobytes())
-                    if n == 32:
-                        self.assertLess(diagonal.getpixel((7, 7))[0], 80)
-                        self.assertLess(diagonal.getpixel((8, 7))[0], 140)
-                    edge = n * 27 // 64
-                    dot = (edge, edge, n - edge, n - edge)
+                    edge = (n - 1) * 27 // 64
+                    dot = (edge, edge, n - 1 - edge, n - 1 - edge)
                     self.assertEqual(horizontal.crop(dot).tobytes(), diagonal.crop(dot).tobytes())
                     for image in (horizontal, frames["col-resize.svg"]):
-                        self.assertEqual(image.getpixel((n // 2, n // 2)), (255, 185, 0, 255))
-                        self.assertEqual(image.getpixel((edge - 1, n // 2))[3], 0)
-                    head = (0, 0, edge, n)
+                        self.assertEqual(image.getpixel((c, c)), (255, 185, 0, 255))
+                        self.assertEqual(image.getpixel((edge - 1, c))[3], 0)
+                    head = (0, 0, edge, n - 1)
                     self.assertEqual(horizontal.crop(head).tobytes(), frames["col-resize.svg"].crop(head).tobytes())
+                    if n == 32:
+                        self.assertEqual([horizontal.getpixel((x, c))[3] for x in (11, 12)], [0, 0])
 
-    def test_diagonal_tip_contrast_preserves_alpha_and_other_pixels(self):
-        # Five face/outline blends per tip in the 32 px light and dark rasters.
-        for dark, samples in (
-            (False, [(108, 56), (167, 115), (109, 100)]),
-            (True, [(164, 216), (105, 157), (163, 172)]),
-        ):
-            for name in ("size_fdiag.svg", "size_bdiag.svg", *build.POISE_CORNERS):
-                with self.subTest(dark=dark, name=name):
-                    image = Image.new("RGBA", (32, 32), (128, 128, 128, 255))
-                    expected = {}
-                    for i, (before, after) in enumerate(samples):
-                        for dx, dy in ((0, i), (i, 0)):
-                            if name in build.POISE_CORNERS:
-                                x = 19 + dx if "left" in name else 12 - dx
-                                y = 19 + dy if "top" in name else 12 - dy
-                                expected[x, y] = after
-                            else:
-                                x = 7 + dx if name == "size_fdiag.svg" else 24 - dx
-                                y = 7 + dy
-                                expected[x, y] = expected[31 - x, 31 - y] = after
-                            image.putpixel((x, y), (before, before, before, 255))
-                            if name not in build.POISE_CORNERS:
-                                image.putpixel((31 - x, 31 - y), (before, before, before, 255))
-                    original = image.copy()
-                    build._strengthen_diagonal_tips(image, name, dark)
-                    self.assertEqual(image.getchannel("A").tobytes(), original.getchannel("A").tobytes())
-                    changed = {(x, y): image.getpixel((x, y))[0] for x in range(32) for y in range(32)
-                               if image.getpixel((x, y)) != original.getpixel((x, y))}
-                    self.assertEqual(changed, expected)
-                    original.putalpha(128)
-                    transparent = original.copy()
-                    build._strengthen_diagonal_tips(transparent, name, dark)
-                    self.assertEqual(transparent.tobytes(), original.tobytes())
+    def test_diagonal_tip_contrast_at_centered_pixel(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for diagonal pixel verification")
+        base = build.ARTWORK / "Poise"
+        plan = {"size_fdiag.svg": [32], "top_right_corner.svg": [32]}
+        for variant in (self.palettes[0], self.palettes[3]):
+            with self.subTest(palette=variant.name), tempfile.TemporaryDirectory() as directory:
+                render = build.InkscapeFrames(inkscape, variant, Path(directory) / "tips", plan,
+                                              outline=PoiseOutline(.875))
+                # The new apex spans two opaque outline pixels and a partly covered outer pixel.
+                for name, x, y, dx in (("size_fdiag.svg", 7, 7, 1), ("top_right_corner.svg", 13, 19, -1)):
+                    frame = render(base / name, 32)
+                    self.assertGreaterEqual(frame.getpixel((x, y))[3], 150)
+                    flank = frame.getpixel((x + dx, y))
+                    self.assertEqual(flank, frame.getpixel((x, y + 1)))
+                    self.assertEqual(flank[3], 255)
+                    self.assertGreater(abs(flank[0] - frame.getpixel((x + dx, y + 1))[0]), 150)
 
     def test_logo_discs_and_x_gap_at_xcursor_sizes(self):
         theme = build.edition_theme(build.load_theme(), "poise", platform="Linux")
@@ -1096,7 +1089,11 @@ class PoiseOutlineTests(unittest.TestCase):
                         alpha = frame.getchannel("A")
                         for mask in (alpha, alpha.point(lambda a: 255 if a >= 128 else 0)):
                             left, top, right, bottom = mask.getbbox()
-                            self.assertEqual((left + right, top + bottom), (n, n))
+                            if frame is plus or frame is minus:
+                                self.assertEqual(left + right, top + bottom)
+                                self.assertLessEqual(abs(left + right - n), 1)
+                            else:
+                                self.assertEqual((left + right, top + bottom), (n, n))
                             self.assertGreater(min(left, top), 0)
                     x, y = cursor_hotspots(theme, "pencil", [n])[0]
                     self.assertEqual(cursor_hotspots(theme, "draft", [n])[0], (x, y))
@@ -1149,8 +1146,8 @@ class PoiseOutlineTests(unittest.TestCase):
                                  for i, (r, _, b, a) in enumerate(plus.get_flattened_data()))
                     self.assertGreater(moment, 0)
                     self.assertEqual(plus.getchannel("A").tobytes(), minus.getchannel("A").tobytes())
-                    # A fractional center need not bisect the integer bounding box of
-                    # the sign. Measure both axes by ink coverage inside the lens.
+                    # The sign should be centered in the active pixel at every density.
+                    center = int(center) + .5
                     for frame in (plus, minus):
                         mass = mx = my = 0
                         lo, hi = round(center - 4.9 * n / 32), round(center + 4.9 * n / 32)
@@ -1183,19 +1180,24 @@ class PoiseOutlineTests(unittest.TestCase):
             reference = ET.fromstring(outline.apply((art / names[0]).read_text(encoding="utf-8")))
             mark = reference.find(".//*[@id='mark']")
             mark[:] = [mark[1], mark[2], mark[0]]
-            previous = build.InkscapeFrames(
-                inkscape, art, work / "previous", {names[0]: sizes},
-                generated={names[0]: ET.tostring(reference, encoding="unicode")},
-            )
+            masks = {}
+            for n in sizes:
+                offset = -16 / n
+                reference.set("viewBox", f"{offset} {offset} 32 32")
+                masks[f"prior-{n}.svg"] = ET.tostring(reference, encoding="unicode")
+            previous = build.InkscapeFrames(inkscape, art, work / "previous",
+                                             {f"prior-{n}.svg": [n] for n in sizes}, generated=masks)
             for n in sizes:
                 with self.subTest(size=n):
                     upright, sideways = (render(art / name, n) for name in names)
-                    self.assertEqual(upright.transpose(Image.Transpose.ROTATE_90).tobytes(), sideways.tobytes())
+                    tile = self.hotspot_tile(upright)
+                    self.assertEqual(tile.transpose(Image.Transpose.ROTATE_90).tobytes(),
+                                     self.hotspot_tile(sideways).tobytes())
                     for op in (Image.Transpose.FLIP_LEFT_RIGHT, Image.Transpose.FLIP_TOP_BOTTOM):
-                        self.assertEqual(upright.tobytes(), upright.transpose(op).tobytes())
+                        self.assertEqual(tile.tobytes(), tile.transpose(op).tobytes())
                     alpha = upright.getchannel("A")
-                    prior = previous(art / names[0], n)
-                    quadrant = (0, 0, n // 2, n // 2)
+                    prior = previous(art / f"prior-{n}.svg", n)
+                    quadrant = (1, 1, n // 2 + 1, n // 2 + 1)
                     self.assertEqual(alpha.crop(quadrant).tobytes(), prior.getchannel("A").crop(quadrant).tobytes())
                     diff = ImageChops.difference(upright, prior).crop(quadrant)
                     self.assertIsNotNone(diff.getbbox(alpha_only=False))
@@ -1203,16 +1205,18 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertIsNone(diff.getbbox(alpha_only=False))
                     self.assertIsNone(alpha.crop((0, n // 2 - 1, n, n // 2 + 1)).getbbox())
                     left, top, right, bottom = alpha.point(lambda a: 255 if a >= 128 else 0).getbbox()
-                    self.assertEqual((left + right, top + bottom), (n, n))
-                    self.assertLessEqual(abs(top - 4 * n / 32), 0.5)
-                    self.assertLessEqual(abs(right - left - 6.25 * n / 32), 1)
+                    self.assertEqual((left + right, top + bottom), (n + 1, n + 1))
+                    self.assertLessEqual(abs(top - .5 - 4 * n / 32), 0.5)
+                    # Measure the width by coverage to allow for fractional flanks.
+                    width = max(sum(alpha.crop((0, y, n, y + 1)).get_flattened_data()) / 255
+                                for y in range(top, n // 2))
+                    self.assertAlmostEqual(width, 6.25 * n / 32, delta=.2)
                     tip = alpha.crop((0, 0, n, n // 2)).point(lambda a: 255 if a >= 128 else 0).getbbox()[3]
-                    self.assertLessEqual(abs(tip - 11.5 * n / 32), 0.5)
-                    # Both tips partially cover the pixels bordering the 9 px opening.
+                    self.assertLessEqual(abs(tip - .5 - 11.5 * n / 32), 0.5)
                     if n == 32:
-                        self.assertTrue(0 < alpha.getpixel((16, 11)) < 128)
-                        self.assertIsNone(alpha.crop((0, 12, 32, 20)).getbbox())
-                    accent = upright.getpixel((n // 2, int(6.4 * n / 32)))
+                        self.assertGreaterEqual(alpha.getpixel((16, 11)), 245)
+                        self.assertIsNone(alpha.crop((0, 12, 32, 21)).getbbox())
+                    accent = upright.getpixel((n // 2, int(6.4 * n / 32 + .5)))
                     self.assertEqual(accent[3], 255)
                     for actual, channel in zip(accent[:3], (255, 185, 0)):
                         self.assertAlmostEqual(actual, channel, delta=3)

@@ -39,6 +39,7 @@ POISE_RESIZE = set(RESIZE_TURNS) | set(RESIZE_TURNS.values())
 POISE_SIDES = ("right_side.svg", "top_side.svg", "left_side.svg", "bottom_side.svg")
 POISE_CORNERS = ("top_right_corner.svg", "top_left_corner.svg", "bottom_left_corner.svg", "bottom_right_corner.svg")
 POISE_EDGES = set(POISE_SIDES + POISE_CORNERS)
+POISE_CENTERED = POISE_RESIZE | POISE_EDGES | POISE_FOUR_WAY | {"crosshair.svg"}
 QUARTER_TURNS = (Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_270)
 POISE_TURNS = {
     target: (source, Image.Transpose.ROTATE_90)
@@ -233,9 +234,8 @@ class _Magnifier(NamedTuple):
 
 
 def _lens_position(center, size):
-    # At 32 px the last handle pixel has alpha 126. Shift by 1/64 px to
-    # balance both margins at alpha 128 without changing the hotspot pixel.
-    return center + 1 / 64 if size == 32 else center
+    # The lens, including its sign, follows the pixel containing the authored center.
+    return (math.floor(center * size / 32) + .5) * 32 / size
 
 
 def _magnifier_render_sources(target, sizes):
@@ -282,33 +282,6 @@ def _mirror_quadrant(image):
     image.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - half))
 
 
-def _strengthen_diagonal_tips(image, name, dark):
-    """Adjust only the opaque face/outline blends of the 32 px diagonal heads."""
-    edge, face = (24, 24, 24), (248, 247, 244)
-    if dark:
-        edge, face = face, edge
-    # Square the face coverage at the apex and its two neighbors. Taper the
-    # correction at the next pixel on each flank to meet the unmodified edge.
-    # The single head points towards the contact point, the paired heads away.
-    single = name in POISE_CORNERS
-    start = 19 if single else 7
-    for dx, dy, power in ((0, 0, 2), (0, 1, 2), (1, 0, 2), (0, 2, 1.12), (2, 0, 1.12)):
-        x, y = start + dx, start + dy
-        if name == "size_bdiag.svg" or "_right_corner" in name:
-            x = 31 - x
-        if name.startswith("bottom_"):
-            y = 31 - y
-        red, _, _, alpha = image.getpixel((x, y))
-        coverage = (red - edge[0]) / (face[0] - edge[0])
-        if alpha != 255 or not 0 < coverage < 1:
-            continue
-        blend = coverage ** power
-        rgb = tuple(round(a + (b - a) * blend) for a, b in zip(edge, face))
-        image.putpixel((x, y), (*rgb, alpha))
-        if not single:
-            image.putpixel((31 - x, 31 - y), (*rgb, alpha))
-
-
 def _align_edge(image, name):
     # The stroke crosses the hotspot. Reflect only across the direction of travel.
     size = image.width
@@ -337,30 +310,44 @@ def _reflect_diagonally(tile):
     return triangle
 
 
-def _crosshair_raster(source, size):
-    # Align the center with pixel (size // 2, size // 2). On even canvases
-    # crop half a pixel from both sides, then add one pixel at the origin.
-    # The sampling pitch stays at 8x and the KDE vector stays centered.
-    pad = 1 - size % 2
-    edge = pad * DETAIL_SAMPLES // 2
-    side = size - pad
+def _centered_tile(source, size):
+    # Work on an odd square about the hotspot. For even canvases remove
+    # half a pixel of transparent overscan on each side before sampling.
+    side = size if size % 2 else size - 1
+    edge = (size - side) * DETAIL_SAMPLES // 2
     tile = source.crop((edge, edge, source.width - edge, source.height - edge))
-    tile = tile.convert("RGBA").resize((side, side), Image.Resampling.BOX)
-    _reflect_diagonally(tile)
-    _mirror_quadrant(tile)
+    return tile.convert("RGBA").resize((side, side), Image.Resampling.BOX)
+
+
+def _place_tile(tile, size):
+    # Restore the canvas after all reflections and rotations. The extra
+    # pixel at the origin puts the axis at floor(size / 2) + 0.5.
+    if size == tile.width:
+        return tile
     image = Image.new("RGBA", (size, size))
-    image.paste(tile, (pad, pad))
-    center = size // 2
-    bounds = image.getbbox()
-    if (not bounds or image.getpixel((center, center))[3]
-            or bounds[0] + bounds[2] != 2 * center + 1
-            or bounds[1] + bounds[3] != 2 * center + 1):
-        raise ValueError(f"Poise crosshair does not surround the hotspot pixel at {size} px")
+    image.paste(tile, (1, 1))
+    return image
+
+
+def _centered_raster(source, size, name):
+    tile = _centered_tile(source, size)
+    if name in POISE_EDGES:
+        _align_edge(tile, name)
+    else:
+        _align_resize(tile, name)
+    image = _place_tile(tile, size)
+    if name == "crosshair.svg":
+        center = size // 2
+        bounds = image.getbbox()
+        if (not bounds or image.getpixel((center, center))[3]
+                or bounds[0] + bounds[2] != 2 * center + 1
+                or bounds[1] + bounds[3] != 2 * center + 1):
+            raise ValueError(f"Poise crosshair does not surround the hotspot pixel at {size} px")
     return image
 
 
 def _align_resize(image, name):
-    if name in POISE_FOUR_WAY:
+    if name in POISE_FOUR_WAY or name == "crosshair.svg":
         _reflect_diagonally(image)
         _mirror_quadrant(image)
         return
@@ -382,8 +369,7 @@ def _align_resize(image, name):
 
 
 def _align_magnifier(path, body, size, geometry, plus):
-    # Mirror the lens and handle across the diagonal. Keep the sign at the
-    # fractional lens center rather than rounding it to a quadrant boundary.
+    # Mirror the lens and handle across the diagonal through the sign.
     with Image.open(body) as source:
         # Average coverage in premultiplied alpha. Rendering directly at 1x
         # blends the face into the accent twice along the shared clip edge.
@@ -415,7 +401,7 @@ def _align_magnifier(path, body, size, geometry, plus):
     image.save(path)
 
 
-def _text_silhouette(target):
+def _text_silhouettes(target, sizes):
     # Keep the native coverage of the single outside stroke. Compositing
     # the inset stroke directly at 1x would darken partially covered edges.
     tree = ET.parse(target)
@@ -424,9 +410,13 @@ def _text_silhouette(target):
     outer = mark.find("./*[@id='outline']")
     mark.remove(outer)
     mark.append(outer)
-    path = target.with_stem(f"{target.stem}-silhouette")
-    tree.write(path, encoding="utf-8")
-    return path
+    for size in sorted(sizes):
+        # Match the half-pixel translation of the supersampled fill at 1x.
+        offset = 0 if size % 2 else -16 / size
+        tree.getroot().set("viewBox", f"{offset} {offset} 32 32")
+        path = target.with_stem(f"{target.stem}-silhouette-{size}")
+        tree.write(path, encoding="utf-8")
+        yield path, [size]
 
 
 def _align_poise_text_frames(outputs, silhouettes):
@@ -438,8 +428,9 @@ def _align_poise_text_frames(outputs, silhouettes):
         sideways = outputs.get(("vertical-text.svg", size))
         path = upright or sideways
         with Image.open(path) as source, Image.open(silhouettes[path]) as mask:
-            image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
-            coverage = mask.convert("RGBA")
+            image = _centered_tile(source, size)
+            pad = size - image.width
+            coverage = mask.convert("RGBA").crop((pad, pad, size, size))
             alpha = coverage.getchannel("A")
             # Keep native RGB too wherever either render has no coverage.
             overlap = ImageChops.darker(alpha, image.getchannel("A"))
@@ -449,9 +440,9 @@ def _align_poise_text_frames(outputs, silhouettes):
             image = image.transpose(Image.Transpose.ROTATE_270)
         _mirror_quadrant(image)
         if upright:
-            image.save(upright)
+            _place_tile(image, size).save(upright)
         if sideways:
-            image.transpose(Image.Transpose.ROTATE_90).save(sideways)
+            _place_tile(image.transpose(Image.Transpose.ROTATE_90), size).save(sideways)
 
 
 class InkscapeFrames:
@@ -471,9 +462,8 @@ class InkscapeFrames:
         overlays = set()
         detail = set()
         if outline is not None:
-            detail = {"cell.svg", "color-picker.svg", "crosshair.svg", "draft.svg", "pencil.svg", "default.svg",
-                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_RESIZE,
-                      *POISE_EDGES, *POISE_FOUR_WAY}
+            detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
+                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_CENTERED}
             overlays = {name for name in plan if name.startswith("progress-") or name in
                         {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
             if overlays:
@@ -503,7 +493,7 @@ class InkscapeFrames:
                     continue
             render_sources = {target: sorted(sizes)}
             plain = {}
-            silhouette = None
+            masks = {}
             if filename in overlays:
                 overlay = ET.parse(target)
                 root = overlay.getroot()
@@ -515,8 +505,8 @@ class InkscapeFrames:
                 render_sources, plain, magnifiers[filename] = _magnifier_render_sources(target, sizes)
                 render_sources.update(plain)
             elif outline is not None and filename in ("text.svg", "vertical-text.svg"):
-                silhouette = _text_silhouette(target)
-                render_sources[silhouette] = sorted(sizes)
+                masks = dict(_text_silhouettes(target, sizes))
+                render_sources.update(masks)
             for render_source, render_sizes in render_sources.items():
                 actions = [f"file-open:{render_source.name}"]
                 for size in render_sizes:
@@ -526,12 +516,12 @@ class InkscapeFrames:
                         bodies[path] = working / f"{source_id}-body-{size}.png"
                         path = bodies[path]
                         pixels *= DETAIL_SAMPLES
-                    elif render_source == silhouette:
+                    elif render_source in masks:
                         silhouettes[path] = working / f"{source_id}-alpha-{size}.png"
                         path = silhouettes[path]
                     else:
                         self.outputs[(filename, size)] = path
-                        if filename in magnifiers or silhouette is not None or filename in detail:
+                        if filename in magnifiers or masks or filename in detail:
                             pixels *= DETAIL_SAMPLES
                     actions.extend((
                         f"export-width:{pixels}",
@@ -573,15 +563,11 @@ class InkscapeFrames:
                     _align_magnifier(path, bodies[path], size, magnifiers[name], name == "zoom-in.svg")
                 elif name in detail:
                     with Image.open(path) as source:
-                        if name == "crosshair.svg":
-                            image = _crosshair_raster(source, size)
+                        if name in POISE_CENTERED:
+                            image = _centered_raster(source, size, name)
                         else:
                             image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
-                    if name in POISE_RESIZE or name in POISE_FOUR_WAY:
-                        _align_resize(image, name)
-                    elif name in POISE_EDGES:
-                        _align_edge(image, name)
-                    elif name in POISE_LOGOS:
+                    if name in POISE_LOGOS:
                         # Both discs are symmetric. Only the X also has half-turn symmetry.
                         alpha = image.getchannel("A")
                         _mirror_quadrant(alpha)
@@ -594,13 +580,13 @@ class InkscapeFrames:
                         half = size // 2
                         left = image.crop((0, 0, half, size))
                         image.paste(left.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
-                    if size == 32 and outline.width == .875 and name in ("size_fdiag.svg", "size_bdiag.svg", *POISE_CORNERS):
-                        _strengthen_diagonal_tips(image, name, bool(variant and variant.get("dark")))
                     image.save(path)
             for (name, size), path in rotated.items():
                 original, turn = POISE_TURNS[name]
                 image = self(Path(original), size)
-                image.transpose(turn).save(path)
+                pad = 1 - size % 2
+                tile = image.crop((pad, pad, size, size))
+                _place_tile(tile.transpose(turn), size).save(path)
             self.outputs.update(rotated)
             for name in overlays:
                 for size in plan[name]:
