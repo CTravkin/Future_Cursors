@@ -105,6 +105,7 @@ class LinuxBuildTests(unittest.TestCase):
         for alias, target in {
             "X_cursor": "x-cursor", "draft_large": "draft", "draft_small": "draft",
             "top_left_arrow": "default", "dnd-link": "alias",
+            "tcross": "crosshair", "cross_reverse": "crosshair", "diamond_cross": "crosshair",
             "fd_double_arrow": "size_bdiag", "bd_double_arrow": "size_fdiag",
             "split_h": "col-resize", "split_v": "row-resize",
             "move": "dnd-move", "all-resize": "fleur", "forbidden": "not-allowed",
