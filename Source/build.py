@@ -266,6 +266,26 @@ def _mirror_quadrant(image):
     image.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - half))
 
 
+def _strengthen_diagonal_tips(image, name, dark):
+    """Adjust only the opaque face/outline blends of the 32 px diagonal heads."""
+    edge, face = (24, 24, 24), (248, 247, 244)
+    if dark:
+        edge, face = face, edge
+    # Square the face coverage at the apex and its two neighbors. Taper the
+    # correction at the next pixel on each flank to meet the unmodified edge.
+    for x, y, power in ((7, 7, 2), (7, 8, 2), (8, 7, 2), (7, 9, 1.12), (9, 7, 1.12)):
+        if name == "size_bdiag.svg":
+            x = 31 - x
+        red, _, _, alpha = image.getpixel((x, y))
+        coverage = (red - edge[0]) / (face[0] - edge[0])
+        if alpha != 255 or not 0 < coverage < 1:
+            continue
+        blend = coverage ** power
+        rgb = tuple(round(a + (b - a) * blend) for a, b in zip(edge, face))
+        image.putpixel((x, y), (*rgb, alpha))
+        image.putpixel((31 - x, 31 - y), (*rgb, alpha))
+
+
 def _align_resize(image, name):
     def reflect_diagonally(tile):
         last = tile.width - 1
@@ -484,6 +504,8 @@ class InkscapeFrames:
                         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
                     if name in POISE_RESIZE:
                         _align_resize(image, name)
+                        if size == 32 and outline.width == .875 and name in ("size_fdiag.svg", "size_bdiag.svg"):
+                            _strengthen_diagonal_tips(image, name, bool(variant and variant.get("dark")))
                     elif name in POISE_LOGOS:
                         # Both discs are symmetric. Only the X also has half-turn symmetry.
                         alpha = image.getchannel("A")

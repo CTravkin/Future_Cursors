@@ -84,6 +84,9 @@ class PoiseOutlineTests(unittest.TestCase):
                     horizontal = frames["size_hor.svg"]
                     diagonal = frames["size_fdiag.svg"]
                     self.assertEqual(diagonal.tobytes(), diagonal.transpose(Image.Transpose.TRANSPOSE).tobytes())
+                    if n == 32:
+                        self.assertLess(diagonal.getpixel((7, 7))[0], 80)
+                        self.assertLess(diagonal.getpixel((8, 7))[0], 140)
                     edge = n * 27 // 64
                     dot = (edge, edge, n - edge, n - edge)
                     self.assertEqual(horizontal.crop(dot).tobytes(), diagonal.crop(dot).tobytes())
@@ -92,6 +95,34 @@ class PoiseOutlineTests(unittest.TestCase):
                         self.assertEqual(image.getpixel((edge - 1, n // 2))[3], 0)
                     head = (0, 0, edge, n)
                     self.assertEqual(horizontal.crop(head).tobytes(), frames["col-resize.svg"].crop(head).tobytes())
+
+    def test_diagonal_tip_contrast_preserves_alpha_and_other_pixels(self):
+        # Five face/outline blends per tip in the 32 px light and dark rasters.
+        for dark, samples in (
+            (False, [(108, 56), (167, 115), (109, 100)]),
+            (True, [(164, 216), (105, 157), (163, 172)]),
+        ):
+            for name in ("size_fdiag.svg", "size_bdiag.svg"):
+                with self.subTest(dark=dark, name=name):
+                    image = Image.new("RGBA", (32, 32), (128, 128, 128, 255))
+                    expected = {}
+                    for i, (before, after) in enumerate(samples):
+                        for x, y in ((7, 7 + i), (7 + i, 7)):
+                            if name == "size_bdiag.svg":
+                                x = 31 - x
+                            for point in ((x, y), (31 - x, 31 - y)):
+                                image.putpixel(point, (before, before, before, 255))
+                                expected[point] = after
+                    original = image.copy()
+                    build._strengthen_diagonal_tips(image, name, dark)
+                    self.assertEqual(image.getchannel("A").tobytes(), original.getchannel("A").tobytes())
+                    changed = {(x, y): image.getpixel((x, y))[0] for x in range(32) for y in range(32)
+                               if image.getpixel((x, y)) != original.getpixel((x, y))}
+                    self.assertEqual(changed, expected)
+                    original.putalpha(128)
+                    transparent = original.copy()
+                    build._strengthen_diagonal_tips(transparent, name, dark)
+                    self.assertEqual(transparent.tobytes(), original.tobytes())
 
     def test_logo_discs_and_x_gap_at_xcursor_sizes(self):
         theme = build.edition_theme(build.load_theme(), "poise", platform="Linux")
