@@ -121,6 +121,55 @@ class PoiseOutlineTests(unittest.TestCase):
                     tip = (0, 0, n, n * 6 // 32)
                     self.assertEqual(move.crop(tip).tobytes(), scroll.crop(tip).tobytes())
 
+    def test_crosshair_uses_inward_full_size_resize_heads(self):
+        source = (build.ARTWORK / "Poise" / "crosshair.svg").read_text(encoding="utf-8")
+        for width in (.5, .875, 1):
+            with self.subTest(width=width):
+                root = ET.fromstring(PoiseOutline(width).apply(source))
+                group = root.find(f"{SVG}g")
+                self.assertEqual(group.get("transform"), "translate(16 16)")
+                self.assertEqual(len(group), 8)
+                for layer, inset in (("outline", 0), ("face", width)):
+                    self.assertEqual(root.find(f".//*[@id='{layer}']").get("d"), resize_path(inset))
+                    heads = [e for e in group.findall(f"{SVG}use")
+                             if e.get("{http://www.w3.org/1999/xlink}href") == "#" + layer]
+                    self.assertEqual([e.get("transform") for e in heads],
+                                     [f"rotate({a}) translate(0 3.5)" for a in range(0, 360, 90)])
+
+    def test_crosshair_hotspot_pixel_at_all_export_sizes(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for crosshair raster verification")
+        config = build.load_theme()
+        name = "crosshair.svg"
+        sizes = {33, 165}  # Odd canvases already have a central pixel.
+        for platform in build.PLATFORMS:
+            theme = build.edition_theme(config, "poise", platform=platform)
+            plan = sorted(build.render_plan(theme, (platform,))[name])
+            self.assertEqual(cursor_hotspots(theme, "crosshair", plan), [(n // 2, n // 2) for n in plan])
+            sizes.update(plan)
+        base = build.ARTWORK / "Poise"
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "crosshair",
+                                          {name: sizes}, outline=PoiseOutline(.875))
+            vector = ET.parse(render.svg_sources[name])
+            self.assertEqual(vector.find(f"{SVG}g").get("transform"), "translate(16 16)")
+            for n in sorted(sizes):
+                with self.subTest(size=n):
+                    frame = render(base / name, n)
+                    center = n // 2
+                    pad = 1 - n % 2
+                    self.assertEqual(frame.size, (n, n))
+                    self.assertEqual(frame.getpixel((center, center))[3], 0)
+                    self.assertGreater(frame.getbbox()[0], 0)
+                    self.assertGreater(frame.getbbox()[1], 0)
+                    tile = frame.crop((pad, pad, n, n))
+                    for op in (Image.Transpose.ROTATE_90, Image.Transpose.FLIP_LEFT_RIGHT):
+                        self.assertEqual(tile.tobytes(), tile.transpose(op).tobytes())
+                    if n == 32:
+                        self.assertIsNone(frame.getchannel("A").crop((13, 13, 20, 20)).getbbox())
+                        self.assertGreaterEqual(frame.getpixel((16, 12))[3], 245)
+
     def test_edge_and_corner_contact_geometry(self):
         theme = build.edition_theme(build.load_theme(), "poise")
         for family in (build.POISE_SIDES, build.POISE_CORNERS):
@@ -793,12 +842,13 @@ class PoiseOutlineTests(unittest.TestCase):
             original_crosshair, original_metadata = cursor(1, "crosshair")
             narrower_crosshair, narrower_metadata = cursor(0.875, "crosshair")
             self.assertEqual(original_metadata, narrower_metadata)
-            self.assertEqual(narrower_crosshair.find(".//*[@id='top-outline']").attrib,
-                             original_crosshair.find(".//*[@id='top-outline']").attrib)
-            face = narrower_crosshair.find(".//*[@id='top-face']")
-            self.assertEqual(face.get("d"), original_crosshair.find(".//*[@id='top-face']").get("d"))
-            self.assertIn("stroke:#f8f7f4", face.get("style", ""))
-            self.assertIn("stroke-width:0.25", face.get("style", ""))
+            entry, = json.loads(narrower_metadata)
+            self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), (16, 16))
+            for svg, width in ((original_crosshair, 1), (narrower_crosshair, .875)):
+                self.assertEqual(svg.find(f"{SVG}g").get("transform"), "translate(16 16)")
+                self.assertEqual(svg.find(".//*[@id='outline']").get("d"), resize_path(0))
+                self.assertEqual(svg.find(".//*[@id='face']").get("d"), resize_path(width))
+                self.assertEqual(svg.find(".//*[@id='face']").get("fill"), "#f8f7f4")
 
             for role in ("zoom-in", "zoom-out"):
                 for width in (1, 0.875):

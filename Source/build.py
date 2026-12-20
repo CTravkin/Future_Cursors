@@ -275,7 +275,8 @@ def _magnifier_render_sources(target, sizes):
 def _mirror_quadrant(image):
     size = image.width
     half = size // 2
-    quarter = image.crop((0, 0, half, half))
+    # Include the middle row of odd-sized tiles in the horizontal pass.
+    quarter = image.crop((0, 0, half, size - half))
     image.paste(quarter.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
     top = image.crop((0, 0, size, half))
     image.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - half))
@@ -328,16 +329,39 @@ def _align_edge(image, name):
             image.paste(image.transpose(Image.Transpose.TRANSPOSE), mask=mask.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
 
 
-def _align_resize(image, name):
-    def reflect_diagonally(tile):
-        last = tile.width - 1
-        triangle = Image.new("1", tile.size)
-        ImageDraw.Draw(triangle).polygon(((0, 0), (0, last), (last, last)), 1)
-        tile.paste(tile.transpose(Image.Transpose.TRANSPOSE), mask=triangle)
-        return triangle
+def _reflect_diagonally(tile):
+    last = tile.width - 1
+    triangle = Image.new("1", tile.size)
+    ImageDraw.Draw(triangle).polygon(((0, 0), (0, last), (last, last)), 1)
+    tile.paste(tile.transpose(Image.Transpose.TRANSPOSE), mask=triangle)
+    return triangle
 
+
+def _crosshair_raster(source, size):
+    # Align the center with pixel (size // 2, size // 2). On even canvases
+    # crop half a pixel from both sides, then add one pixel at the origin.
+    # The sampling pitch stays at 8x and the KDE vector stays centered.
+    pad = 1 - size % 2
+    edge = pad * DETAIL_SAMPLES // 2
+    side = size - pad
+    tile = source.crop((edge, edge, source.width - edge, source.height - edge))
+    tile = tile.convert("RGBA").resize((side, side), Image.Resampling.BOX)
+    _reflect_diagonally(tile)
+    _mirror_quadrant(tile)
+    image = Image.new("RGBA", (size, size))
+    image.paste(tile, (pad, pad))
+    center = size // 2
+    bounds = image.getbbox()
+    if (not bounds or image.getpixel((center, center))[3]
+            or bounds[0] + bounds[2] != 2 * center + 1
+            or bounds[1] + bounds[3] != 2 * center + 1):
+        raise ValueError(f"Poise crosshair does not surround the hotspot pixel at {size} px")
+    return image
+
+
+def _align_resize(image, name):
     if name in POISE_FOUR_WAY:
-        reflect_diagonally(image)
+        _reflect_diagonally(image)
         _mirror_quadrant(image)
         return
 
@@ -347,11 +371,11 @@ def _align_resize(image, name):
         start = image.width * 27 // 64
         end = image.width - start
         dot = image.crop((start, start, end, end))
-        reflect_diagonally(dot)
+        _reflect_diagonally(dot)
         _mirror_quadrant(dot)
         image.paste(dot, (start, start))
     if name in ("size_fdiag.svg", "size_bdiag.svg"):
-        mask = reflect_diagonally(image).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        mask = _reflect_diagonally(image).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         image.paste(image.transpose(Image.Transpose.ROTATE_180), mask=mask)
     else:
         _mirror_quadrant(image)
@@ -447,7 +471,7 @@ class InkscapeFrames:
         overlays = set()
         detail = set()
         if outline is not None:
-            detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
+            detail = {"cell.svg", "color-picker.svg", "crosshair.svg", "draft.svg", "pencil.svg", "default.svg",
                       "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_RESIZE,
                       *POISE_EDGES, *POISE_FOUR_WAY}
             overlays = {name for name in plan if name.startswith("progress-") or name in
@@ -549,7 +573,10 @@ class InkscapeFrames:
                     _align_magnifier(path, bodies[path], size, magnifiers[name], name == "zoom-in.svg")
                 elif name in detail:
                     with Image.open(path) as source:
-                        image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
+                        if name == "crosshair.svg":
+                            image = _crosshair_raster(source, size)
+                        else:
+                            image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
                     if name in POISE_RESIZE or name in POISE_FOUR_WAY:
                         _align_resize(image, name)
                     elif name in POISE_EDGES:
