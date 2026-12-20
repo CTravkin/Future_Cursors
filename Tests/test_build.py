@@ -27,7 +27,8 @@ class DistributionTests(unittest.TestCase):
             generated = settings.get("loader", {}).get("roles", {})
             frames = {
                 frame for role, cursor in theme["cursors"].items()
-                if role not in generated for frame in cursor["frames"]
+                if role not in generated and role not in settings.get("omit_cursors", ())
+                for frame in cursor["frames"]
             }
             frames.update(settings.get("windows", {}).get("role_artwork", {}).values())
             if "progress" not in generated:
@@ -82,7 +83,9 @@ class DistributionTests(unittest.TestCase):
             base, overrides = build.edition_artwork(theme, edition)
             cursors = build.edition_theme(theme, edition)["cursors"]
             for roles, (x, y) in groups:
-                edge = edition == "poise" and roles[0] != "up-arrow"
+                if edition == "poise" and roles[0] == "up-arrow":
+                    continue
+                edge = edition == "poise"
                 if edge:
                     x = y = 16
                 for quarter, role in enumerate(roles):
@@ -190,7 +193,8 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(overrides, {})
 
         loader_roles = theme["editions"]["poise"]["loader"]["roles"]
-        used_frames = {frame for role, cursor in theme["cursors"].items() if role not in loader_roles
+        cursors = build.edition_theme(theme, "poise", platform="Linux")["cursors"]
+        used_frames = {frame for role, cursor in cursors.items() if role not in loader_roles
                        for frame in cursor["frames"]}
         artwork = build.ARTWORK / "Poise"
         for frame in used_frames:
@@ -229,7 +233,36 @@ class DistributionTests(unittest.TestCase):
         for edition in theme["editions"]:
             config = build.edition_theme(theme, edition)
             self.assertEqual(config["cursors"]["copy"]["hotspots"][0], [4, 4] if edition == "poise" else [6, 5])
-            self.assertEqual(cursor_hotspots(config, "up-arrow", [32, 128, 256]), [(16, 10), (64, 40), (128, 80)])
+            up = config["windows"]["roles"]["up"]
+            tip = (14, 7) if edition == "poise" else (16, 10)
+            self.assertEqual(cursor_hotspots(config, up, [32, 128, 256]),
+                             [(tip[0] * scale, tip[1] * scale) for scale in (1, 4, 8)])
+
+    def test_poise_platform_roles_and_aliases(self):
+        manifest = build.load_theme()
+        linux = build.edition_theme(manifest, "poise", platform="Linux")
+        windows = build.edition_theme(manifest, "poise", platform="Windows")
+        mac = build.edition_theme(manifest, "poise", platform="macOS")
+        historical = {"up-arrow", "down-arrow", "left-arrow", "right-arrow"}
+        self.assertEqual(set(manifest["cursors"]) - set(linux["cursors"]), historical)
+        self.assertEqual(historical.intersection(linux["aliases"]), {"up-arrow"})
+        self.assertFalse(linux["aliases"].keys() & linux["cursors"].keys())
+        self.assertTrue(set(linux["aliases"].values()) <= linux["cursors"].keys() | linux["aliases"].keys())
+        for name in ("up-arrow", "up_arrow"):
+            self.assertEqual(linux["aliases"][name], "center_ptr")
+        self.assertEqual(windows["windows"]["roles"]["up"], "center_ptr")
+        self.assertEqual(windows["windows"]["roles"].keys(), manifest["windows"]["roles"].keys())
+        roles = mac["macos"]["roles"]
+        self.assertEqual(roles.keys(), manifest["macos"]["roles"].keys() | {"com.apple.cursor.39"})
+        self.assertEqual(roles["com.apple.cursor.20"], "crosshair")
+        self.assertEqual(roles["com.apple.cursor.41"], "cell")
+        self.assertEqual(roles["com.apple.cursor.39"], roles["com.apple.coregraphics.Move"])
+        self.assertEqual(roles["com.apple.cursor.39"], "fleur")
+        for target, config in (("Linux", linux), ("Windows", windows), ("macOS", mac)):
+            self.assertTrue({name + ".svg" for name in historical}.isdisjoint(build.render_plan(config, [target])))
+        for edition in ("original", "legacy"):
+            self.assertEqual(build.edition_theme(manifest, edition)["windows"]["roles"]["up"], "up-arrow")
+            self.assertTrue(historical <= build.edition_theme(manifest, edition)["cursors"].keys())
 
     def test_poise_selection_roles_inherit_the_hand_hotspot_on_windows(self):
         from Source.Platforms.windows import cursor_hotspots, cursor_sizes

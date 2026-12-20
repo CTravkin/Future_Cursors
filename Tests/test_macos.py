@@ -1,4 +1,6 @@
+import os
 import plistlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -6,9 +8,11 @@ import unittest
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
+from Source import build
 from Source.Platforms.macos import build_variant
+from Source.Poise.outline import PoiseOutline
 
 
 def cursor(frames, hotspot, delays):
@@ -150,6 +154,50 @@ class MousecapeTests(unittest.TestCase):
         vertical = cursors["com.apple.cursor.26"]
         with Image.open(BytesIO(vertical["Representations"][0])) as image:
             self.assertEqual((80, 4, 1, 128), image.getpixel((1, 2)))
+
+    def test_poise_resize_transitions_keep_the_marker_and_hotspot(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required to verify Mousecape resize transitions")
+        config = build.edition_theme(build.load_theme(), "poise", platform="macOS")
+        mac = config["macos"]
+        groups = (
+            (17, 19, 18, "col-resize", -1, 0), (21, 23, 22, "row-resize", 0, -1),
+            (38, 28, 27, "size_hor", -1, 0), (31, 32, 36, "size_ver", 0, -1),
+            (33, 34, 35, "size_fdiag", -1, -1), (29, 30, 37, "size_bdiag", 1, -1),
+        )
+        keys = {f"com.apple.cursor.{i}" for group in groups for i in group[:3]}
+        mac["roles"] = {k: mac["roles"][k] for k in keys}
+        base = build.ARTWORK / "Poise"
+        frames = build.InkscapeFrames(
+            inkscape, base, self.destination / "render", build.render_plan(config, ["macOS"]),
+            outline=PoiseOutline(config["editions"]["poise"]["outline_width"]),
+        )
+        build_variant(config, {"name": "Probe", "id": "probe"}, base, self.destination, frames)
+        cape = plistlib.loads((self.destination / "Probe.cape").read_bytes())["Cursors"]
+        for a, pair, b, source, dx, dy in groups:
+            states = [cape[f"com.apple.cursor.{i}"] for i in (a, pair, b)]
+            for state in states:
+                self.assertEqual((state["HotSpotX"], state["HotSpotY"]), (16, 16))
+            for index, n in enumerate((32, 64)):
+                with self.subTest(pair=pair, size=n):
+                    first, both, last = (Image.open(BytesIO(s["Representations"][index])) for s in states)
+                    self.assertEqual(both.tobytes(), frames(base / f"{source}.svg", n).tobytes())
+                    self.assertEqual(ImageChops.lighter(first, last).tobytes(), both.tobytes())
+                    marker = ImageChops.darker(first, last)
+                    c = n // 2
+                    self.assertEqual(marker.getpixel((c, c))[3], 255)
+                    x0, y0, x1, y1 = marker.getbbox()
+                    self.assertEqual((x0 + x1, y0 + y1), (n + 1, n + 1))
+                    if source.startswith("size_"):
+                        self.assertEqual(x1 - x0, y1 - y0)
+                        self.assertLessEqual(x1 - x0, 5 * n // 32 + 1)
+                    else:
+                        self.assertEqual(max(x1 - x0, y1 - y0), 14 * n // 32 + 1)
+                    for single, sign in ((first, 1), (last, -1)):
+                        x, y = c + sign * dx * n // 4, c + sign * dy * n // 4
+                        self.assertGreater(single.getpixel((x, y))[3], 0)
+                        self.assertEqual(single.getpixel((2 * c - x, 2 * c - y))[3], 0)
 
     def test_rejects_animation_with_uneven_frame_delays(self):
         self.theme["cursors"]["wait"]["delays"][1] = 60

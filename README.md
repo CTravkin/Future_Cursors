@@ -42,9 +42,13 @@ Poise is a cursor theme for Linux, Windows, and macOS, derived from [yeyushengfa
 
 | Platform | Format | Per theme | Cursor sizes |
 | --- | --- | --- | --- |
-| Linux | Xcursor and KDE SVG | 47 cursors, 66 aliases in each format | Scalable SVG. Xcursor nominal sizes 24, 30, 36, and 48 with frames at 32, 40, 48, and 64 px |
+| Linux | Xcursor and KDE SVG | Poise has 43 cursors and 83 aliases per format. Original and Legacy have 47 cursors and 66 aliases each | Scalable SVG. Xcursor nominal sizes 24, 30, 36, and 48 with frames at 32, 40, 48, and 64 px |
 | Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px<br>13 sizes from 32 to 256 px for Poise's working-in-background cursor<br>9 sizes from 32 to 144 px for the other animations |
-| macOS | Mousecape `.cape` | 44 role mappings for 36 cursors | 32 px (1×) and 64 px (2×) |
+| macOS | Mousecape `.cape` | 36 cursors with 45 mappings in Poise and 44 each in Original and Legacy | 32 px (1×) and 64 px (2×) |
+
+Poise uses the same upright pointer for Windows Alternate Select and the Linux names `center_ptr`, `up-arrow`, and `up_arrow`. Linux keeps separate edge and corner markers. When upgrading a Linux theme, replace its directory as a unit to avoid retaining obsolete arrow files.
+
+On macOS, Poise marks window resizing with a dot and panel or table resizing with a bar. When only one direction is available, only the corresponding arrowhead remains. The marker and hotspot stay in place.
 
 On Windows, Poise has dedicated pointers for Location Select and Person Select. If Windows restores the default images for these roles after signing in or switching schemes, run the Poise theme's `install.cmd` to reapply them in the current session.
 

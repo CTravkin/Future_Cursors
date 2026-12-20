@@ -104,7 +104,15 @@ def edition_theme(theme, edition, *, platform=None):
     if aliases := settings.get("aliases"):
         theme = {**theme, "aliases": {**theme["aliases"], **aliases}}
     if windows := settings.get("windows"):
-        theme = {**theme, "windows": {**theme["windows"], **windows}}
+        roles = {**theme["windows"]["roles"], **windows.get("roles", {})}
+        theme = {**theme, "windows": {**theme["windows"], **windows, "roles": roles}}
+    if macos := settings.get("macos"):
+        roles = {**theme["macos"]["roles"], **macos.get("roles", {})}
+        directions = {}
+        for identifier, (pair, direction) in macos.get("single", {}).items():
+            roles[identifier] = pair
+            directions[identifier] = direction
+        theme = {**theme, "macos": {**theme["macos"], "roles": roles, "directions": directions}}
     hotspots = {
         **theme.get("hotspots_32", {}),
         **settings.get("hotspots_32", {}),
@@ -122,6 +130,8 @@ def edition_theme(theme, edition, *, platform=None):
         }
         if quantize is int:
             cursors[role]["pixel_center"] = True
+    for role in settings.get("omit_cursors", ()):
+        del cursors[role]
     if platform in (None, "Windows") and (role_artwork := theme["windows"].get("role_artwork")):
         roles = theme["windows"]["roles"].copy()
         for role, frame in role_artwork.items():

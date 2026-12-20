@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from Source.build import build_distributions, load_theme, pack
+from Source.build import build_distributions, edition_theme, load_theme, pack
 from Source.Platforms.linux import build_variant
 
 
@@ -91,6 +91,34 @@ class LinuxBuildTests(unittest.TestCase):
                 self.assertEqual((cursors / alias).read_bytes(), (cursors / target).read_bytes())
                 if os.name != "nt":
                     self.assertEqual(os.readlink(cursors / alias), target)
+
+    def test_poise_resolves_wayland_v2_and_desktop_aliases(self):
+        theme = edition_theme(load_theme(), "poise", platform="Linux")
+        names = set(theme["cursors"]) | set(theme["aliases"])
+        shapes = (
+            "default context-menu help pointer progress wait cell crosshair text vertical-text alias "
+            "copy move no-drop not-allowed grab grabbing e-resize n-resize ne-resize nw-resize s-resize "
+            "se-resize sw-resize w-resize ew-resize ns-resize nesw-resize nwse-resize col-resize "
+            "row-resize all-scroll zoom-in zoom-out dnd-ask all-resize"
+        ).split()
+        self.assertFalse(set(shapes) - names)
+        for alias, target in {
+            "X_cursor": "x-cursor", "draft_large": "draft", "draft_small": "draft",
+            "top_left_arrow": "default", "dnd-link": "alias",
+            "fd_double_arrow": "size_bdiag", "bd_double_arrow": "size_fdiag",
+            "split_h": "col-resize", "split_v": "row-resize",
+            "move": "dnd-move", "all-resize": "fleur", "forbidden": "not-allowed",
+            "dnd-none": "dnd-no-drop", "dnd-ask": "help",
+        }.items():
+            self.assertEqual(theme["aliases"][alias], target)
+        for alias in theme["aliases"]:
+            seen = set()
+            name = alias
+            while name in theme["aliases"]:
+                self.assertNotIn(name, seen)
+                seen.add(name)
+                name = theme["aliases"][name]
+            self.assertIn(name, theme["cursors"])
 
     def test_package_exports_horizontal_and_vertical_resize_names(self):
         theme = load_theme()
