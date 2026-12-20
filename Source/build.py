@@ -31,6 +31,7 @@ ROOT = SOURCE.parent
 ARTWORK = SOURCE / "Artwork"
 PLATFORMS = {"Windows": windows, "Linux": linux, "macOS": macos}
 DETAIL_SAMPLES = 8
+POISE_FOUR_WAY = {"fleur.svg", "all-scroll.svg"}
 POISE_LOGOS = {"wayland-cursor.svg", "x-cursor.svg"}
 RESIZE_TURNS = {"size_ver.svg": "size_hor.svg", "row-resize.svg": "col-resize.svg",
                 "size_bdiag.svg": "size_fdiag.svg"}
@@ -335,6 +336,11 @@ def _align_resize(image, name):
         tile.paste(tile.transpose(Image.Transpose.TRANSPOSE), mask=triangle)
         return triangle
 
+    if name in POISE_FOUR_WAY:
+        reflect_diagonally(image)
+        _mirror_quadrant(image)
+        return
+
     # Use the same octant of the 5 px dot at every angle. Its bounding
     # square ends inside the clear gap, including at the smallest size.
     if name.startswith("size_"):
@@ -442,7 +448,8 @@ class InkscapeFrames:
         detail = set()
         if outline is not None:
             detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
-                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_RESIZE, *POISE_EDGES}
+                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_RESIZE,
+                      *POISE_EDGES, *POISE_FOUR_WAY}
             overlays = {name for name in plan if name.startswith("progress-") or name in
                         {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
             if overlays:
@@ -543,7 +550,7 @@ class InkscapeFrames:
                 elif name in detail:
                     with Image.open(path) as source:
                         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
-                    if name in POISE_RESIZE:
+                    if name in POISE_RESIZE or name in POISE_FOUR_WAY:
                         _align_resize(image, name)
                     elif name in POISE_EDGES:
                         _align_edge(image, name)

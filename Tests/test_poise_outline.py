@@ -64,6 +64,63 @@ class PoiseOutlineTests(unittest.TestCase):
                         self.assertEqual(accent.get("d"), "M 17.625 10.625 V 21.375 A 1.625 1.625 0 0 1 "
                                          "14.375 21.375 V 10.625 A 1.625 1.625 0 0 1 17.625 10.625 Z")
 
+    def test_four_way_heads_and_centers(self):
+        theme = build.edition_theme(build.load_theme(), "poise")
+        for role in ("fleur", "all-scroll"):
+            cursor = theme["cursors"][role]
+            self.assertEqual(cursor["hotspots"], [[n // 2] * 2 for n in theme["pixel_sizes"]])
+            source = (build.ARTWORK / "Poise" / cursor["frames"][0]).read_text(encoding="utf-8")
+            for width in (.5, .875, 1):
+                with self.subTest(role=role, width=width):
+                    root = ET.fromstring(PoiseOutline(width).apply(source))
+                    body = root.find(f"{SVG}g")
+                    self.assertEqual(body.get("transform"), "translate(16 16)")
+                    for layer, inset in (("outline", 0), ("face", width)):
+                        self.assertEqual(root.find(f".//*[@id='{layer}']").get("d"), resize_path(inset))
+                        heads = [e for e in body.findall(f"{SVG}use")
+                                 if e.get("{http://www.w3.org/1999/xlink}href") == "#" + layer]
+                        self.assertEqual([e.get("transform") for e in heads],
+                                         [f"rotate({a}) translate(0 -14.5)" for a in range(0, 360, 90)])
+                    accent = body.find("./*[@id='accent']")
+                    if role == "fleur":
+                        self.assertEqual((accent.get("r"), accent.get("stroke-width")), ("3.25", "1.5"))
+                        self.assertEqual((accent.get("fill"), accent.get("stroke")), ("none", "#ffb900"))
+                    else:
+                        self.assertEqual((accent.get("r"), accent.get("fill")), ("2.5", "#ffb900"))
+                        for group, inset in zip(body.findall(f"{SVG}g"), (0, width), strict=True):
+                            self.assertEqual(float(group.find(f"{SVG}circle").get("r")), 4.875 - inset)
+                            self.assertEqual(float(group.find(f"{SVG}path").get("stroke-width")), 4 - 2 * inset)
+
+    def test_four_way_pixels(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for four-way raster verification")
+        base = build.ARTWORK / "Poise"
+        sizes = build.load_theme()["pixel_sizes"]
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "four-way",
+                                          dict.fromkeys(build.POISE_FOUR_WAY, sizes), outline=PoiseOutline(.875))
+            for n in sizes:
+                with self.subTest(size=n):
+                    move = render(base / "fleur.svg", n)
+                    scroll = render(base / "all-scroll.svg", n)
+                    for image in (move, scroll):
+                        for op in (Image.Transpose.ROTATE_90, Image.Transpose.FLIP_LEFT_RIGHT):
+                            self.assertEqual(image.tobytes(), image.transpose(op).tobytes())
+                    center = n // 2
+                    self.assertEqual(move.getpixel((center, center))[3], 0)
+                    self.assertEqual(scroll.getpixel((center, center)), (255, 185, 0, 255))
+                    if n == 32:
+                        # The circular outer edge covers most of the fourth pixel.
+                        red, green, blue, alpha = move.getpixel((19, 16))
+                        self.assertEqual((red, blue), (255, 0))
+                        self.assertAlmostEqual(green, 185, delta=2)
+                        self.assertAlmostEqual(alpha, 244, delta=2)
+                        self.assertEqual([move.getpixel((x, 16))[3] for x in (20, 21)], [0, 0])
+                    # Beyond the end of the stems, all four tips coincide.
+                    tip = (0, 0, n, n * 6 // 32)
+                    self.assertEqual(move.crop(tip).tobytes(), scroll.crop(tip).tobytes())
+
     def test_edge_and_corner_contact_geometry(self):
         theme = build.edition_theme(build.load_theme(), "poise")
         for family in (build.POISE_SIDES, build.POISE_CORNERS):

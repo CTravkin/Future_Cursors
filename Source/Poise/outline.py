@@ -226,6 +226,10 @@ class PoiseOutline:
                     element.set("d", arrow_path(self.width))
                 elif mode == "resize":
                     element.set("d", resize_path(self.width))
+                elif mode == "scroll":
+                    # Inset both strokes and the hub from the fixed outer silhouette.
+                    element.find(f"{SVG}path").set("stroke-width", _svg_number(4 - 2 * self.width))
+                    element.find(f"{SVG}circle").set("r", _svg_number(4.875 - self.width))
                 elif mode == "cell":
                     element.set("d", cell_path(self.width))
                     tree.find(".//*[@id='accent']").set("cy", _svg_number(cell_accent_y(self.width)))
