@@ -43,6 +43,30 @@ def arrow_path(inset):
     )
 
 
+def resize_path(inset):
+    """Inset the 60° head without moving the wing centers or the circular notch."""
+    corner, notch = 1.7, 4.75
+    r, q = corner - inset, notch + inset
+    # The wing and notch circles touch at 30° from the axis for every inset.
+    cosine = math.sqrt(3) / 2
+    x = (corner + notch) / 2
+    y = corner + 2 * x * cosine
+    center = y + 2 * x * cosine
+
+    def arc(radius, sweep, a, b):
+        value = _svg_number(radius)
+        return f"A {value} {value} 0 0 {sweep} {_svg_number(a)} {_svg_number(b)}"
+
+    return " ".join((
+        f"M {_svg_number(-r * cosine)} {_svg_number(corner - r / 2)}",
+        arc(r, 1, r * cosine, corner - r / 2),
+        f"L {_svg_number(x + r * cosine)} {_svg_number(y - r / 2)}",
+        arc(r, 1, x, y + r), arc(r, 1, q / 2, center - q * cosine),
+        arc(q, 0, 0, center - q), arc(q, 0, -q / 2, center - q * cosine),
+        arc(r, 1, -x, y + r), arc(r, 1, -x - r * cosine, y - r / 2), "Z",
+    ))
+
+
 def cell_path(inset):
     """Rotate one arm and its inside corner about the center of pixel (15, 15)."""
     center, half = 15.5, 2.5
@@ -200,6 +224,8 @@ class PoiseOutline:
                 mode = element.attrib.pop(OUTLINE, None)
                 if mode == "arrow":
                     element.set("d", arrow_path(self.width))
+                elif mode == "resize":
+                    element.set("d", resize_path(self.width))
                 elif mode == "cell":
                     element.set("d", cell_path(self.width))
                     tree.find(".//*[@id='accent']").set("cy", _svg_number(cell_accent_y(self.width)))

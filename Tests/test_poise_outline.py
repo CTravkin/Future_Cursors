@@ -14,7 +14,7 @@ from PIL import Image, ImageChops
 
 from Source import build
 from Source.Platforms.windows import cursor_hotspots, cursor_sizes
-from Source.Poise.outline import PoiseOutline, arrow_path, cell_path
+from Source.Poise.outline import PoiseOutline, arrow_path, cell_path, resize_path
 
 
 SVG = "{http://www.w3.org/2000/svg}"
@@ -34,6 +34,64 @@ class PoiseOutlineTests(unittest.TestCase):
                 (target / source.name).write_text(svg, encoding="utf-8")
             cls.palettes.append(target)
 
+
+    def test_resize_heads_and_accents(self):
+        theme = build.edition_theme(build.load_theme(), "poise")
+        angles = {"size_hor": 0, "size_ver": 90, "size_fdiag": 45, "size_bdiag": -45,
+                  "col-resize": 0, "row-resize": 90}
+        for role, angle in angles.items():
+            cursor = theme["cursors"][role]
+            self.assertEqual(cursor["hotspots"], [[n // 2] * 2 for n in theme["pixel_sizes"]])
+            source = (build.ARTWORK / "Poise" / cursor["frames"][0]).read_text(encoding="utf-8")
+            for width in (.5, .875, 1):
+                with self.subTest(role=role, width=width):
+                    root = ET.fromstring(PoiseOutline(width).apply(source))
+                    self.assertEqual(root.find(".//*[@id='outline']").get("d"), resize_path(0))
+                    self.assertEqual(root.find(".//*[@id='face']").get("d"), resize_path(width))
+                    pair = root.find("./*[@id='pair']")
+                    self.assertEqual(pair.get("transform"), f"rotate({angle} 16 16)")
+                    self.assertEqual(len(pair), 2)
+                    for head, sign in zip(pair, (-1, 1)):
+                        tip = 16 + sign * (1.7 + 6.45 * math.sqrt(3))
+                        self.assertEqual(head.get("transform"), f"translate({tip:.12g} 16) rotate({90 * sign})")
+                    accent = root.find("./*[@id='accent']")
+                    self.assertEqual(accent.get("fill"), "#ffb900")
+                    self.assertIsNone(accent.get("stroke"))
+                    if role.startswith("size_"):
+                        self.assertEqual([accent.get(k) for k in ("cx", "cy", "r")], ["16", "16", "2.5"])
+                    else:
+                        self.assertEqual(accent.get("d").count("A 0.875 0.875"), 2)
+                        self.assertEqual(accent.get("d").count("A 18.1111111111 18.1111111111"), 4)
+
+    def test_resize_pixels_at_shared_sizes(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for resize raster verification")
+        base = build.ARTWORK / "Poise"
+        sizes = build.load_theme()["pixel_sizes"]
+        plan = dict.fromkeys(build.POISE_RESIZE, sizes)
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "pairs", plan,
+                                          outline=PoiseOutline(.875))
+            for n in sizes:
+                with self.subTest(size=n):
+                    frames = {name: render(base / name, n) for name in plan}
+                    for target, source in build.RESIZE_TURNS.items():
+                        turned = frames[source].transpose(Image.Transpose.ROTATE_90)
+                        self.assertEqual(turned.tobytes(), frames[target].tobytes())
+                    for frame in frames.values():
+                        self.assertEqual(frame.tobytes(), frame.transpose(Image.Transpose.ROTATE_180).tobytes())
+                    horizontal = frames["size_hor.svg"]
+                    diagonal = frames["size_fdiag.svg"]
+                    self.assertEqual(diagonal.tobytes(), diagonal.transpose(Image.Transpose.TRANSPOSE).tobytes())
+                    edge = n * 27 // 64
+                    dot = (edge, edge, n - edge, n - edge)
+                    self.assertEqual(horizontal.crop(dot).tobytes(), diagonal.crop(dot).tobytes())
+                    for image in (horizontal, frames["col-resize.svg"]):
+                        self.assertEqual(image.getpixel((n // 2, n // 2)), (255, 185, 0, 255))
+                        self.assertEqual(image.getpixel((edge - 1, n // 2))[3], 0)
+                    head = (0, 0, edge, n)
+                    self.assertEqual(horizontal.crop(head).tobytes(), frames["col-resize.svg"].crop(head).tobytes())
 
     def test_logo_discs_and_x_gap_at_xcursor_sizes(self):
         theme = build.edition_theme(build.load_theme(), "poise", platform="Linux")

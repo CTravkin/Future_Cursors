@@ -32,6 +32,10 @@ ARTWORK = SOURCE / "Artwork"
 PLATFORMS = {"Windows": windows, "Linux": linux, "macOS": macos}
 DETAIL_SAMPLES = 8
 POISE_LOGOS = {"wayland-cursor.svg", "x-cursor.svg"}
+RESIZE_TURNS = {"size_ver.svg": "size_hor.svg", "row-resize.svg": "col-resize.svg",
+                "size_bdiag.svg": "size_fdiag.svg"}
+POISE_RESIZE = set(RESIZE_TURNS) | set(RESIZE_TURNS.values())
+POISE_TURNS = {**RESIZE_TURNS, "vertical-text.svg": "text.svg"}
 PROGRESS_ARROW = "progress-arrow.svg"
 STYLE_PAINT = re.compile(r"((?:^|;\s*)(?:fill|stroke)\s*:\s*)(#[\da-fA-F]{3,6})\b")
 
@@ -262,6 +266,30 @@ def _mirror_quadrant(image):
     image.paste(top.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - half))
 
 
+def _align_resize(image, name):
+    def reflect_diagonally(tile):
+        last = tile.width - 1
+        triangle = Image.new("1", tile.size)
+        ImageDraw.Draw(triangle).polygon(((0, 0), (0, last), (last, last)), 1)
+        tile.paste(tile.transpose(Image.Transpose.TRANSPOSE), mask=triangle)
+        return triangle
+
+    # Use the same octant of the 5 px dot at every angle. Its bounding
+    # square ends inside the clear gap, including at the smallest size.
+    if name.startswith("size_"):
+        start = image.width * 27 // 64
+        end = image.width - start
+        dot = image.crop((start, start, end, end))
+        reflect_diagonally(dot)
+        _mirror_quadrant(dot)
+        image.paste(dot, (start, start))
+    if name in ("size_fdiag.svg", "size_bdiag.svg"):
+        mask = reflect_diagonally(image).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        image.paste(image.transpose(Image.Transpose.ROTATE_180), mask=mask)
+    else:
+        _mirror_quadrant(image)
+
+
 def _align_magnifier(path, body, size, geometry, plus):
     # Mirror the lens and handle across the diagonal. Keep the sign at the
     # fractional lens center rather than rounding it to a quadrant boundary.
@@ -353,13 +381,13 @@ class InkscapeFrames:
         detail = set()
         if outline is not None:
             detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
-                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS}
+                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_RESIZE}
             overlays = {name for name in plan if name.startswith("progress-") or name in
                         {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
             if overlays:
                 sizes = set(plan.get("default.svg", ())).union(*(plan[name] for name in overlays))
                 plan = {**plan, "default.svg": sizes}
-        rotated_text = {}
+        rotated = {}
         sources = frame_sources(artwork, sorted(plan), overrides, generated)
         for index, (filename, svg) in enumerate(sources):
             sizes = plan[filename]
@@ -372,12 +400,12 @@ class InkscapeFrames:
             if outline is not None:
                 svg = outline.apply(svg)
             target.write_bytes(svg.encode("utf-8"))
-            # Both SVGs ship with KDE. At shared raster sizes the sideways mark
-            # comes from rotating the aligned upright mark, without a second export.
-            if outline is not None and filename == "vertical-text.svg":
-                shared = set(sizes).intersection(plan.get("text.svg", ()))
+            # Ship both SVGs with KDE, but rotate the aligned pixels at shared sizes.
+            if outline is not None and filename in POISE_TURNS:
+                original = POISE_TURNS[filename]
+                shared = set(sizes).intersection(plan.get(original, ()))
                 for size in shared:
-                    rotated_text[filename, size] = working / f"{source_id}-{size}.png"
+                    rotated[filename, size] = working / f"{source_id}-{size}.png"
                 sizes = set(sizes) - shared
                 if not sizes:
                     continue
@@ -447,7 +475,6 @@ class InkscapeFrames:
             raise RuntimeError(f"Inkscape rendering failed ({completed.returncode}); missing: {summary}\n"
                                f"{completed.stderr[-3000:]}")
         if outline is not None:
-            self.outputs.update(rotated_text)
             _align_poise_text_frames(self.outputs, silhouettes)
             for (name, size), path in self.outputs.items():
                 if name in magnifiers:
@@ -455,7 +482,9 @@ class InkscapeFrames:
                 elif name in detail:
                     with Image.open(path) as source:
                         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
-                    if name in POISE_LOGOS:
+                    if name in POISE_RESIZE:
+                        _align_resize(image, name)
+                    elif name in POISE_LOGOS:
                         # Both discs are symmetric. Only the X also has half-turn symmetry.
                         alpha = image.getchannel("A")
                         _mirror_quadrant(alpha)
@@ -469,6 +498,10 @@ class InkscapeFrames:
                         left = image.crop((0, 0, half, size))
                         image.paste(left.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
                     image.save(path)
+            for (name, size), path in rotated.items():
+                image = self(Path(POISE_TURNS[name]), size)
+                image.transpose(Image.Transpose.ROTATE_90).save(path)
+            self.outputs.update(rotated)
             for name in overlays:
                 for size in plan[name]:
                     image = self(Path("default.svg"), size)
