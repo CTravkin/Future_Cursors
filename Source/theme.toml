@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.18.0"
-build = 76
+version = "1.19.0"
+build = 77
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -83,6 +83,12 @@ progress = [160, 192, 200, 256]
 pin = "pointer-pin.svg"
 person = "pointer-person.svg"
 
+[editions.poise.aliases]
+"n-resize" = "top_side"
+"s-resize" = "bottom_side"
+"e-resize" = "right_side"
+"w-resize" = "left_side"
+
 [editions.poise.loader]
 cycle_ms = 2150
 frames = 129
@@ -101,6 +107,14 @@ dot_diameters = [7.3, 8.7]
 
 # Final contact points on the authored 32 px canvas.
 [editions.poise.hotspots_32]
+right_side = [16, 16]
+bottom_side = [16, 16]
+left_side = [16, 16]
+top_side = [16, 16]
+top_right_corner = [16, 16]
+bottom_right_corner = [16, 16]
+bottom_left_corner = [16, 16]
+top_left_corner = [16, 16]
 alias = [4, 4]
 "all-scroll" = [16, 16]
 cell = [15.5, 15.5]

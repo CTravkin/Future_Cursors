@@ -60,8 +60,64 @@ class PoiseOutlineTests(unittest.TestCase):
                     if role.startswith("size_"):
                         self.assertEqual([accent.get(k) for k in ("cx", "cy", "r")], ["16", "16", "2.5"])
                     else:
-                        self.assertEqual(accent.get("d").count("A 0.875 0.875"), 2)
-                        self.assertEqual(accent.get("d").count("A 18.1111111111 18.1111111111"), 4)
+                        self.assertEqual(accent.get("transform"), "rotate(90 16 16)" if angle else None)
+                        self.assertEqual(accent.get("d"), "M 17.625 10.625 V 21.375 A 1.625 1.625 0 0 1 "
+                                         "14.375 21.375 V 10.625 A 1.625 1.625 0 0 1 17.625 10.625 Z")
+
+    def test_edge_and_corner_contact_geometry(self):
+        theme = build.edition_theme(build.load_theme(), "poise")
+        for family in (build.POISE_SIDES, build.POISE_CORNERS):
+            for name in family:
+                with self.subTest(name=name):
+                    cursor = theme["cursors"][Path(name).stem]
+                    self.assertEqual(cursor["hotspots"], [[n // 2] * 2 for n in theme["pixel_sizes"]])
+                    source = (build.ARTWORK / "Poise" / name).read_text(encoding="utf-8")
+                    root = ET.fromstring(PoiseOutline(.875).apply(source))
+                    self.assertEqual(root.find(".//*[@id='outline']").get("d"), resize_path(0))
+                    self.assertEqual(root.find(".//*[@id='face']").get("d"), resize_path(.875))
+                    head = root.find(".//{*}use")
+                    x, y, angle = map(float, re.findall(r"-?[0-9.]+", head.get("transform")))
+                    self.assertAlmostEqual(math.hypot(x - 16, y - 16), 4)
+                    accent = root.find(".//*[@id='accent']")
+                    if name.endswith("_side.svg"):
+                        self.assertEqual((x, y, angle), (16, 20, 0))
+                        self.assertEqual([accent.get(k) for k in ("x", "y", "width", "height", "rx")],
+                                         ["9", "14.75", "14", "2.5", "1.25"])
+                    else:
+                        self.assertEqual((x, angle), (y, -45))
+                        self.assertEqual(accent.get("stroke-width"), "2.5")
+                        self.assertEqual(accent.get("stroke-linecap"), "round")
+                        # The midline of the quarter circle passes through (16, 16).
+                        a = 16 + 5.75 / math.sqrt(2)
+                        b = a - 5.75
+                        c = b + 11.5 / math.sqrt(2)
+                        self.assertEqual(accent.get("d"), f"M {b:.10f} {c:.10f} V {a:.10f} "
+                                         f"A 5.75 5.75 0 0 1 {a:.10f} {b:.10f} H {c:.10f}")
+
+    def test_directional_pixels_and_hotspots(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for edge raster verification")
+        base = build.ARTWORK / "Poise"
+        sizes = build.load_theme()["pixel_sizes"]
+        plan = dict.fromkeys(build.POISE_EDGES, sizes)
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "edges", plan,
+                                          outline=PoiseOutline(.875))
+            for n in sizes:
+                for family in (build.POISE_SIDES, build.POISE_CORNERS):
+                    with self.subTest(size=n, family=family):
+                        frame = render(base / family[0], n)
+                        mirror = (Image.Transpose.FLIP_TOP_BOTTOM if family[0] == "right_side.svg"
+                                  else Image.Transpose.TRANSVERSE)
+                        self.assertEqual(frame.tobytes(), frame.transpose(mirror).tobytes())
+                        for name in family:
+                            actual = render(base / name, n)
+                            self.assertEqual(actual.tobytes(), frame.tobytes())
+                            r, g, b, alpha = actual.getpixel((n // 2, n // 2))
+                            self.assertEqual((r, g, b), (255, 185, 0))
+                            self.assertGreaterEqual(alpha, 248)
+                            frame = frame.transpose(Image.Transpose.ROTATE_90)
 
     def test_resize_pixels_at_shared_sizes(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
@@ -102,17 +158,23 @@ class PoiseOutlineTests(unittest.TestCase):
             (False, [(108, 56), (167, 115), (109, 100)]),
             (True, [(164, 216), (105, 157), (163, 172)]),
         ):
-            for name in ("size_fdiag.svg", "size_bdiag.svg"):
+            for name in ("size_fdiag.svg", "size_bdiag.svg", *build.POISE_CORNERS):
                 with self.subTest(dark=dark, name=name):
                     image = Image.new("RGBA", (32, 32), (128, 128, 128, 255))
                     expected = {}
                     for i, (before, after) in enumerate(samples):
-                        for x, y in ((7, 7 + i), (7 + i, 7)):
-                            if name == "size_bdiag.svg":
-                                x = 31 - x
-                            for point in ((x, y), (31 - x, 31 - y)):
-                                image.putpixel(point, (before, before, before, 255))
-                                expected[point] = after
+                        for dx, dy in ((0, i), (i, 0)):
+                            if name in build.POISE_CORNERS:
+                                x = 19 + dx if "left" in name else 12 - dx
+                                y = 19 + dy if "top" in name else 12 - dy
+                                expected[x, y] = after
+                            else:
+                                x = 7 + dx if name == "size_fdiag.svg" else 24 - dx
+                                y = 7 + dy
+                                expected[x, y] = expected[31 - x, 31 - y] = after
+                            image.putpixel((x, y), (before, before, before, 255))
+                            if name not in build.POISE_CORNERS:
+                                image.putpixel((31 - x, 31 - y), (before, before, before, 255))
                     original = image.copy()
                     build._strengthen_diagonal_tips(image, name, dark)
                     self.assertEqual(image.getchannel("A").tobytes(), original.getchannel("A").tobytes())

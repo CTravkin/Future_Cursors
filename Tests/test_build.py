@@ -82,18 +82,32 @@ class DistributionTests(unittest.TestCase):
             base, overrides = build.edition_artwork(theme, edition)
             cursors = build.edition_theme(theme, edition)["cursors"]
             for roles, (x, y) in groups:
+                edge = edition == "poise" and roles[0] != "up-arrow"
+                if edge:
+                    x = y = 16
                 for quarter, role in enumerate(roles):
                     with self.subTest(edition=edition, role=role):
                         name = role + ".svg"
                         root = ET.parse(overrides.get(name, base / name))
                         group = root.find("./*[@id='geometry']")
                         self.assertTrue(group.get("transform").startswith(f"rotate({90 * quarter} 16 16)"))
-                        self.assertEqual(len(group.findall("{*}circle")), 0 if edition == "legacy" else 2)
+                        self.assertEqual(len(group.findall("{*}circle")), 0 if edition == "legacy" or edge else 2)
                         self.assertEqual(cursors[role]["hotspot_32"], [x, y])
                         if quarter == 0:
                             reference = list(map(ET.tostring, group))
                         self.assertEqual(list(map(ET.tostring, group)), reference)
                         x, y = 32 - y, x
+
+    def test_poise_distinguishes_edge_and_axis_aliases(self):
+        theme = build.load_theme()
+        aliases = build.edition_theme(theme, "poise")["aliases"]
+        for direction, edge in (("n", "top"), ("s", "bottom"), ("w", "left"), ("e", "right")):
+            axis = "ns" if direction in "ns" else "ew"
+            self.assertEqual(aliases[f"{direction}-resize"], f"{edge}_side")
+            self.assertEqual(aliases[f"{axis}-resize"], "size_ver" if axis == "ns" else "size_hor")
+            for edition in ("legacy", "original"):
+                original = build.edition_theme(theme, edition)["aliases"]
+                self.assertEqual(original[f"{direction}-resize"], aliases[f"{axis}-resize"])
 
     def test_legacy_resize_arrows_have_comparable_contrast_in_both_orientations(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))

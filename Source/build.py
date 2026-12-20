@@ -35,7 +35,19 @@ POISE_LOGOS = {"wayland-cursor.svg", "x-cursor.svg"}
 RESIZE_TURNS = {"size_ver.svg": "size_hor.svg", "row-resize.svg": "col-resize.svg",
                 "size_bdiag.svg": "size_fdiag.svg"}
 POISE_RESIZE = set(RESIZE_TURNS) | set(RESIZE_TURNS.values())
-POISE_TURNS = {**RESIZE_TURNS, "vertical-text.svg": "text.svg"}
+POISE_SIDES = ("right_side.svg", "top_side.svg", "left_side.svg", "bottom_side.svg")
+POISE_CORNERS = ("top_right_corner.svg", "top_left_corner.svg", "bottom_left_corner.svg", "bottom_right_corner.svg")
+POISE_EDGES = set(POISE_SIDES + POISE_CORNERS)
+QUARTER_TURNS = (Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_270)
+POISE_TURNS = {
+    target: (source, Image.Transpose.ROTATE_90)
+    for target, source in {**RESIZE_TURNS, "vertical-text.svg": "text.svg"}.items()
+}
+POISE_TURNS.update({
+    target: (family[0], turn)
+    for family in (POISE_SIDES, POISE_CORNERS)
+    for target, turn in zip(family[1:], QUARTER_TURNS, strict=True)
+})
 PROGRESS_ARROW = "progress-arrow.svg"
 STYLE_PAINT = re.compile(r"((?:^|;\s*)(?:fill|stroke)\s*:\s*)(#[\da-fA-F]{3,6})\b")
 
@@ -87,6 +99,8 @@ def edition_artwork(theme, edition):
 
 def edition_theme(theme, edition, *, platform=None):
     settings = theme["editions"][edition]
+    if aliases := settings.get("aliases"):
+        theme = {**theme, "aliases": {**theme["aliases"], **aliases}}
     if windows := settings.get("windows"):
         theme = {**theme, "windows": {**theme["windows"], **windows}}
     hotspots = {
@@ -273,9 +287,15 @@ def _strengthen_diagonal_tips(image, name, dark):
         edge, face = face, edge
     # Square the face coverage at the apex and its two neighbors. Taper the
     # correction at the next pixel on each flank to meet the unmodified edge.
-    for x, y, power in ((7, 7, 2), (7, 8, 2), (8, 7, 2), (7, 9, 1.12), (9, 7, 1.12)):
-        if name == "size_bdiag.svg":
+    # The single head points towards the contact point, the paired heads away.
+    single = name in POISE_CORNERS
+    start = 19 if single else 7
+    for dx, dy, power in ((0, 0, 2), (0, 1, 2), (1, 0, 2), (0, 2, 1.12), (2, 0, 1.12)):
+        x, y = start + dx, start + dy
+        if name == "size_bdiag.svg" or "_right_corner" in name:
             x = 31 - x
+        if name.startswith("bottom_"):
+            y = 31 - y
         red, _, _, alpha = image.getpixel((x, y))
         coverage = (red - edge[0]) / (face[0] - edge[0])
         if alpha != 255 or not 0 < coverage < 1:
@@ -283,7 +303,28 @@ def _strengthen_diagonal_tips(image, name, dark):
         blend = coverage ** power
         rgb = tuple(round(a + (b - a) * blend) for a, b in zip(edge, face))
         image.putpixel((x, y), (*rgb, alpha))
-        image.putpixel((31 - x, 31 - y), (*rgb, alpha))
+        if not single:
+            image.putpixel((31 - x, 31 - y), (*rgb, alpha))
+
+
+def _align_edge(image, name):
+    # The stroke crosses the hotspot. Reflect only across the direction of travel.
+    size = image.width
+    if name.endswith("_side.svg"):
+        if name in ("right_side.svg", "left_side.svg"):
+            half = image.crop((0, 0, size, size // 2))
+            image.paste(half.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, size - size // 2))
+        else:
+            half = image.crop((0, 0, size // 2, size))
+            image.paste(half.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - size // 2, 0))
+    else:
+        last = size - 1
+        mask = Image.new("1", image.size)
+        ImageDraw.Draw(mask).polygon(((0, 0), (last, 0), (0, last)), 1)
+        if name in ("top_right_corner.svg", "bottom_left_corner.svg"):
+            image.paste(image.transpose(Image.Transpose.TRANSVERSE), mask=mask)
+        else:
+            image.paste(image.transpose(Image.Transpose.TRANSPOSE), mask=mask.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
 
 
 def _align_resize(image, name):
@@ -401,7 +442,7 @@ class InkscapeFrames:
         detail = set()
         if outline is not None:
             detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
-                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_RESIZE}
+                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_RESIZE, *POISE_EDGES}
             overlays = {name for name in plan if name.startswith("progress-") or name in
                         {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
             if overlays:
@@ -420,9 +461,9 @@ class InkscapeFrames:
             if outline is not None:
                 svg = outline.apply(svg)
             target.write_bytes(svg.encode("utf-8"))
-            # Ship both SVGs with KDE, but rotate the aligned pixels at shared sizes.
+            # Ship each SVG with KDE, but rotate the aligned pixels at shared sizes.
             if outline is not None and filename in POISE_TURNS:
-                original = POISE_TURNS[filename]
+                original, _ = POISE_TURNS[filename]
                 shared = set(sizes).intersection(plan.get(original, ()))
                 for size in shared:
                     rotated[filename, size] = working / f"{source_id}-{size}.png"
@@ -504,8 +545,8 @@ class InkscapeFrames:
                         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
                     if name in POISE_RESIZE:
                         _align_resize(image, name)
-                        if size == 32 and outline.width == .875 and name in ("size_fdiag.svg", "size_bdiag.svg"):
-                            _strengthen_diagonal_tips(image, name, bool(variant and variant.get("dark")))
+                    elif name in POISE_EDGES:
+                        _align_edge(image, name)
                     elif name in POISE_LOGOS:
                         # Both discs are symmetric. Only the X also has half-turn symmetry.
                         alpha = image.getchannel("A")
@@ -519,10 +560,13 @@ class InkscapeFrames:
                         half = size // 2
                         left = image.crop((0, 0, half, size))
                         image.paste(left.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (size - half, 0))
+                    if size == 32 and outline.width == .875 and name in ("size_fdiag.svg", "size_bdiag.svg", *POISE_CORNERS):
+                        _strengthen_diagonal_tips(image, name, bool(variant and variant.get("dark")))
                     image.save(path)
             for (name, size), path in rotated.items():
-                image = self(Path(POISE_TURNS[name]), size)
-                image.transpose(Image.Transpose.ROTATE_90).save(path)
+                original, turn = POISE_TURNS[name]
+                image = self(Path(original), size)
+                image.transpose(turn).save(path)
             self.outputs.update(rotated)
             for name in overlays:
                 for size in plan[name]:
