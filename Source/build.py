@@ -20,7 +20,7 @@ from PIL import Image, ImageChops, ImageDraw
 from Source.loader_colors import LOADER_GRAYS, loader_ramp
 from Source.Platforms import linux, macos, windows
 from Source.Poise.loader import animation_sources, animation_theme
-from Source.Poise.outline import PoiseOutline
+from Source.Poise.outline import CELL_CENTER, PoiseOutline
 
 
 ET.register_namespace("", "http://www.w3.org/2000/svg")
@@ -233,9 +233,25 @@ class _Magnifier(NamedTuple):
     radius: float
 
 
-def _lens_position(center, size):
-    # The lens, including its sign, follows the pixel containing the authored center.
+def _pixel_center(center, size):
+    # Return the center of the containing pixel in 32 px artwork coordinates.
     return (math.floor(center * size / 32) + .5) * 32 / size
+
+
+def _cell_render_sources(target, sizes):
+    # Move the whole cross before sampling, including the asymmetric clipped
+    # accent. The original SVG and its fractional KDE hotspot stay together.
+    tree = ET.parse(target)
+    sources = {}
+    for size in sorted(sizes):
+        offset = CELL_CENTER - _pixel_center(CELL_CENTER, size)
+        source = target
+        if offset:
+            source = target.with_stem(f"{target.stem}-raster-{size}")
+            tree.getroot().set("viewBox", f"{offset} {offset} 32 32")
+            tree.write(source, encoding="utf-8")
+        sources.setdefault(source, []).append(size)
+    return sources
 
 
 def _magnifier_render_sources(target, sizes):
@@ -254,7 +270,7 @@ def _magnifier_render_sources(target, sizes):
                           *(float(accent.get(k)) for k in ("cx", "cy", "r")))
     placements = {}
     for size in sorted(sizes):
-        placements.setdefault(_lens_position(x, size), []).append(size)
+        placements.setdefault(_pixel_center(x, size), []).append(size)
     sources = {}
     bodies = {}
     for offset, group_sizes in placements.items():
@@ -374,7 +390,7 @@ def _align_magnifier(path, body, size, geometry, plus):
         # Average coverage in premultiplied alpha. Rendering directly at 1x
         # blends the face into the accent twice along the shared clip edge.
         image = source.convert("RGBA").resize((size, size), Image.Resampling.BOX)
-    c = _lens_position(geometry.center, size) * size / 32
+    c = _pixel_center(geometry.center, size) * size / 32
     r = 4.1 * size / 32
     mask = Image.new("1", image.size)
     draw = ImageDraw.Draw(mask)
@@ -501,6 +517,8 @@ class InkscapeFrames:
                 layer = working / f"{source_id}-overlay.svg"
                 overlay.write(layer, encoding="utf-8")
                 render_sources = {layer: sorted(sizes)}
+            elif outline is not None and filename == "cell.svg":
+                render_sources = _cell_render_sources(target, sizes)
             elif outline is not None and filename in ("zoom-in.svg", "zoom-out.svg"):
                 render_sources, plain, magnifiers[filename] = _magnifier_render_sources(target, sizes)
                 render_sources.update(plain)

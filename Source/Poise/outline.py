@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 SVG = "{http://www.w3.org/2000/svg}"
 OUTLINE = "data-poise-outline"
 FACE_WIDTH = "data-poise-face-width"
+CELL_CENTER = 15.5
 AUTHORING_ATTRIBUTES = re.compile(r'''\s+data-poise-(?:outline|face-width)=(?:"[^"]*"|'[^']*')''')
 
 
@@ -69,7 +70,7 @@ def resize_path(inset):
 
 def cell_path(inset):
     """Rotate one arm and its inside corner about the center of pixel (15, 15)."""
-    center, half = 15.5, 2.5
+    center, half = CELL_CENTER, 2.5
     cap, corner, join = 4, 1.25, 0.3125
     # A parallel offset preserves both arc centers and their common tangent.
     dx = half - corner

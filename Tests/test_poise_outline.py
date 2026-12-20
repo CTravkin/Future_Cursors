@@ -383,13 +383,22 @@ class PoiseOutlineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             render = build.InkscapeFrames(inkscape, base, Path(directory) / "cell",
                                           {"cell.svg": sizes}, outline=PoiseOutline(.875))
+            vector = ET.parse(render.svg_sources["cell.svg"])
+            self.assertEqual(vector.getroot().get("viewBox"), "0 0 32 32")
             for n in sizes:
                 with self.subTest(size=n):
                     image = render(base / "cell.svg", n)
                     alpha = image.getchannel("A")
-                    mirror = alpha.transpose(Image.Transpose.TRANSPOSE)
-                    self.assertLessEqual(ImageChops.difference(alpha, mirror).getextrema()[1], 2)
                     center = int(15.5 * n / 32)
+                    self.assertEqual(cursor_hotspots(theme, "cell", [n]), [(center, center)])
+                    left, top, right, bottom = alpha.getbbox()
+                    self.assertEqual(left + right, 2 * center + 1)
+                    self.assertEqual(top + bottom, 2 * center + 1)
+                    # Only the silhouette is symmetric. The accent follows the lower right arm.
+                    tile = alpha.crop((left, top, right, bottom))
+                    for op in (Image.Transpose.TRANSPOSE, Image.Transpose.FLIP_LEFT_RIGHT,
+                               Image.Transpose.FLIP_TOP_BOTTOM):
+                        self.assertLessEqual(ImageChops.difference(tile, tile.transpose(op)).getextrema()[1], 2)
                     self.assertEqual(image.getpixel((center, center)), (248, 247, 244, 255))
                     if n == 32:
                         self.assertEqual(alpha.getbbox(), (9, 9, 22, 22))
