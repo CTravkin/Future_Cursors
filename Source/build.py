@@ -1,4 +1,4 @@
-"""Build the Future cursor editions for Windows, Linux, and macOS."""
+"""Build cursor themes for Windows, Linux, and macOS."""
 
 import argparse
 import gzip
@@ -81,7 +81,6 @@ def edition_variants(theme, edition):
     prefix = settings["name"]
     attribution = {"author": settings["author"]} if "author" in settings else {}
     if edition == "poise":
-        # Keep the existing Mousecape identifiers for the two Amber schemes.
         return [
             {
                 **attribution,
@@ -129,7 +128,7 @@ def edition_theme(theme, edition, *, platform=None):
         for identifier, (pair, direction) in macos.get("single", {}).items():
             roles[identifier] = pair
             directions[identifier] = direction
-        theme = {**theme, "macos": {**theme["macos"], "roles": roles, "directions": directions}}
+        theme = {**theme, "macos": {**theme["macos"], **macos, "roles": roles, "directions": directions}}
     hotspots = {
         **theme.get("hotspots_32", {}),
         **settings.get("hotspots_32", {}),
@@ -715,40 +714,33 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(prefix=".future-", dir=output) as directory:
+    with tempfile.TemporaryDirectory(prefix=".cursors-", dir=output) as directory:
         working = Path(directory)
         for edition, names in packages.items():
             settings = theme["editions"][edition]
             edition_name = settings["name"]
-            identity = f"Future Cursors {version_label}"
-            authorship = f"{edition_name}\n\nFork by Constantine Travkin.\n"
-            upstream_credit = "Future cursors by yeyushengfan258"
             outline = None
             if edition == "poise":
-                identity = f"Poise Cursor {version_label}"
-                authorship = f"\nPoise redesign by {settings['author']}.\n"
-                upstream_credit = "Derived from Future Cursors by yeyushengfan258"
+                notice = ARTWORK / settings["artwork_base"] / "NOTICE"
+                credits = f"Poise Cursor {version_label}\n\nBy {settings['author']}.\n"
                 width = settings["outline_width"] if poise_outline_width is None else poise_outline_width
                 outline = PoiseOutline(width)
+            else:
+                notice = ROOT / "NOTICE"
+                credits = (
+                    f"Future Cursors {version_label}\n"
+                    "Build source: https://github.com/CTravkin/Future_Cursors\n"
+                    f"{edition_name}\n\nFork by Constantine Travkin.\n"
+                    "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
+                    "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
+                )
             stages = {platform: working / edition / platform / edition_name for platform in platforms}
             aliases = {platform: {} for platform in platforms}
-            for platform, stage in stages.items():
+            for stage in stages.values():
                 stage.mkdir(parents=True)
-                for name in ("LICENSE", "NOTICE"):
-                    shutil.copyfile(ROOT / name, stage / name)
-                if edition == "poise" and platform == "Windows":
-                    license_path = ARTWORK / settings["artwork_base"] / "Fluent-MIT.txt"
-                    shutil.copyfile(license_path, stage / license_path.name)
-                (stage / "Credits.txt").write_text(
-                    f"{identity}\n"
-                    "Build source: https://github.com/CTravkin/Future_Cursors\n"
-                    f"{authorship}"
-                    f"{upstream_credit}, based on Capitaine Cursors by Keefer Rourke.\n"
-                    "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
-                    + (f"Poise outline width: {outline.width:g} px on the 32 px canvas\n"
-                       if outline is not None and outline.width != 1 else ""),
-                    encoding="utf-8",
-                )
+                shutil.copyfile(ROOT / "LICENSE", stage / "LICENSE")
+                shutil.copyfile(notice, stage / "NOTICE")
+                (stage / "Credits.txt").write_text(credits, encoding="utf-8")
 
             for variant in edition_variants(theme, edition):
                 print(f"{edition_name}: rendering {variant['name']}", flush=True)

@@ -87,6 +87,7 @@ def build_variant(
         )
         for source, direction in dict.fromkeys(roles.values())
     }
+    prefix = macos.get("identifier_prefix", "com.github.ctravkin.future-cursors")
     cape = {
         "Author": variant.get("author", "yeyushengfan258"),
         "CapeName": variant["name"],
@@ -94,7 +95,7 @@ def build_variant(
         "Cloud": False,
         "Cursors": {identifier: definitions[key] for identifier, key in roles.items()},
         "HiDPI": True,
-        "Identifier": f"com.github.ctravkin.future-cursors.{variant['id']}",
+        "Identifier": f"{prefix}.{variant['id']}",
         "MinimumVersion": 2.0,
         "Version": 2.0,
     }

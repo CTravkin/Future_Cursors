@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-Poise is a cursor theme for Linux, Windows, and macOS, derived from [yeyushengfan258's Future Cursors](https://github.com/yeyushengfan258/Future-cursors).
+Poise is a cursor theme for Linux, Windows, and macOS. See [NOTICE](Source/Artwork/Poise/NOTICE) for design credits and licenses.
 
 <details open>
 <summary><strong>Poise</strong></summary>
@@ -90,6 +90,8 @@ Each theme includes scalable SVG cursors for Plasma 6.2 or later on Wayland and 
 
 1. Extract `Poise_Windows_X.Y.Z.zip`, `Future_Original_Windows_X.Y.Z.zip`, or `Future_Legacy_Windows_X.Y.Z.zip`.
 2. Open the folder for the theme you want and run `install.cmd`. The script installs and applies the theme for your Windows account using standard user permissions.
+
+Poise stores its cursor files in `%LOCALAPPDATA%\Poise`.
 
 If installation fails, the script restores the previous registration, active scheme, and any cursor files it changed.
 

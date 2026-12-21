@@ -571,6 +571,8 @@ class DistributionTests(unittest.TestCase):
                     adapter.build_variant(configuration, variant, artwork, Path(workspace), render)
                     cape = plistlib.loads((Path(workspace) / f"{variant['name']}.cape").read_bytes())
                     self.assertEqual(cape["Author"], author)
+                    if edition == "poise":
+                        self.assertEqual(cape["Identifier"], "com.github.ctravkin.poise.crimson")
 
 
 if __name__ == '__main__':

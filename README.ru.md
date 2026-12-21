@@ -2,7 +2,7 @@
 
 [English](README.md) · **Русский**
 
-Poise — набор тем курсоров для Linux, Windows и macOS, созданный на основе [Future Cursors от yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
+Poise — набор тем курсоров для Linux, Windows и macOS. Источники вдохновения и лицензии указаны в [NOTICE](Source/Artwork/Poise/NOTICE).
 
 <details open>
 <summary><strong>Poise</strong></summary>
@@ -90,6 +90,8 @@ Poise — набор тем курсоров для Linux, Windows и macOS, с�
 
 1. Распакуйте `Poise_Windows_X.Y.Z.zip`, `Future_Original_Windows_X.Y.Z.zip` или `Future_Legacy_Windows_X.Y.Z.zip`.
 2. Откройте папку нужной темы и запустите `install.cmd`. Скрипт установит и сразу применит тему для текущей учетной записи с обычными правами пользователя.
+
+Файлы курсоров Poise хранятся в `%LOCALAPPDATA%\Poise`.
 
 При ошибке установки скрипт восстанавливает прежнюю регистрацию, активную схему и затронутые файлы курсоров.
 

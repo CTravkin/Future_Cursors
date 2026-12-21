@@ -1,19 +1,19 @@
 @echo off
 setlocal DisableDelayedExpansion
-set "FUTURE_CURSOR_SCRIPT=%~f0"
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$text = [IO.File]::ReadAllText($env:FUTURE_CURSOR_SCRIPT); & ([scriptblock]::Create(($text -split '(?m)^# PowerShell\r?$', 2)[1]))"
+set "CURSOR_SETUP_SCRIPT=%~f0"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "$text = [IO.File]::ReadAllText($env:CURSOR_SETUP_SCRIPT); & ([scriptblock]::Create(($text -split '(?m)^# PowerShell\r?$', 2)[1]))"
 exit /b %ERRORLEVEL%
 # PowerShell
 $ErrorActionPreference = 'Stop'
 
 function Reload-Cursors([bool]$applySelection = $false) {
-    if (-not ('FutureCursorSettings' -as [type])) {
+    if (-not ('CursorThemeSettings' -as [type])) {
         Add-Type @'
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-public static class FutureCursorSettings {
+public static class CursorThemeSettings {
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
     public static extern bool Reload(uint action, uint parameter, IntPtr data, uint flags);
 
@@ -48,7 +48,7 @@ public static class FutureCursorSettings {
 '@
     }
     # SPI_SETCURSORS with SPIF_SENDCHANGE.
-    if (-not [FutureCursorSettings]::Reload(0x57, 0, [IntPtr]::Zero, 2)) {
+    if (-not [CursorThemeSettings]::Reload(0x57, 0, [IntPtr]::Zero, 2)) {
         throw [ComponentModel.Win32Exception]::new(
             [Runtime.InteropServices.Marshal]::GetLastWin32Error())
     }
@@ -59,8 +59,8 @@ public static class FutureCursorSettings {
             $size = [int]$settings.GetValue('CursorBaseSize', 0)
             $pin = [string]$settings.GetValue('Pin')
             $person = [string]$settings.GetValue('Person')
-            if ([IO.File]::Exists($pin)) { [FutureCursorSettings]::ApplySelection($pin, 32671, $size) }
-            if ([IO.File]::Exists($person)) { [FutureCursorSettings]::ApplySelection($person, 32672, $size) }
+            if ([IO.File]::Exists($pin)) { [CursorThemeSettings]::ApplySelection($pin, 32671, $size) }
+            if ([IO.File]::Exists($person)) { [CursorThemeSettings]::ApplySelection($person, 32672, $size) }
         } finally { $settings.Dispose() }
     }
 }
@@ -210,7 +210,7 @@ function Install-CursorTheme(
         $settings = $registry.OpenSubKey($key, $true)
         if (-not $settings) { throw 'The active cursor settings are unavailable.' }
         Update-CursorFiles 'install' $source $directory $files $rollback
-        $stamp = [IO.Path]::Combine($directory, '.future-cursors-install')
+        $stamp = [IO.Path]::Combine($directory, '@INSTALL_STAMP@')
         if ($reusesName -and -not [IO.File]::Exists($stamp)) {
             $stream = [IO.File]::Open($stamp, 'CreateNew')
             $rollback.NewFiles.Add($stamp)
@@ -299,8 +299,8 @@ function Invoke-CursorSetup(
     if (-not [IO.Path]::IsPathRooted($localAppData)) {
         throw 'The current user profile folder is unavailable.'
     }
-    $directory = [IO.Path]::Combine($localAppData, 'Future Cursors', $scheme)
-    $stampName = '.future-cursors-install'
+    $directory = [IO.Path]::Combine($localAppData, '@INSTALL_FOLDER@', $scheme)
+    $stampName = '@INSTALL_STAMP@'
     $stamp = [IO.Path]::Combine($directory, $stampName)
     $key = 'Control Panel\Cursors'
     if ($action -eq 'install') {
@@ -309,7 +309,7 @@ function Invoke-CursorSetup(
     }
 
     Assert-CursorDirectory $directory
-    # Future Dark previously used this same name for the white pointer.
+    # A reused display name alone does not prove ownership.
     $directories = @($directory)
     if ($reusesName) {
         if (-not [IO.File]::Exists($stamp)) { return }
@@ -348,12 +348,12 @@ try {
     $files = @FILES@
     $reusesName = @REUSES_NAME@
     $applySelection = @APPLY_SELECTION@
-    $source = [IO.Path]::GetDirectoryName($env:FUTURE_CURSOR_SCRIPT)
+    $source = [IO.Path]::GetDirectoryName($env:CURSOR_SETUP_SCRIPT)
     $localAppData = [Environment]::GetFolderPath('LocalApplicationData')
     $windows = [Environment]::GetFolderPath('Windows')
     $registry = [Microsoft.Win32.Registry]::CurrentUser
     $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-    $mutex = [Threading.Mutex]::new($false, "Global\FutureCursorsSetup-$sid")
+    $mutex = [Threading.Mutex]::new($false, "Global\CursorThemeSetup-$sid")
     $locked = $false
     try {
         try {

@@ -195,8 +195,17 @@ class WindowsBuildTests(unittest.TestCase):
 
         build_variant(theme, variant, artwork, self.destination, render)
         scheme = self.destination / variant["name"]
-        arrow_path = scheme / "future_arrow.cur"
-        working_path = scheme / "future_working.ani"
+        for action in ("install", "uninstall"):
+            script = (scheme / f"{action}.cmd").read_text(encoding="ascii")
+            self.assertNotIn("future", script.lower())
+            self.assertIn("Combine($localAppData, 'Poise', $scheme)", script)
+            for role in ROLE_ORDER:
+                suffix = "ani" if role in ("working", "busy") else "cur"
+                filename = f"poise_{role}.{suffix}"
+                self.assertTrue((scheme / filename).is_file())
+                self.assertIn(f"'{filename}'", script)
+        arrow_path = scheme / "poise_arrow.cur"
+        working_path = scheme / "poise_working.ani"
         arrow = read_cur(arrow_path.read_bytes())
         self.assertIn((256, 256), arrow)
         self.assertEqual(arrow[(256, 256)][0], (32, 32))
@@ -218,7 +227,7 @@ class WindowsBuildTests(unittest.TestCase):
                     self.assertEqual(load_native_cursor(working_path, size), (False, hotspot))
                     self.assertEqual(load_native_cursor(arrow_path, size), (False, hotspot))
 
-        [(_, busy_riff)] = list(read_chunks((scheme / "future_busy.ani").read_bytes()))
+        [(_, busy_riff)] = list(read_chunks((scheme / "poise_busy.ani").read_bytes()))
         busy_list = dict(read_chunks(busy_riff[4:]))[b"LIST"]
         _, busy_first_frame = next(read_chunks(busy_list[4:]))
         self.assertEqual(set(read_cur(busy_first_frame)), {(size, size) for size in (32, 48, 64, 72, 80, 96, 120, 128, 144)})

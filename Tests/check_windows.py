@@ -52,8 +52,9 @@ def load_native_cursor(path, size):
 
 def check_scheme(directory: Path, theme: dict | None = None) -> None:
     scheme = directory.name
+    prefix = "poise" if scheme.startswith("Poise ") else "future"
     names = [
-        f"future_{role}.{'ani' if role in ('working', 'busy') else 'cur'}"
+        f"{prefix}_{role}.{'ani' if role in ('working', 'busy') else 'cur'}"
         for role in ROLE_ORDER
     ]
     expected = set(names) | {"install.cmd", "uninstall.cmd"}

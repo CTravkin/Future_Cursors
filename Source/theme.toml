@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.24.0"
-build = 88
+version = "1.24.1"
+build = 89
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -75,6 +75,10 @@ outline_width = 0.875
 # Select the pixel containing the contact point, cross center or lens center.
 pixel_center_roles = ["cell", "color-picker", "draft", "pencil", "zoom-in", "zoom-out"]
 
+[editions.poise.windows]
+file_prefix = "poise"
+install_folder = "Poise"
+
 [editions.poise.windows.additional_animation_sizes]
 # These frames keep the Arrow hotspot at the intermediate Windows sizes too.
 progress = [160, 192, 200, 256]
@@ -123,6 +127,9 @@ sb_left_arrow = ["size_hor", "w"]
 sb_right_arrow = ["size_hor", "e"]
 sb_up_arrow = ["size_ver", "n"]
 sb_down_arrow = ["size_ver", "s"]
+
+[editions.poise.macos]
+identifier_prefix = "com.github.ctravkin"
 
 [editions.poise.macos.roles]
 "com.apple.cursor.39" = "fleur" # CoreCursor WindowMove
