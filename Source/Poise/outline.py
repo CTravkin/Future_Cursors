@@ -70,6 +70,23 @@ def resize_path(inset, *, upright=False):
     ))
 
 
+def crosshair_accent_path(inset):
+    """Keep the part of the J disc inside the face, above the inset notch arc."""
+    corner, notch, radius = 1.7, 4.75, 2.5
+    cosine = math.sqrt(3) / 2
+    center = corner + 2 * (corner + notch) * cosine
+    # The disc passes through both outer joins at x = ±notch/2.
+    distance = notch * cosine + math.sqrt(radius**2 - (notch / 2)**2)
+    q = notch + inset
+    # Common chord of the disc and the inset notch circle.
+    offset = (distance**2 + radius**2 - q**2) / (2 * distance)
+    x = _svg_number(math.sqrt(radius**2 - offset**2))
+    y = _svg_number(center - distance + offset)
+    r = _svg_number(q)
+    return (f"M -{x} {y} A {radius} {radius} 0 {int(offset > 0)} 1 {x} {y} "
+            f"A {r} {r} 0 0 0 -{x} {y} Z")
+
+
 def cell_path(inset):
     """Rotate one arm and its inside corner about the center of pixel (15, 15)."""
     center, half = CELL_CENTER, 2.5
@@ -229,6 +246,8 @@ class PoiseOutline:
                     element.set("d", arrow_path(self.width))
                 elif mode in ("resize", "upright"):
                     element.set("d", resize_path(self.width, upright=mode == "upright"))
+                elif mode == "crosshair-accent":
+                    element.set("d", crosshair_accent_path(self.width))
                 elif mode == "scroll":
                     # Inset both strokes and the hub from the fixed outer silhouette.
                     element.find(f"{SVG}path").set("stroke-width", _svg_number(4 - 2 * self.width))

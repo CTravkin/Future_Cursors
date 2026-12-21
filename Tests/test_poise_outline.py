@@ -14,7 +14,7 @@ from PIL import Image, ImageChops
 
 from Source import build
 from Source.Platforms.windows import cursor_hotspots, cursor_sizes
-from Source.Poise.outline import PoiseOutline, arrow_path, cell_path, resize_path
+from Source.Poise.outline import PoiseOutline, arrow_path, cell_path, crosshair_accent_path, resize_path
 
 
 SVG = "{http://www.w3.org/2000/svg}"
@@ -162,13 +162,38 @@ class PoiseOutlineTests(unittest.TestCase):
                 root = ET.fromstring(PoiseOutline(width).apply(source))
                 group = root.find(f"{SVG}g")
                 self.assertEqual(group.get("transform"), "translate(16 16)")
-                self.assertEqual(len(group), 8)
-                for layer, inset in (("outline", 0), ("face", width)):
-                    self.assertEqual(root.find(f".//*[@id='{layer}']").get("d"), resize_path(inset))
+                self.assertEqual(len(group), 12)
+                for layer, path in (("outline", resize_path(0)), ("face", resize_path(width)),
+                                    ("accent", crosshair_accent_path(width))):
+                    self.assertEqual(root.find(f".//*[@id='{layer}']").get("d"), path)
                     heads = [e for e in group.findall(f"{SVG}use")
                              if e.get("{http://www.w3.org/1999/xlink}href") == "#" + layer]
                     self.assertEqual([e.get("transform") for e in heads],
                                      [f"rotate({a}) translate(0 3.5)" for a in range(0, 360, 90)])
+
+    def test_crosshair_accent_uses_the_upright_disc_inside_the_face(self):
+        base = build.ARTWORK / "Poise"
+        disc = ET.parse(base / "center_ptr.svg").find(".//*[@id='accent']")
+        radius = float(disc.get("r"))
+        # The 60° T2 head has a shorter tip than the 45° upright pointer.
+        shortening = 3.225 * (1 / math.tan(math.pi / 8) - math.sqrt(3))
+        cy = float(disc.get("cy")) - shortening
+        source = (base / "crosshair.svg").read_text(encoding="utf-8")
+        for width in (.5, .875, 1):
+            with self.subTest(width=width):
+                svg = ET.fromstring(PoiseOutline(width).apply(source))
+                accent = svg.find(".//*[@id='accent']")
+                self.assertEqual(accent.get("fill"), "#ffb900")
+                self.assertIsNone(accent.get("stroke"))
+                path = accent.get("d").split()
+                x, y = map(float, path[9:11])
+                self.assertAlmostEqual(math.hypot(x, y - cy), radius, places=9)
+                self.assertAlmostEqual(math.hypot(x, y - (1.7 + 6.45 * math.sqrt(3))),
+                                       4.75 + width, places=9)
+                self.assertEqual(path[4:9], ["2.5", "2.5", "0", str(int(y > cy)), "1"])
+                self.assertEqual(path[12:17], [str(4.75 + width)] * 2 + ["0", "0", "0"])
+                self.assertEqual(path[1:3], path[17:19])
+                self.assertEqual(float(path[1]), -x)
 
     def test_crosshair_hotspot_pixel_at_all_export_sizes(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
@@ -200,6 +225,9 @@ class PoiseOutlineTests(unittest.TestCase):
                     tile = frame.crop((pad, pad, n, n))
                     for op in (Image.Transpose.ROTATE_90, Image.Transpose.FLIP_LEFT_RIGHT):
                         self.assertEqual(tile.tobytes(), tile.transpose(op).tobytes())
+                    # Each circular segment is inside the notch, with the outline still exposed.
+                    mid = center + round(9.75 * n / 32)
+                    self.assertEqual(frame.getpixel((center, mid)), (255, 185, 0, 255))
                     if n == 32:
                         self.assertIsNone(frame.getchannel("A").crop((13, 13, 20, 20)).getbbox())
                         self.assertGreaterEqual(frame.getpixel((16, 12))[3], 245)
@@ -884,6 +912,7 @@ class PoiseOutlineTests(unittest.TestCase):
                 self.assertEqual(svg.find(f"{SVG}g").get("transform"), "translate(16 16)")
                 self.assertEqual(svg.find(".//*[@id='outline']").get("d"), resize_path(0))
                 self.assertEqual(svg.find(".//*[@id='face']").get("d"), resize_path(width))
+                self.assertEqual(svg.find(".//*[@id='accent']").get("d"), crosshair_accent_path(width))
                 self.assertEqual(svg.find(".//*[@id='face']").get("fill"), "#f8f7f4")
 
             for role in ("zoom-in", "zoom-out"):
