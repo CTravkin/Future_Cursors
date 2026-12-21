@@ -19,6 +19,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 from Source.loader_colors import LOADER_GRAYS, loader_ramp
 from Source.Platforms import linux, macos, windows
+from Source.Poise.arrows import tip_cursor
 from Source.Poise.loader import animation_sources, animation_theme
 from Source.Poise.outline import CELL_CENTER, PoiseOutline
 
@@ -132,6 +133,9 @@ def edition_theme(theme, edition, *, platform=None):
             cursors[role]["pixel_center"] = True
     for role in settings.get("omit_cursors", ()):
         del cursors[role]
+    if platform == "Linux":
+        for role, (pair, direction) in settings.get("linux", {}).get("single", {}).items():
+            cursors[role] = tip_cursor(cursors[pair], direction, theme["pixel_sizes"])
     if platform in (None, "Windows") and (role_artwork := theme["windows"].get("role_artwork")):
         roles = theme["windows"]["roles"].copy()
         for role, frame in role_artwork.items():

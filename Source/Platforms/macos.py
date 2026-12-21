@@ -1,4 +1,3 @@
-import math
 import plistlib
 from collections.abc import Callable
 from io import BytesIO
@@ -6,25 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
-
-def _single_direction(frame: Image.Image, direction: str) -> Image.Image:
-    """Keep the marker and the available head on the original hotspot grid."""
-    dx, dy = {
-        "w": (-1, 0), "e": (1, 0), "n": (0, -1), "s": (0, 1),
-        "nw": (-1, -1), "ne": (1, -1), "sw": (-1, 1), "se": (1, 1),
-    }[direction]
-    size = frame.width
-    center = size // 2
-    # Bisect the gap from the 2.5 px dot radius to the head at 4 px.
-    # The narrower divider fits inside the same cut on the horizontal/vertical axis.
-    limit = -3.25 * size / 32 * math.hypot(dx, dy)
-    mask = Image.frombytes("L", frame.size, bytes(
-        255 if (x - center) * dx + (y - center) * dy < limit else 0
-        for y in range(size) for x in range(size)
-    ))
-    result = frame.copy()
-    result.paste((0, 0, 0, 0), mask=mask)
-    return result
+from Source.Poise.arrows import single_direction
 
 
 def _sprite(
@@ -39,7 +20,7 @@ def _sprite(
             frame = render(path, size)
             if frame.mode != "RGBA" or frame.size != (size, size):
                 raise ValueError(f"{path}: expected a {size}×{size} RGBA cursor frame")
-            strip.paste(_single_direction(frame, direction) if direction else frame, (0, index * size))
+            strip.paste(single_direction(frame, direction) if direction else frame, (0, index * size))
         strip.save(png, format="PNG")
         return png.getvalue()
 

@@ -3,17 +3,20 @@ import json
 import os
 import re
 import shutil
+import struct
 import tarfile
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from configparser import ConfigParser
 from pathlib import Path
 from unittest.mock import patch
 
 from PIL import Image
 
-from Source.build import build_distributions, edition_theme, load_theme, pack
+from Source.build import ARTWORK, InkscapeFrames, build_distributions, edition_theme, load_theme, pack
 from Source.Platforms.linux import build_variant
+from Source.Poise.outline import PoiseOutline
 
 
 UPSTREAM = Path(__file__).resolve().parents[1] / "Upstream"
@@ -109,6 +112,7 @@ class LinuxBuildTests(unittest.TestCase):
             "fd_double_arrow": "size_bdiag", "bd_double_arrow": "size_fdiag",
             "split_h": "col-resize", "split_v": "row-resize",
             "move": "dnd-move", "all-resize": "fleur", "forbidden": "not-allowed",
+            "sizing": "fleur",
             "dnd-none": "dnd-no-drop", "dnd-ask": "help",
         }.items():
             self.assertEqual(theme["aliases"][alias], target)
@@ -120,6 +124,49 @@ class LinuxBuildTests(unittest.TestCase):
                 seen.add(name)
                 name = theme["aliases"][name]
             self.assertIn(name, theme["cursors"])
+
+    def test_poise_scroll_arrows_keep_one_head_and_hit_its_tip(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for Poise scroll arrows")
+        theme = edition_theme(load_theme(), "poise", platform="Linux")
+        base = ARTWORK / "Poise"
+        plan = {name: PIXEL_SIZES for name in ("size_hor.svg", "size_ver.svg")}
+        render = InkscapeFrames(inkscape, base, self.staging / "frames", plan, outline=PoiseOutline(.875))
+        roles = {
+            "sb_left_arrow": ("size_hor", 0, (3.5, 16)),
+            "sb_right_arrow": ("size_hor", 1, (28.5, 16)),
+            "sb_up_arrow": ("size_ver", 0, (16, 3.5)),
+            "sb_down_arrow": ("size_ver", 1, (16, 28.5)),
+        }
+        subset = {**theme, "cursors": {k: theme["cursors"][k] for k in roles}, "aliases": {}}
+        build_variant(subset, {"name": "Poise"}, base, self.staging, render, svg_sources=render.svg_sources)
+        root = self.staging / "Poise"
+        for name, (pair, index, point) in roles.items():
+            folder = root / "cursors_scalable" / name
+            entry, = json.loads((folder / "metadata.json").read_text())
+            self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), point)
+            svg = ET.parse(folder / entry["filename"])
+            source = ET.parse(render.svg_sources[pair + ".svg"])
+            heads = source.find("./*[@id='pair']")
+            single = svg.find("./*[@id='pair']")
+            self.assertEqual(single.attrib, heads.attrib)
+            self.assertEqual([head.attrib for head in single], [heads[index].attrib])
+            self.assertEqual(svg.find("./*[@id='accent']").attrib, source.find("./*[@id='accent']").attrib)
+            data = (root / "cursors" / name).read_bytes()
+            for j, size in enumerate(PIXEL_SIZES):
+                with self.subTest(name=name, size=size):
+                    offset, = struct.unpack_from("<I", data, 24 + j * 12)
+                    width, height, x, y = struct.unpack_from("<4I", data, offset + 16)
+                    self.assertEqual((width, height), (size, size))
+                    alpha = data[offset + 39:offset + 36 + 4 * size * size:4]
+                    c = size // 2
+                    line = alpha[c * size:(c + 1) * size] if pair == "size_hor" else alpha[c::size]
+                    dense = [p for p, value in enumerate(line) if value >= 128]
+                    tip = dense[-1] if index else dense[0]
+                    self.assertEqual((x, y), (tip, c) if pair == "size_hor" else (c, tip))
+                    self.assertEqual(line[c], 255)
+                    self.assertEqual(line[2 * c - tip], 0)
 
     def test_package_exports_horizontal_and_vertical_resize_names(self):
         theme = load_theme()

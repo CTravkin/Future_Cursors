@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.22.1"
-build = 83
+version = "1.22.2"
+build = 84
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -99,6 +99,7 @@ person = "pointer-person.svg"
 "cross_reverse" = "crosshair"
 "diamond_cross" = "crosshair"
 "all-resize" = "fleur"
+"sizing" = "fleur"
 "forbidden" = "not-allowed"
 "dnd-none" = "dnd-no-drop"
 "dnd-ask" = "help"
@@ -115,6 +116,13 @@ person = "pointer-person.svg"
 "s-resize" = "bottom_side"
 "e-resize" = "right_side"
 "w-resize" = "left_side"
+
+# Reuse the single Mousecape heads with a tip hotspot on Linux.
+[editions.poise.linux.single]
+sb_left_arrow = ["size_hor", "w"]
+sb_right_arrow = ["size_hor", "e"]
+sb_up_arrow = ["size_ver", "n"]
+sb_down_arrow = ["size_ver", "s"]
 
 [editions.poise.macos.roles]
 "com.apple.cursor.39" = "fleur" # CoreCursor WindowMove

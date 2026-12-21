@@ -9,6 +9,8 @@ from struct import Struct
 
 from PIL.Image import Image
 
+from Source.Poise.arrows import single_direction, single_svg
+
 
 FILE_HEADER = Struct("<4s3I")
 TOC_ENTRY = Struct("<3I")
@@ -44,6 +46,8 @@ def _write_cursor(
                 delay = STATIC_DELAY
 
             image = render(artwork / frame, pixel_size)
+            if direction := cursor.get("direction"):
+                image = single_direction(image, direction)
             if image.size != (pixel_size, pixel_size):
                 raise ValueError(f"{frame} rendered to {image.size}, expected {pixel_size} px square")
 
@@ -89,7 +93,12 @@ def _write_scalable_cursors(destination: Path, theme: dict, svg_sources: Mapping
         animated = len(cursor["frames"]) > 1
         metadata = []
         for filename, delay in zip(cursor["frames"], cursor["delays"], strict=True):
-            shutil.copyfile(svg_sources[filename], directory / filename)
+            if direction := cursor.get("direction"):
+                source = svg_sources[filename]
+                filename = f"{role}.svg"
+                single_svg(source, directory / filename, direction)
+            else:
+                shutil.copyfile(svg_sources[filename], directory / filename)
             frame = {"filename": filename, "nominal_size": nominal_size, "hotspot_x": x, "hotspot_y": y}
             if animated:
                 frame["delay"] = delay
