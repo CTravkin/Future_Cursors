@@ -144,10 +144,11 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn("fill:" + ("#fefefe" if variant["dark"] else "#151515"), path.get("style"))
 
     def test_poise_badges_keep_white_symbols_on_the_palette_accent(self):
+        variants = build.edition_variants(build.load_theme(), "poise")
         for name, symbol in (("pointer-person", "badge"), ("pointer-pin", "location"),
                              ("wayland-cursor", "wayland"), ("x-cursor", "x")):
             source = (build.ARTWORK / "Poise" / f"{name}.svg").read_text(encoding="utf-8")
-            for variant in build.load_theme()["variants"]:
+            for variant in variants:
                 with self.subTest(name=name, accent=variant["accent"]):
                     svg = ET.fromstring(build.apply_palette(source, variant))
                     face = svg.find(".//*[@id='badge-face']")
@@ -176,16 +177,23 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(old["id"], f"legacy.{base['id']}")
             self.assertFalse(old.get("windows_reuses_name"))
 
-    def test_poise_preserves_the_original_accents_and_uses_its_own_shadowless_artwork(self):
+    def test_poise_pairs_use_their_own_spectral_palette_and_shadowless_artwork(self):
         theme = build.load_theme()
-        self.assertIn("poise", theme["editions"])
         variants = build.edition_variants(theme, "poise")
-        self.assertEqual(len(variants), 10)
-        for original, poise in zip(theme["variants"], variants, strict=True):
+        expected = [
+            ("Crimson", "#d90813"), ("Copper", "#dc6c25"), ("Amber", "#f09c00"),
+            ("Peridot", "#819548"), ("Emerald", "#009473"), ("Viridian", "#009499"),
+            ("Azure", "#0077cf"), ("Amethyst", "#6e5aae"), ("Slate", "#646673"),
+        ]
+        self.assertEqual(len(variants), 18)
+        for poise, (name, accent, dark) in zip(
+            variants, ((n, a, d) for n, a in expected for d in (False, True)), strict=True
+        ):
             with self.subTest(variant=poise["id"]):
-                self.assertEqual(poise["name"], original["name"].replace("Future", "Poise", 1))
-                self.assertEqual(poise["id"], f"poise.{original['id']}")
-                self.assertEqual(poise.get("accent"), original.get("accent"))
+                self.assertEqual(poise["name"], f"Poise {name}" + (" Dark" if dark else ""))
+                self.assertEqual(poise["id"], "poise." + ("black-" if dark else "") + name.lower())
+                self.assertEqual(poise["dark"], dark)
+                self.assertEqual(poise["accent"], accent)
                 self.assertFalse(poise.get("windows_reuses_name"))
                 self.assertEqual(build.edition_loader_ramp(theme, "poise", poise), {})
                 artwork, overrides = build.edition_artwork(theme, "poise")
@@ -361,7 +369,8 @@ class DistributionTests(unittest.TestCase):
                     self.assertIsNone(circle)
                     symbol = badge.find("./*[@id='prohibition']")
                     self.assertEqual(symbol.get("fill"), "none")
-                    self.assertEqual(symbol.get("stroke"), "#d90813")
+                    self.assertEqual(symbol.get("stroke"), "#e6322f")
+                    self.assertEqual(symbol.find("./*[@id='prohibition-ring']").get("data-fixed"), "true")
                     width = float(symbol.get("stroke-width"))
                     self.assertAlmostEqual(width, 2.25 * outer_diameter / 13)
                     ring, slash = symbol
@@ -447,13 +456,14 @@ class DistributionTests(unittest.TestCase):
     def test_poise_pirate_has_one_silhouette_across_palettes(self):
         theme = build.load_theme()
         reference = ET.parse(build.ARTWORK / "Poise" / "pirate.svg")
-        for variant in build.edition_variants(theme, "poise"):
+        variants = build.edition_variants(theme, "poise")
+        for variant in variants:
             with self.subTest(variant=variant["id"]):
                 source = ET.tostring(reference.getroot(), encoding="unicode")
                 svg = ET.fromstring(build.apply_palette(source, variant))
-                self.assertEqual(ET.tostring(svg), ET.tostring(ET.fromstring(build.apply_palette(source, theme["variants"][0]))))
+                self.assertEqual(ET.tostring(svg), ET.tostring(ET.fromstring(build.apply_palette(source, variants[0]))))
                 self.assertEqual([part.get("id") for part in svg], ["skull", "left-eye", "right-eye", "nose"])
-                self.assertEqual([part.get("fill") for part in svg], ["#d90813"] + ["#f8f7f4"] * 3)
+                self.assertEqual([part.get("fill") for part in svg], ["#e6322f"] + ["#f8f7f4"] * 3)
                 self.assertEqual(svg[0].get("d").count("A 0.8125 1.25 "), 2)
                 for eye, x in zip(svg[1:3], (12, 20), strict=True):
                     self.assertEqual(tuple(float(eye.get(k)) for k in ("cx", "cy", "r")), (x, 15.5, 3))

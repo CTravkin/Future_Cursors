@@ -59,7 +59,9 @@ def load_theme():
     with (SOURCE / "theme.toml").open("rb") as source:
         theme = tomllib.load(source)
     with (SOURCE / "palettes.toml").open("rb") as palettes:
-        theme["variants"] = tomllib.load(palettes)["variants"]
+        colors = tomllib.load(palettes)
+    theme["variants"] = colors["variants"]
+    theme["editions"]["poise"]["accents"] = colors["poise"]
     return theme
 
 
@@ -78,6 +80,20 @@ def edition_variants(theme, edition):
     settings = theme["editions"][edition]
     prefix = settings["name"]
     attribution = {"author": settings["author"]} if "author" in settings else {}
+    if edition == "poise":
+        # Keep the existing Mousecape identifiers for the two Amber schemes.
+        return [
+            {
+                **attribution,
+                "id": f"poise.{'black-' if dark else ''}{color.lower()}",
+                "name": f"{prefix} {color}" + (" Dark" if dark else ""),
+                "dark": dark,
+                "accent": accent,
+                "windows_reuses_name": False,
+            }
+            for color, accent in settings["accents"].items()
+            for dark in (False, True)
+        ]
     return [
         {
             **variant,

@@ -393,7 +393,7 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(image.tobytes(), image.transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
                     margin = 6 * n // 32
                     self.assertEqual(image.getbbox(), (margin, margin, n - margin, n - margin))
-                    self.assertEqual(image.getpixel((n // 2, n // 2)), (217, 8, 19, 255))
+                    self.assertEqual(image.getpixel((n // 2, n // 2)), (230, 50, 47, 255))
                     self.assertEqual(image.getpixel((n // 2, 20 * n // 32)), (248, 247, 244, 255))
                     bottom = n - margin - 1
                     alpha = image.getchannel("A")
@@ -554,7 +554,7 @@ class PoiseOutlineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             light, dark = (
                 build.InkscapeFrames(inkscape, root, Path(directory) / variant["id"], plan, variant=variant, outline=outline)
-                for variant in (theme["variants"][0], theme["variants"][3])
+                for variant in build.edition_variants(theme, "poise")[:2]
             )
             for role in roles:
                 for size in sizes:
@@ -853,7 +853,7 @@ class PoiseOutlineTests(unittest.TestCase):
         if not inkscape:
             self.skipTest("Inkscape is required for SVG package verification")
         theme = build.load_theme()
-        amber = build.edition_variants(theme, "poise")[0]
+        amber = next(v for v in build.edition_variants(theme, "poise") if v["id"] == "poise.amber")
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             with patch.object(build, "edition_variants", return_value=[amber]):
@@ -866,7 +866,7 @@ class PoiseOutlineTests(unittest.TestCase):
             def cursor(width, role):
                 archive = output / str(width) / "Poise" / "Poise_Linux_0.0.0.tar.gz"
                 with tarfile.open(archive, "r:gz") as package:
-                    root = f"Poise/Poise/cursors_scalable/{role}"
+                    root = f"Poise/Poise-Amber/cursors_scalable/{role}"
                     svg = package.extractfile(f"{root}/{role}.svg").read()
                     metadata = package.extractfile(f"{root}/metadata.json").read()
                 self.assertNotIn(b"data-poise-", svg)
@@ -883,7 +883,7 @@ class PoiseOutlineTests(unittest.TestCase):
                 accent, = pointer.iter(f"{SVG}circle")
                 self.assertEqual(accent.attrib,
                                  {"id": "accent-face", "cx": "0", "cy": "13.74270804611",
-                                  "r": "4", "fill": "#ffb900"})
+                                  "r": "4", "fill": amber["accent"]})
 
             original, original_metadata = cursor(1, "context-menu")
             narrower, narrower_metadata = cursor(0.875, "context-menu")

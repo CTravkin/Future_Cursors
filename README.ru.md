@@ -7,7 +7,7 @@ Poise — набор тем курсоров для Linux, Windows и macOS, с�
 <details open>
 <summary><strong>Poise</strong></summary>
 
-![Указатели Poise и состояния загрузки из пяти точек в десяти темах](Assets/Previews/Poise/Poise_Cursors.png)
+![Указатели Poise и анимации загрузки в девяти парах светлых и темных тем](Assets/Previews/Poise/Poise_Cursors.png)
 
 </details>
 
@@ -29,14 +29,32 @@ Poise — набор тем курсоров для Linux, Windows и macOS, с�
 
 - **Три серии.** В Poise у указателей нет теней. В Future Original направление отмечено треугольником с точкой. Future Legacy возвращает 23 более ранние формы, включая классические стрелки и текстовые указатели. Серии можно установить одновременно.
 - **Анимации загрузки.** В Poise пять однотонных точек вращаются и плавно пульсируют. В цветных темах Future Original используются шесть оттенков акцента.
-- **Десять тем в каждой серии.** Белый указатель доступен с акцентами Amber, Graphite, Cyan, Scarlet и Violet, черный — с серым, Amber, Cyan, Scarlet и Violet.
+- **18 тем Poise.** У каждого акцента есть светлая и темная версии, например `Poise Amber` и `Poise Amber Dark`. В обеих версиях цвет вставок и точек загрузки одинаковый. В Future Original и Future Legacy по-прежнему по десять тем.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
-- **Темы.** В каждой серии [десять палитр](Source/palettes.toml) используют [общие формы SVG](Source/Artwork/). В Legacy хранятся только формы, которые отличаются от Original.
+- **Темы.** В каждой серии [палитры](Source/palettes.toml) используют [общие формы SVG](Source/Artwork/). В Legacy хранятся только формы, которые отличаются от Original.
 - **Сборщики.** Скрипты для [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py) и [macOS](Source/Platforms/macos.py).
 - **Превью**
   - **Poise** · [Полные превью](Assets/Previews/Poise/) · [Миниатюры](Assets/Previews/Poise/Thumbnails/)
   - **Future Original** · [Полные превью](Assets/Previews/Future%20Original/) · [Миниатюры](Assets/Previews/Future%20Original/Thumbnails/)
   - **Future Legacy** · [Полные превью](Assets/Previews/Future%20Legacy/) · [Миниатюры](Assets/Previews/Future%20Legacy/Thumbnails/)
+
+## Палитра Poise
+
+| Акцент | HEX | Светлая тема | Темная тема |
+| --- | --- | --- | --- |
+| Crimson | `#D90813` | [Poise Crimson](Assets/Previews/Poise/Poise_Crimson.png) | [Poise Crimson Dark](Assets/Previews/Poise/Poise_Crimson_Dark.png) |
+| Copper | `#DC6C25` | [Poise Copper](Assets/Previews/Poise/Poise_Copper.png) | [Poise Copper Dark](Assets/Previews/Poise/Poise_Copper_Dark.png) |
+| Amber | `#F09C00` | [Poise Amber](Assets/Previews/Poise/Poise_Amber.png) | [Poise Amber Dark](Assets/Previews/Poise/Poise_Amber_Dark.png) |
+| Peridot | `#819548` | [Poise Peridot](Assets/Previews/Poise/Poise_Peridot.png) | [Poise Peridot Dark](Assets/Previews/Poise/Poise_Peridot_Dark.png) |
+| Emerald | `#009473` | [Poise Emerald](Assets/Previews/Poise/Poise_Emerald.png) | [Poise Emerald Dark](Assets/Previews/Poise/Poise_Emerald_Dark.png) |
+| Viridian | `#009499` | [Poise Viridian](Assets/Previews/Poise/Poise_Viridian.png) | [Poise Viridian Dark](Assets/Previews/Poise/Poise_Viridian_Dark.png) |
+| Azure | `#0077CF` | [Poise Azure](Assets/Previews/Poise/Poise_Azure.png) | [Poise Azure Dark](Assets/Previews/Poise/Poise_Azure_Dark.png) |
+| Amethyst | `#6E5AAE` | [Poise Amethyst](Assets/Previews/Poise/Poise_Amethyst.png) | [Poise Amethyst Dark](Assets/Previews/Poise/Poise_Amethyst_Dark.png) |
+| Slate | `#646673` | [Poise Slate](Assets/Previews/Poise/Poise_Slate.png) | [Poise Slate Dark](Assets/Previews/Poise/Poise_Slate_Dark.png) |
+
+Во всех темах кольцо и диагональ знака запрета окрашены в Signal `#E6322F`. Подложка остается белой `#F8F7F4`. В указателе с черепом используются те же два цвета.
+
+Три названия отсылают к цветам Pantone [Peridot](https://www.pantone.com/na/en-us/color-finder/17-0336-tcx), [Emerald](https://www.pantone.com/color-finder/17-5641-tcx) и [Viridian Green](https://www.pantone.com/na/en-us/color-finder/17-5126-tcx). В Poise последнее сокращено до Viridian. В таблице указаны экранные значения HEX, используемые в курсорах.
 
 ## Платформы
 
@@ -63,7 +81,7 @@ Poise — набор тем курсоров для Linux, Windows и macOS, с�
 #### Linux
 
 1. Распакуйте `Poise_Linux_X.Y.Z.tar.gz`, `Future_Original_Linux_X.Y.Z.tar.gz` или `Future_Legacy_Linux_X.Y.Z.tar.gz`.
-2. Скопируйте каталог нужной темы из папки серии, например `Poise`, `Future` или `Future-Legacy`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
+2. Скопируйте каталог нужной темы из папки серии, например `Poise-Amber-Dark`, `Future` или `Future-Legacy`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
 3. Выберите тему указателей в настройках рабочего стола. В GNOME это можно сделать в GNOME Tweaks.
 
 Каждая тема включает масштабируемые SVG-курсоры для Plasma 6.2 и новее в сеансе Wayland и файлы Xcursor для приложений и рабочих столов, которые используют этот формат. Распаковывайте архив в Linux, чтобы сохранить символические ссылки.

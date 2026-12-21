@@ -55,22 +55,10 @@ class PoiseLoaderTests(unittest.TestCase):
             "progress": ((15, 5), (12.6, 4.2), (23, 23)),
             "wait": ((26, 8.7), (21.84, 7.3), (16, 16)),
         }
-        cases = {
-            "poise.amber": "#ffb900",
-            "poise.cyan": "#23afc8",
-            "poise.dark": "#a0a0a0",
-            "poise.scarlet": "#ef3b21",
-            "poise.violet": "#6441eb",
-            "poise.black": "#a0a0a0",
-            "poise.black-amber": "#ffbc18",
-            "poise.black-cyan": "#2db9d0",
-            "poise.black-scarlet": "#f8432a",
-            "poise.black-violet": "#6f4df1",
-        }
-        variants = [v for v in build.edition_variants(manifest, "poise") if v["id"] in cases]
-        self.assertEqual(len(variants), len(cases))
+        variants = build.edition_variants(manifest, "poise")
+        self.assertEqual(len(variants), 18)
         for variant in variants:
-            color = cases[variant["id"]]
+            color = variant["accent"]
             theme = build.edition_theme(manifest, "poise", platform="macOS")
             artwork, _ = build.edition_artwork(manifest, "poise")
             sources = animation_sources(settings, [theme], variant, artwork)
