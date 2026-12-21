@@ -194,6 +194,8 @@ class MousecapeTests(unittest.TestCase):
                         self.assertLessEqual(x1 - x0, 5 * n // 32 + 1)
                     else:
                         self.assertEqual(max(x1 - x0, y1 - y0), 14 * n // 32 + 1)
+                        # Include partially covered pixels when the 2.5 px bar lands between pixel edges.
+                        self.assertEqual(min(x1 - x0, y1 - y0), 3 if n == 32 else 5)
                     for single, sign in ((first, 1), (last, -1)):
                         x, y = c + sign * dx * n // 4, c + sign * dy * n // 4
                         self.assertGreater(single.getpixel((x, y))[3], 0)

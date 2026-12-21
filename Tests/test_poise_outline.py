@@ -88,9 +88,14 @@ class PoiseOutlineTests(unittest.TestCase):
                     if role.startswith("size_"):
                         self.assertEqual([accent.get(k) for k in ("cx", "cy", "r")], ["16", "16", "2.5"])
                     else:
-                        self.assertEqual(accent.get("transform"), "rotate(90 16 16)" if angle else None)
-                        self.assertEqual(accent.get("d"), "M 17.625 10.625 V 21.375 A 1.625 1.625 0 0 1 "
-                                         "14.375 21.375 V 10.625 A 1.625 1.625 0 0 1 17.625 10.625 Z")
+                        side = "right_side.svg" if role == "col-resize" else "top_side.svg"
+                        edge = ET.parse(build.ARTWORK / "Poise" / side).find("./*[@id='geometry']")
+                        bar = edge.find("./*[@id='accent']")
+                        self.assertEqual(accent.tag, bar.tag)
+                        expected = dict(bar.attrib)
+                        if edge.get("transform") != "rotate(0 16 16)":
+                            expected["transform"] = edge.get("transform")
+                        self.assertEqual(accent.attrib, expected)
 
     def test_four_way_heads_and_centers(self):
         theme = build.edition_theme(build.load_theme(), "poise")
@@ -282,6 +287,10 @@ class PoiseOutlineTests(unittest.TestCase):
                     for image in (horizontal, frames["col-resize.svg"]):
                         self.assertEqual(image.getpixel((c, c)), (255, 185, 0, 255))
                         self.assertEqual(image.getpixel((edge - 1, c))[3], 0)
+                    # Integrate the two antialiased edges across the bar at the hotspot.
+                    bar = frames["col-resize.svg"].getchannel("A")
+                    coverage = sum(bar.getpixel((x, c)) for x in range(edge, n - 1 - edge))
+                    self.assertAlmostEqual(coverage / 255, 2.5 * n / 32, delta=1 / 255)
                     head = (0, 0, edge, n - 1)
                     self.assertEqual(horizontal.crop(head).tobytes(), frames["col-resize.svg"].crop(head).tobytes())
                     if n == 32:
