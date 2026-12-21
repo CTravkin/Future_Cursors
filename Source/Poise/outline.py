@@ -44,27 +44,29 @@ def arrow_path(inset):
     )
 
 
-def resize_path(inset):
-    """Inset the 60° head without moving the wing centers or the circular notch."""
+def resize_path(inset, *, upright=False):
+    """Inset a T2 head or its 45° upright variant, keeping the same wing and notch arcs."""
     corner, notch = 1.7, 4.75
     r, q = corner - inset, notch + inset
     # The wing and notch circles touch at 30° from the axis for every inset.
     cosine = math.sqrt(3) / 2
     x = (corner + notch) / 2
-    y = corner + 2 * x * cosine
+    sine, flank = (math.sin(math.pi / 8), math.cos(math.pi / 8)) if upright else (.5, cosine)
+    y = corner + x * flank / sine
     center = y + 2 * x * cosine
 
     def arc(radius, sweep, a, b):
         value = _svg_number(radius)
         return f"A {value} {value} 0 0 {sweep} {_svg_number(a)} {_svg_number(b)}"
 
+    dx, dy = r * flank, r * sine
     return " ".join((
-        f"M {_svg_number(-r * cosine)} {_svg_number(corner - r / 2)}",
-        arc(r, 1, r * cosine, corner - r / 2),
-        f"L {_svg_number(x + r * cosine)} {_svg_number(y - r / 2)}",
+        f"M {_svg_number(-dx)} {_svg_number(corner - dy)}",
+        arc(r, 1, dx, corner - dy),
+        f"L {_svg_number(x + dx)} {_svg_number(y - dy)}",
         arc(r, 1, x, y + r), arc(r, 1, q / 2, center - q * cosine),
         arc(q, 0, 0, center - q), arc(q, 0, -q / 2, center - q * cosine),
-        arc(r, 1, -x, y + r), arc(r, 1, -x - r * cosine, y - r / 2), "Z",
+        arc(r, 1, -x, y + r), arc(r, 1, -x - dx, y - dy), "Z",
     ))
 
 
@@ -225,8 +227,8 @@ class PoiseOutline:
                 mode = element.attrib.pop(OUTLINE, None)
                 if mode == "arrow":
                     element.set("d", arrow_path(self.width))
-                elif mode == "resize":
-                    element.set("d", resize_path(self.width))
+                elif mode in ("resize", "upright"):
+                    element.set("d", resize_path(self.width, upright=mode == "upright"))
                 elif mode == "scroll":
                     # Inset both strokes and the hub from the fixed outer silhouette.
                     element.find(f"{SVG}path").set("stroke-width", _svg_number(4 - 2 * self.width))

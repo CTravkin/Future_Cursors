@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.22.2"
-build = 84
+version = "1.23.0"
+build = 85
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -172,7 +172,8 @@ top_left_corner = [16, 16]
 alias = [4, 4]
 "all-scroll" = [16, 16]
 cell = [15.5, 15.5]
-center_ptr = [14, 7]
+# Scalable contact inside the outline, shared with sb_up_arrow.
+center_ptr = [16, 3.5]
 "color-picker" = [6.6366856172, 25.3633143828]
 "context-menu" = [4, 4]
 copy = [4, 4]

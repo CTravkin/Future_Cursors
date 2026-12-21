@@ -234,9 +234,9 @@ class DistributionTests(unittest.TestCase):
             config = build.edition_theme(theme, edition)
             self.assertEqual(config["cursors"]["copy"]["hotspots"][0], [4, 4] if edition == "poise" else [6, 5])
             up = config["windows"]["roles"]["up"]
-            tip = (14, 7) if edition == "poise" else (16, 10)
-            self.assertEqual(cursor_hotspots(config, up, [32, 128, 256]),
-                             [(tip[0] * scale, tip[1] * scale) for scale in (1, 4, 8)])
+            tips = ([(16, 4), (64, 13), (128, 26)] if edition == "poise"
+                    else [(16, 10), (64, 40), (128, 80)])
+            self.assertEqual(cursor_hotspots(config, up, [32, 128, 256]), tips)
 
     def test_poise_platform_roles_and_aliases(self):
         manifest = build.load_theme()
@@ -314,7 +314,8 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(cursors["default"]["hotspot_32"], [4, 4])
         self.assertEqual(cursors["default"]["hotspots"], [[4, 4], [5, 5], [6, 6], [8, 8]])
         self.assertEqual(cursors["right_ptr"]["hotspot_32"], [28, 4])
-        self.assertEqual(cursors["center_ptr"]["hotspot_32"], [14, 7])
+        self.assertEqual(cursors["center_ptr"]["hotspot_32"], [16, 3.5])
+        self.assertEqual(cursors["center_ptr"]["hotspots"], [[16, 4], [20, 4], [24, 5], [32, 7]])
         for role in roles:
             with self.subTest(role=role):
                 self.assertEqual(cursors[role]["hotspot_32"], [4, 4])
@@ -336,7 +337,6 @@ class DistributionTests(unittest.TestCase):
         right = arrow("right_ptr.svg")
         self.assertEqual(right.get("transform"), "translate(32 0) scale(-1 1)")
         self.assertEqual(ET.tostring(right[0]).strip(), ET.tostring(default).strip())
-        self.assertEqual(ET.tostring(arrow("center_ptr.svg")).strip(), ET.tostring(default[0]).strip())
 
     def test_poise_badges_preserve_layout_and_stroke_weights(self):
         theme = build.load_theme()

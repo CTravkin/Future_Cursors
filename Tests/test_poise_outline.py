@@ -42,6 +42,27 @@ class PoiseOutlineTests(unittest.TestCase):
         self.assertGreater(min(left, top, n - right, n - bottom), 0)
         return frame.crop((pad, pad, n, n))
 
+    def test_upright_accent_meets_both_wing_joins(self):
+        source = (build.ARTWORK / "Poise" / "center_ptr.svg").read_text(encoding="utf-8")
+        tip = 16 - (1.7 + 6.45 * math.sqrt(3))
+        wing_y = 1.7 + 3.225 / math.tan(math.pi / 8)
+        join_y = wing_y + 1.7 * math.cos(math.pi / 6)
+        for width in (.5, .875, 1):
+            with self.subTest(width=width):
+                head = ET.fromstring(PoiseOutline(width).apply(source))[0]
+                self.assertEqual(head.get("transform"), f"translate(16 {tip:.12g})")
+                accent, outline, face = head
+                self.assertEqual(outline.get("d"), resize_path(0, upright=True))
+                self.assertEqual(face.get("d"), resize_path(width, upright=True))
+                self.assertEqual(accent.get("r"), "2.5")
+                self.assertEqual(accent.get("cx"), "0")
+                self.assertIsNone(accent.get("stroke"))
+                cy = float(accent.get("cy"))
+                self.assertLess(cy, join_y)
+                for x in (-2.375, 2.375):
+                    self.assertIn(f" {x} {join_y:.12g} ", outline.get("d"))
+                    self.assertAlmostEqual(math.hypot(x, join_y - cy), 2.5, places=9)
+
     def test_resize_heads_and_accents(self):
         theme = build.edition_theme(build.load_theme(), "poise")
         angles = {"size_hor": 0, "size_ver": 90, "size_fdiag": 45, "size_bdiag": -45,
@@ -746,9 +767,13 @@ class PoiseOutlineTests(unittest.TestCase):
                 for size, (x, y) in zip(sizes, cursor_hotspots(theme, role, sizes), strict=True):
                     with self.subTest(role=role, size=size):
                         image = render(Path(role + ".svg"), size)
-                        self.assertEqual(image.getpixel((x, y))[3], 255)
                         if role == "center_ptr":
+                            self.assertEqual(x, size // 2)
+                            self.assertEqual(y, next(i for i in range(size) if image.getpixel((x, i))[3] >= 128))
+                            tile = self.hotspot_tile(image)
+                            self.assertEqual(tile.tobytes(), tile.transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
                             continue
+                        self.assertEqual(image.getpixel((x, y))[3], 255)
                         if role == "right_ptr":
                             image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
                         left, top, _, _ = image.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()

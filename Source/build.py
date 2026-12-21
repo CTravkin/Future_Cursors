@@ -40,7 +40,7 @@ POISE_RESIZE = set(RESIZE_TURNS) | set(RESIZE_TURNS.values())
 POISE_SIDES = ("right_side.svg", "top_side.svg", "left_side.svg", "bottom_side.svg")
 POISE_CORNERS = ("top_right_corner.svg", "top_left_corner.svg", "bottom_left_corner.svg", "bottom_right_corner.svg")
 POISE_EDGES = set(POISE_SIDES + POISE_CORNERS)
-POISE_CENTERED = POISE_RESIZE | POISE_EDGES | POISE_FOUR_WAY | {"crosshair.svg"}
+POISE_CENTERED = POISE_RESIZE | POISE_EDGES | POISE_FOUR_WAY | {"crosshair.svg", "center_ptr.svg"}
 QUARTER_TURNS = (Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_270)
 POISE_TURNS = {
     target: (source, Image.Transpose.ROTATE_90)
@@ -133,6 +133,15 @@ def edition_theme(theme, edition, *, platform=None):
             cursors[role]["pixel_center"] = True
     for role in settings.get("omit_cursors", ()):
         del cursors[role]
+    if edition == "poise":
+        # The upright head starts level with the north T2 tip. On the even
+        # raster canvases the half-pixel shift puts its first half-covered
+        # pixel at ceil(tip * scale). Keep the scalable anchor independent.
+        tip = 16 - (1.7 + 6.45 * math.sqrt(3))
+        sizes = set(theme["pixel_sizes"]) | set(theme["windows"]["static_sizes"])
+        points = {n: (n // 2, math.ceil(tip * n / 32)) for n in sizes}
+        cursors["center_ptr"]["raster_hotspots"] = points
+        cursors["center_ptr"]["hotspots"] = [list(points[n]) for n in theme["pixel_sizes"]]
     if platform == "Linux":
         for role, (pair, direction) in settings.get("linux", {}).get("single", {}).items():
             cursors[role] = tip_cursor(cursors[pair], direction, theme["pixel_sizes"])
@@ -361,7 +370,11 @@ def _place_tile(tile, size):
 
 def _centered_raster(source, size, name):
     tile = _centered_tile(source, size)
-    if name in POISE_EDGES:
+    if name == "center_ptr.svg":
+        half = tile.width // 2
+        left = tile.crop((0, 0, half, tile.height))
+        tile.paste(left.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (half + 1, 0))
+    elif name in POISE_EDGES:
         _align_edge(tile, name)
     else:
         _align_resize(tile, name)
@@ -493,7 +506,7 @@ class InkscapeFrames:
         detail = set()
         if outline is not None:
             detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
-                      "right_ptr.svg", "center_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_CENTERED}
+                      "right_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_CENTERED}
             overlays = {name for name in plan if name.startswith("progress-") or name in
                         {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
             if overlays:
