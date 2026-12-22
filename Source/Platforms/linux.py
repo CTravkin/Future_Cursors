@@ -117,6 +117,7 @@ def _credit_svg(path: Path, variant: dict, version: str, copyright_text: str) ->
         "creator": variant["author"],
         "identifier": f"{variant['id']}/{path.parent.name}/{path.name}",
         "format": "image/svg+xml",
+        "source": variant["repository"],
         "rights": copyright_text,
     }
     for key, value in fields.items():
@@ -183,7 +184,7 @@ def build_variant(
         comments = (
             copyright_text.encode(),
             b"GNU General Public License, version 3. See LICENSE and NOTICE.",
-            f"{theme_name} {version_label} by {author}".encode(),
+            f"{theme_name} {version_label} by {author}\n{variant['repository']}".encode(),
         )
     (output / "index.theme").write_text(index, encoding="utf-8", newline="\n")
 

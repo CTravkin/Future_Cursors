@@ -85,6 +85,7 @@ def edition_variants(theme, edition):
             {
                 **attribution,
                 "id": f"poise_{color.lower()}{'_dark' if dark else ''}",
+                "repository": theme["release"]["repository"],
                 "name": f"{prefix} {color}" + (" Dark" if dark else ""),
                 "dark": dark,
                 "accent": accent,
@@ -750,14 +751,14 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
             outline = None
             if edition == "poise":
                 notice = ARTWORK / settings["artwork_base"] / "NOTICE"
-                credits = f"Poise Cursor {version_label}\n\nBy {settings['author']}.\n"
+                credits = f"Poise Cursor {version_label}\nby {settings['author']}\n"
                 width = settings["outline_width"] if poise_outline_width is None else poise_outline_width
                 outline = PoiseOutline(width)
             else:
                 notice = ROOT / "NOTICE"
                 credits = (
                     f"Future Cursors {version_label}\n"
-                    "Build source: https://github.com/CTravkin/Future_Cursors\n"
+                    f"Build source: {release['repository']}\n"
                     f"{edition_name}\n\nFork by Constantine Travkin.\n"
                     "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
                     "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
@@ -790,6 +791,8 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                     options = {}
                     if platform == "Linux":
                         options = {"svg_sources": render.svg_sources, "version_label": version_label}
+                    elif platform == "macOS":
+                        options = {"version": version}
                     links = PLATFORMS[platform].build_variant(
                         configurations[platform], variant, artwork, stages[platform], render, **options,
                     )

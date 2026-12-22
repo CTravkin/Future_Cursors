@@ -933,7 +933,7 @@ class PoiseOutlineTests(unittest.TestCase):
                 archive = output / str(width) / "Poise" / "Poise_Linux_0.0.0.tar.gz"
                 with tarfile.open(archive, "r:gz") as package:
                     credits = package.extractfile("Poise-Amber/Credits.txt").read().decode()
-                    self.assertEqual(credits.splitlines(), ["Poise Cursor 0.0.0", "", "By Constantine Travkin."])
+                    self.assertEqual(credits.splitlines(), ["Poise Cursor 0.0.0", "by Constantine Travkin"])
                     notice = package.extractfile("Poise-Amber/NOTICE").read().decode()
                     self.assertIn("Inspired by Future Cursors by yeyushengfan258", notice)
                     self.assertIn("Lucide", notice)

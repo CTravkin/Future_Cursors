@@ -158,6 +158,8 @@ class LinuxBuildTests(unittest.TestCase):
         self.assertEqual(item.findtext(dc + "identifier"), "poise_crimson/default/default.svg")
         self.assertEqual(item.findtext(dc + "creator"), "Constantine Travkin")
         self.assertEqual(item.findtext(dc + "format"), "image/svg+xml")
+        repository = "https://github.com/CTravkin/Poise_Cursor"
+        self.assertEqual(item.findtext(dc + "source"), repository)
         self.assertEqual(item.findtext(dc + "rights"), "Copyright (c) 2026 Constantine Travkin")
         self.assertEqual(item.findtext("{http://www.w3.org/2002/07/owl#}versionInfo"), "1.2.3 (build 42)")
         license_ref = item.find("{http://purl.org/dc/terms/}license")
@@ -174,7 +176,7 @@ class LinuxBuildTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<2I", data, offset + 16), (pixels[i], pixels[i]))
             offset += 36 + 4 * pixels[i] ** 2
         for subtype, expected in enumerate(("Constantine Travkin", "General Public License, version 3",
-                                            "Poise Crimson 1.2.3 (build 42) by Constantine Travkin"), 1):
+                                            f"Poise Crimson 1.2.3 (build 42) by Constantine Travkin\n{repository}"), 1):
             i = len(nominal) + subtype - 1
             self.assertEqual(struct.unpack_from("<3I", data, 16 + 12 * i), (0xfffe0001, subtype, offset))
             header, kind, label, version, length = struct.unpack_from("<5I", data, offset)

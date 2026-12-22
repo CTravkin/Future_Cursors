@@ -72,6 +72,8 @@ def build_variant(
     artwork: Path,
     destination: Path,
     render: Callable[[Path, int], Image.Image],
+    *,
+    version: str | None = None,
 ) -> None:
     """Write a Mousecape v2 cape from the variant's original artwork."""
     macos = theme["macos"]
@@ -105,11 +107,12 @@ def build_variant(
         for source, direction in dict.fromkeys(roles.values())
     }
     prefix = macos.get("identifier_prefix", "com.github.ctravkin.future-cursors")
+    # Mousecape reads a decimal number. Keep X.Y.Z and the build in Credits.txt.
+    major, minor, _ = (version or theme["release"]["version"]).split(".")
     cape = {
         "Author": variant.get("author", "yeyushengfan258"),
         "CapeName": variant["name"],
-        # Mousecape takes a number here. Version and MinimumVersion describe the file format.
-        "CapeVersion": float(theme["release"]["build"]),
+        "CapeVersion": float(f"{major}.{minor}"),
         "Cloud": False,
         "Cursors": {identifier: definitions[key] for identifier, key in roles.items()},
         "HiDPI": True,

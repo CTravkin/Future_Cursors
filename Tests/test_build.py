@@ -587,7 +587,7 @@ class DistributionTests(unittest.TestCase):
                     adapter.build_variant(configuration, variant, artwork, Path(workspace), render)
                     cape = plistlib.loads((Path(workspace) / f"{variant['name']}.cape").read_bytes())
                     self.assertEqual(cape["Author"], author)
-                    self.assertEqual(cape["CapeVersion"], theme["release"]["build"])
+                    self.assertEqual(cape["CapeVersion"], float(theme["release"]["version"].rsplit(".", 1)[0]))
                     self.assertEqual((cape["MinimumVersion"], cape["Version"]), (2.0, 2.0))
                     sizes = [32, 64, 160, 320] if edition == "poise" else [32, 64]
                     self.assertEqual(configuration["macos"]["pixel_sizes"], sizes)

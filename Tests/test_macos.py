@@ -87,13 +87,17 @@ class MousecapeTests(unittest.TestCase):
         with patch.object(build, "edition_variants", return_value=variants), patch.object(
             build, "InkscapeFrames", return_value=lambda path, size: Image.new("RGBA", (size, size))
         ):
-            build.build_distributions(None, self.destination, ("macOS",), sys.executable, ("poise",))
+            build.build_distributions("4.12.9", self.destination, ("macOS",), sys.executable, ("poise",))
         with ZipFile(next(self.destination.rglob("*.zip"))) as archive:
             self.assertEqual(set(archive.namelist()), {
                 "Poise Amber.cape", "Poise Amber Dark.cape", "Credits.txt", "LICENSE", "NOTICE",
             })
+            self.assertEqual(archive.read("Credits.txt").decode().splitlines(),
+                             ["Poise Cursor 4.12.9", "by Constantine Travkin"])
+            self.assertIn(manifest["release"]["repository"], archive.read("NOTICE").decode().splitlines())
             for name, identifier in (("Poise Amber", "poise_amber"), ("Poise Amber Dark", "poise_amber_dark")):
                 cape = plistlib.loads(archive.read(name + ".cape"))
+                self.assertEqual(cape["CapeVersion"], 4.12)
                 self.assertEqual(cape["Identifier"], identifier)
                 self.assertEqual(cape["CapeName"], name)
 
@@ -111,7 +115,7 @@ class MousecapeTests(unittest.TestCase):
                 cape = plistlib.loads(output.read_bytes())
                 self.assertEqual(name, cape["CapeName"])
                 self.assertEqual("yeyushengfan258", cape["Author"])
-                self.assertEqual(37.0, cape["CapeVersion"])
+                self.assertEqual(1.2, cape["CapeVersion"])
                 self.assertEqual(2.0, cape["Version"])
                 self.assertEqual(2.0, cape["MinimumVersion"])
                 self.assertIs(cape["Cloud"], False)

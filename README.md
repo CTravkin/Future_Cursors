@@ -80,7 +80,7 @@ Poise uses 129 frames per loading animation on Windows and Linux and 24 on Mouse
 
 ### Installation
 
-Build Poise using the [instructions below](#build). Published archives are available under **Assets** in [Releases](https://github.com/CTravkin/Future_Cursors/releases). Open an archive to access the theme folders or Mousecape files directly.
+Build Poise using the [instructions below](#build). Published archives are available under **Assets** in [Releases](https://github.com/CTravkin/Poise_Cursor/releases). Open an archive to access the theme folders or Mousecape files directly.
 
 #### Linux
 
@@ -111,7 +111,9 @@ Future Graphite is the white-pointer theme previously named Future Dark. Install
 2. Extract `Poise_macOS_X.Y.Z.zip`, `Future_Original_macOS_X.Y.Z.zip`, or `Future_Legacy_macOS_X.Y.Z.zip`, then open the `.cape` file for the theme you want.
 3. Right-click the imported theme in Mousecape and select **Apply**. To apply the theme at login, select **Mousecape → Install Helper Tool**.
 
-Poise identifiers follow the theme name, for example `poise_amber_dark`. Mousecape may keep an older copy under the same name. Check the build number in `Credits.txt` and apply the new copy before removing the old one. All densities share the same 32-point canvas and hotspot.
+Each theme has a stable identifier, such as `poise_amber_dark` for Poise Amber Dark. All densities share the same 32-point canvas and hotspot.
+
+`CapeVersion` contains the major and minor version. Check `Credits.txt` for the full version and build number. If Mousecape keeps two copies under the same name, apply the new one before removing the old one.
 
 macOS 26 may require a [compatible Mousecape build](https://github.com/alexzielenski/Mousecape/issues/287).
 
