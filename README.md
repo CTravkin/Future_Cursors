@@ -7,7 +7,7 @@ Poise is a cursor theme for Linux, Windows, and macOS. See [NOTICE](Source/Artwo
 <details open>
 <summary><strong>Poise</strong></summary>
 
-![Poise pointers and five-dot loading states in nine light and dark pairs](Assets/Previews/Poise/Poise_Cursors.png)
+![Poise pointers, counting hands and five-dot loading states in nine light and dark pairs](Assets/Previews/Poise/Poise_Cursors.png)
 
 </details>
 
@@ -62,13 +62,15 @@ Three names reference Pantone [Peridot](https://www.pantone.com/na/en-us/color-f
 | --- | --- | --- | --- |
 | Linux | Xcursor and KDE SVG | Poise has 47 cursors and 87 aliases per format. Original and Legacy have 47 cursors and 66 aliases each | Scalable SVG. Xcursor nominal sizes 24, 30, 36, and 48 with frames at 32, 40, 48, and 64 px |
 | Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px<br>13 sizes from 32 to 256 px for Poise's working-in-background cursor<br>9 sizes from 32 to 144 px for the other animations |
-| macOS | Mousecape `.cape` | Poise has 38 cursors and 48 mappings. Original and Legacy each have 36 cursors and 44 mappings | 32 px (1×) and 64 px (2×) |
+| macOS | Mousecape `.cape` | Poise has 41 cursors and 51 mappings. Original and Legacy each have 36 cursors and 44 mappings | 32 px (1×) and 64 px (2×) |
 
 Poise uses the same upright pointer for Windows Alternate Select and the Linux names `center_ptr`, `up-arrow`, and `up_arrow`. Linux keeps separate edge and corner markers. When upgrading a Linux theme, replace its directory as a unit to avoid retaining obsolete arrow files.
 
 On macOS, Poise marks window resizing with a dot and panel or table resizing with a bar. When only one direction is available, only the corresponding arrowhead remains. The marker and hotspot stay in place.
 
 Poise uses the same camera for window screenshots saved to a file or copied to the clipboard. The hotspot is at the center of the lens. The disappearing item cursor (Poof) keeps the arrow tip active and adds a white cross on a red badge.
+
+The three Poise counting hands on macOS count up from zero to five, count down, or alternate between the two. One finger moves every half second. The hotspot stays in the center of the palm.
 
 On Windows, Poise has dedicated pointers for Location Select and Person Select. If Windows restores the default images for these roles after signing in or switching schemes, run the Poise theme's `install.cmd` to reapply them in the current session.
 

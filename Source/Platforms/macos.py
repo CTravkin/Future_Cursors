@@ -6,6 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 from Source.Poise.arrows import single_direction
+from Source.Poise.counting import stabilize_hands
 
 
 def _sprite(
@@ -81,9 +82,22 @@ def build_variant(
 
     directions = macos.get("directions", {})
     roles = {key: (source, directions.get(key)) for key, source in macos["roles"].items()}
+    hands = {}
+    counting = macos.get("counting")
+    if counting and not counting["sequences"].keys().isdisjoint(macos["roles"].values()):
+        paths = [artwork / name for name in counting["frames"]]
+        for size in pixel_sizes:
+            poses = stabilize_hands([render(path, size) for path in paths])
+            hands.update({(path, size): pose for path, pose in zip(paths, poses, strict=True)})
+
+    def render_frame(path, size):
+        if (path, size) in hands:
+            return hands[path, size]
+        return render(path, size)
+
     definitions = {
         (source, direction): _cursor_data(
-            source, theme["cursors"][source], pixel_sizes, base_index, artwork, render, direction,
+            source, theme["cursors"][source], pixel_sizes, base_index, artwork, render_frame, direction,
         )
         for source, direction in dict.fromkeys(roles.values())
     }

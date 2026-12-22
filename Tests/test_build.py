@@ -32,6 +32,7 @@ class DistributionTests(unittest.TestCase):
             }
             frames.update(settings.get("windows", {}).get("role_artwork", {}).values())
             frames.update(f"{name}.svg" for name in settings.get("macos", {}).get("static", {}))
+            frames.update(settings.get("macos", {}).get("counting", {}).get("frames", ()))
             if "progress" not in generated:
                 frames.add(build.PROGRESS_ARROW)
             base, overrides = build.edition_artwork(theme, edition)
@@ -262,15 +263,16 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(windows["windows"]["roles"]["up"], "center_ptr")
         self.assertEqual(windows["windows"]["roles"].keys(), manifest["windows"]["roles"].keys())
         roles = mac["macos"]["roles"]
-        extra = {f"com.apple.cursor.{i}" for i in (9, 10, 25, 39)}
+        extra = {f"com.apple.cursor.{i}" for i in (9, 10, 14, 15, 16, 25, 39)}
         self.assertEqual(roles.keys(), manifest["macos"]["roles"].keys() | extra)
         for i in (7, 8, 20):
             self.assertEqual(roles[f"com.apple.cursor.{i}"], "crosshair")
         for i in (9, 10):
             self.assertEqual(roles[f"com.apple.cursor.{i}"], "camera")
         self.assertEqual(roles["com.apple.cursor.25"], "poof")
+        counting = {"counting-up", "counting-down", "counting-both"}
         for config in (linux, windows):
-            self.assertTrue({"camera", "poof"}.isdisjoint(config["cursors"]))
+            self.assertTrue(({"camera", "poof"} | counting).isdisjoint(config["cursors"]))
         self.assertEqual(roles["com.apple.cursor.41"], "cell")
         self.assertEqual(roles["com.apple.cursor.39"], roles["com.apple.coregraphics.Move"])
         self.assertEqual(roles["com.apple.cursor.39"], "fleur")

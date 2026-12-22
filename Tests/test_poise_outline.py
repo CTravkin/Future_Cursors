@@ -18,6 +18,7 @@ from Source.Poise.outline import PoiseOutline, arrow_path, camera_path, cell_pat
 
 
 SVG = "{http://www.w3.org/2000/svg}"
+COUNTING_POSES = ("counting-1", "counting-2", "counting-3", "counting-4")
 
 
 class PoiseOutlineTests(unittest.TestCase):
@@ -541,6 +542,38 @@ class PoiseOutlineTests(unittest.TestCase):
             for a, b in ((finger, wall), (wall, wrist)):
                 self.assertLess(abs((a[3] - a[0]) / a[1] - (b[2] - b[0]) / b[1]), 1e-7)
 
+    def test_counting_hands_preserve_raised_fingers_and_folded_knuckles(self):
+        def contour(role, part):
+            tree = ET.parse(build.ARTWORK / "Poise" / f"{role}.svg")
+            path = tree.find(f".//*[@id='{part}']").get("d")
+            return [cmd.split() for cmd in re.findall(r"[MLACZ][^MLACZ]*", path)]
+
+        palm = contour("openhand", "face")
+        fist = contour("dnd-move", "outline")
+        thumb = contour("counting-1", "face")[-6:]
+        for count, role in enumerate(COUNTING_POSES, 1):
+            with self.subTest(role=role):
+                face = contour(role, "face")
+                outline = contour(role, "outline")
+                # Each open finger has two sides and two cap arcs, followed by
+                # a crease. Only the last crease can meet a folded knuckle.
+                stop = 5 * count - 1
+                self.assertEqual(face[:stop], palm[:stop])
+                self.assertEqual(face[-6:], thumb)
+                # The closing edge of the raised index must be collinear
+                # with its open counterpart, even with the thumb tucked in.
+                tip = complex(*map(float, face[0][-2:]))
+                side = complex(*map(float, face[-2][-2:])) - tip
+                reference = complex(*map(float, palm[-2][-2:])) - tip
+                self.assertAlmostEqual((side / reference).imag, 0)
+                self.assertGreater((side / reference).real, 0)
+                if count < 4:
+                    # The remaining outer arcs and wrist belong to the fist.
+                    tail = fist[2 * count + 1:-1]
+                    self.assertEqual(outline[-len(tail)-2:-2], tail)
+                else:
+                    self.assertEqual(outline[:12], contour("openhand", "outline")[:12])
+
     def test_light_and_dark_hand_silhouettes_match_at_every_size(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
@@ -548,7 +581,7 @@ class PoiseOutlineTests(unittest.TestCase):
         root = build.ARTWORK / "Poise"
         theme = build.load_theme()
         sizes = sorted(set(theme["windows"]["static_sizes"]) | set(theme["pixel_sizes"]))
-        roles = ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop")
+        roles = ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop", *COUNTING_POSES)
         plan = {f"{role}.svg": sizes for role in roles}
         outline = PoiseOutline(theme["editions"]["poise"]["outline_width"])
         with tempfile.TemporaryDirectory() as directory:
@@ -578,7 +611,7 @@ class PoiseOutlineTests(unittest.TestCase):
             base, _ = build.edition_artwork(theme, "poise")
             badge = ET.parse(base / "pointer-person.svg").find(".//*[@id='badge-face']")
             accent = variant.get("accent", badge.get("fill")).lower()
-            for role in ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop"):
+            for role in ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop", *COUNTING_POSES):
                 with self.subTest(variant=variant["name"], role=role):
                     art = (base / f"{role}.svg").read_text(encoding="utf-8")
                     if "accent" in variant:

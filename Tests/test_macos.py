@@ -180,6 +180,53 @@ class MousecapeTests(unittest.TestCase):
                     self.assertEqual(image.tobytes(), frames(base / f"{role}.svg", n).tobytes())
                     self.assertEqual(image.getpixel((hotspot * n // 32,) * 2)[3], 255)
 
+    def test_poise_counting_hands_share_poses_and_keep_the_palm_hotspot(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required to verify Mousecape artwork")
+        config = build.edition_theme(build.load_theme(), "poise", platform="macOS")
+        identifiers = [f"com.apple.cursor.{n}" for n in (11, 12, 14, 15, 16)]
+        mac = config["macos"]
+        mac["roles"] = {key: mac["roles"][key] for key in identifiers}
+        base = build.ARTWORK / "Poise"
+        frames = build.InkscapeFrames(
+            inkscape, base, self.destination / "render", build.render_plan(config, ["macOS"]),
+            outline=PoiseOutline(config["editions"]["poise"]["outline_width"]),
+        )
+        build_variant(config, {"name": "Probe", "id": "probe"}, base, self.destination, frames)
+        cape = plistlib.loads((self.destination / "Probe.cape").read_bytes())["Cursors"]
+        fist, palm, up, down, both = (cape[key] for key in identifiers)
+        orders = (range(6), range(5, -1, -1), (0, 1, 2, 3, 4, 5, 4, 3, 2, 1))
+        for layer, size in enumerate((32, 64)):
+            poses = []
+            for record, order in zip((up, down, both), orders, strict=True):
+                self.assertEqual((record["FrameCount"], record["FrameDuration"]), (len(order), 0.5))
+                self.assertEqual((record["HotSpotX"], record["HotSpotY"]), (16, 16))
+                with Image.open(BytesIO(record["Representations"][layer])) as strip:
+                    self.assertEqual(strip.size, (size, size * len(order)))
+                    for index, count in enumerate(order):
+                        tile = strip.crop((0, index * size, size, (index + 1) * size))
+                        self.assertEqual(tile.getpixel((size // 2, size // 2))[3], 255)
+                        if record is up:
+                            poses.append(tile)
+                        else:
+                            self.assertEqual(tile.tobytes(), poses[count].tobytes())
+            for record, tile in ((fist, poses[0]), (palm, poses[5])):
+                with Image.open(BytesIO(record["Representations"][layer])) as original:
+                    self.assertEqual(tile.tobytes(), original.tobytes())
+            # Only the moving finger and its joints may change between steps.
+            for index, (left, right) in enumerate(((9, 15), (13, 18), (16, 21), (19, 24), (5, 14))):
+                delta = ImageChops.difference(poses[index], poses[index + 1])
+                box = delta.getbbox(alpha_only=False)
+                self.assertIsNotNone(box)
+                self.assertGreaterEqual(box[0], left * size // 32)
+                self.assertLessEqual(box[2], right * size // 32)
+            for index in range(1, 5):
+                # Stabilization may only adjust antialiasing on the authored poses.
+                source = frames(base / f"counting-{index}.svg", size)
+                delta = ImageChops.difference(source.convert("RGBa"), poses[index].convert("RGBa"))
+                self.assertLessEqual(max(high for low, high in delta.getextrema()), 20)
+
     def test_poise_resize_transitions_keep_the_marker_and_hotspot(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:

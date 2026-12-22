@@ -137,6 +137,13 @@ def edition_theme(theme, edition, *, platform=None):
     for role, point in theme["macos"].get("static", {}).items():
         cursors[role] = {"frames": [f"{role}.svg"], "delays": [0]}
         hotspots[role] = point
+    if counting := theme["macos"].get("counting"):
+        for role, order in counting["sequences"].items():
+            cursors[role] = {
+                "frames": [counting["frames"][i] for i in order],
+                "delays": [counting["frame_ms"]] * len(order),
+            }
+            hotspots[role] = hotspots["openhand"]
     for role, (x, y) in hotspots.items():
         point = [x, y]
         quantize = int if role in settings.get("pixel_center_roles", ()) else round
