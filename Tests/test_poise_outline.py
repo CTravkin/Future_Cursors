@@ -227,8 +227,22 @@ class PoiseOutlineTests(unittest.TestCase):
                     for op in (Image.Transpose.ROTATE_90, Image.Transpose.FLIP_LEFT_RIGHT):
                         self.assertEqual(tile.tobytes(), tile.transpose(op).tobytes())
                     # Each circular segment is inside the notch, with the outline still exposed.
-                    mid = center + round(9.75 * n / 32)
-                    self.assertEqual(frame.getpixel((center, mid)), (255, 185, 0, 255))
+                    offset = round(9.75 * n / 32)
+                    pixel = frame.getpixel((center, center + offset))
+                    # On a small grid the sample can straddle the disc or notch.
+                    # Bound its color by the covered part of the centerline.
+                    axis = 3.5 + 1.7 + 6.45 * math.sqrt(3)
+                    disc = axis - 4.75 * math.sqrt(3) / 2 - math.sqrt(2.5**2 - 2.375**2)
+                    start = (disc - 2.5) * n / 32
+                    end = (axis - 4.75 - .875) * n / 32
+                    if start <= offset - .6 and end >= offset + .6:
+                        self.assertEqual(pixel, (255, 185, 0, 255))
+                    else:
+                        covered = min(offset + .5, end) - max(offset - .5, start)
+                        self.assertGreater(covered, .5)
+                        self.assertEqual(pixel[3], 255)
+                        for channel, accent in zip(pixel[:3], (255, 185, 0), strict=True):
+                            self.assertLessEqual(abs(channel - accent), 255 * (1 - covered) + 16)
                     if n == 32:
                         self.assertIsNone(frame.getchannel("A").crop((13, 13, 20, 20)).getbbox())
                         self.assertGreaterEqual(frame.getpixel((16, 12))[3], 245)
@@ -373,9 +387,14 @@ class PoiseOutlineTests(unittest.TestCase):
                     # The amber disc has no blue, the white mark has 244. Check
                     # the slit through the center and the solid stroke beside it.
                     mid = n // 2
-                    self.assertLess(x.getpixel((mid, mid - 1))[2], 48)
+                    # On odd canvases the gap runs through the center pixel.
+                    slit = x.getpixel((mid, mid if n % 2 else mid - 1))[2]
+                    self.assertLess(slit, 48 if n >= 32 else 122)
                     stroke = 14 * n // 32
-                    self.assertEqual(x.getpixel((stroke, stroke)), (248, 247, 244, 255))
+                    if n >= 32:
+                        self.assertEqual(x.getpixel((stroke, stroke)), (248, 247, 244, 255))
+                    else:
+                        self.assertGreater(x.getpixel((stroke, stroke))[2], 220)
 
     def test_pirate_symmetry_and_tooth_gaps_at_xcursor_sizes(self):
         theme = build.edition_theme(build.load_theme(), "poise", platform="Linux")
@@ -394,15 +413,28 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(image.tobytes(), image.transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
                     margin = 6 * n // 32
                     self.assertEqual(image.getbbox(), (margin, margin, n - margin, n - margin))
-                    self.assertEqual(image.getpixel((n // 2, n // 2)), (230, 50, 47, 255))
-                    self.assertEqual(image.getpixel((n // 2, 20 * n // 32)), (248, 247, 244, 255))
+                    center = image.getpixel((n // 2, n // 2))
+                    nose = image.getpixel((n // 2, 20 * n // 32))
+                    if n >= 32:
+                        self.assertEqual(center, (230, 50, 47, 255))
+                        self.assertEqual(nose, (248, 247, 244, 255))
+                    else:
+                        # The eye and nose edges share pixels with the face below 32 px.
+                        self.assertLess(center[1], 110)
+                        self.assertGreater(nose[1], 170)
                     bottom = n - margin - 1
                     alpha = image.getchannel("A")
                     row = [alpha.getpixel((x, bottom)) for x in range(n)]
                     # At 40 px the jaw ends on a half pixel. Compare relative coverage.
                     threshold = max(row) * .6
-                    self.assertEqual(sum(a < threshold <= b for a, b in zip(row, row[1:])), 3)
-                    self.assertLess(row[14 * n // 32], 80)
+                    teeth = sum(a < threshold <= b for a, b in zip(row, row[1:]))
+                    if n == 16:
+                        # At half scale both gaps are subpixel and meet in the last row.
+                        self.assertEqual(teeth, 1)
+                        self.assertTrue(0 < row[n // 2] < 255)
+                    else:
+                        self.assertEqual(teeth, 3)
+                        self.assertLess(row[14 * n // 32], 80)
 
     def test_cell_outline_and_accent_anchors(self):
         theme = build.load_theme()
@@ -894,6 +926,7 @@ class PoiseOutlineTests(unittest.TestCase):
                     build.build_distributions(
                         "0.0.0", output / str(width), ("Linux",), inkscape, ["poise"],
                         poise_outline_width=width,
+                        poise_linux_sizes=[24],
                     )
 
             def cursor(width, role):

@@ -26,20 +26,25 @@ def single_direction(frame: Image.Image, direction: str) -> Image.Image:
     return result
 
 
+def tip_inset(size: int) -> int:
+    """First tip pixel on the centered raster, shared by the upright and T2 arrows."""
+    tip = 16 - (1.7 + 6.45 * math.sqrt(3))
+    return math.ceil(tip * size / 32 - (size % 2) / 2)
+
+
 def tip_cursor(pair: dict, direction: str, sizes: list[int]) -> dict:
     """Anchor the T2 tip inside its outline, mirrored about the dot pixel."""
     def point(center, inset):
         tip = inset if direction in ("w", "n") else 2 * center - inset
         return [tip, center] if direction in ("w", "e") else [center, tip]
 
-    # The tip starts at 3.128... on the 32-unit canvas. Round the near
-    # side first so a half-pixel tie cannot break opposite directions.
-    inset = 3.5
+    # The scalable contact stays inside the outline. Reflect the raster
+    # tip about the center pixel to keep opposite directions aligned.
     return {
         **pair,
         "direction": direction,
-        "hotspot_32": point(16, inset),
-        "hotspots": [point(size // 2, math.floor(inset * size / 32 + 0.5)) for size in sizes],
+        "hotspot_32": point(16, 3.5),
+        "hotspots": [point(size // 2, tip_inset(size)) for size in sizes],
     }
 
 

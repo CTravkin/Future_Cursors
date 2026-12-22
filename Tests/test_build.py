@@ -7,6 +7,7 @@ import tarfile
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
@@ -586,6 +587,15 @@ class DistributionTests(unittest.TestCase):
                     adapter.build_variant(configuration, variant, artwork, Path(workspace), render)
                     cape = plistlib.loads((Path(workspace) / f"{variant['name']}.cape").read_bytes())
                     self.assertEqual(cape["Author"], author)
+                    self.assertEqual(cape["CapeVersion"], theme["release"]["build"])
+                    self.assertEqual((cape["MinimumVersion"], cape["Version"]), (2.0, 2.0))
+                    sizes = [32, 64, 160, 320] if edition == "poise" else [32, 64]
+                    self.assertEqual(configuration["macos"]["pixel_sizes"], sizes)
+                    for cursor in cape["Cursors"].values():
+                        self.assertEqual((cursor["PointsWide"], cursor["PointsHigh"]), (32, 32))
+                        for size, png in zip(sizes, cursor["Representations"], strict=True):
+                            with Image.open(BytesIO(png)) as strip:
+                                self.assertEqual(strip.size, (size, size * cursor["FrameCount"]))
                     if edition == "poise":
                         self.assertEqual(cape["Identifier"], "com.github.ctravkin.poise.crimson")
 

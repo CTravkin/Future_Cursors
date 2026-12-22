@@ -51,7 +51,7 @@ def _cursor_data(
             raise ValueError(f"{source}: Mousecape requires one positive frame delay for all frames")
         duration = delays[0] / 1000
 
-    # The 1x hotspot is in points. Mousecape scales it for the 2x representation.
+    # All representations share a single hotspot in points.
     hotspot_x, hotspot_y = cursor["hotspots"][base_index]
     if "hotspot_32" in cursor:
         hotspot_x, hotspot_y = (coord * pixel_sizes[0] / 32 for coord in cursor["hotspot_32"])
@@ -76,8 +76,11 @@ def build_variant(
     """Write a Mousecape v2 cape from the variant's original artwork."""
     macos = theme["macos"]
     pixel_sizes = macos["pixel_sizes"]
-    if len(pixel_sizes) != 2 or pixel_sizes[0] <= 0 or pixel_sizes[1] != pixel_sizes[0] * 2:
-        raise ValueError("Mousecape requires 1x and 2x cursor pixel sizes")
+    if not pixel_sizes or pixel_sizes[0] <= 0 or pixel_sizes not in (
+        [pixel_sizes[0] * scale for scale in (1, 2)],
+        [pixel_sizes[0] * scale for scale in (1, 2, 5, 10)],
+    ):
+        raise ValueError("Expected Mousecape scales 1x, 2x with optional 5x and 10x")
     base_index = theme["pixel_sizes"].index(pixel_sizes[0])
 
     directions = macos.get("directions", {})
@@ -105,7 +108,8 @@ def build_variant(
     cape = {
         "Author": variant.get("author", "yeyushengfan258"),
         "CapeName": variant["name"],
-        "CapeVersion": 1.0,
+        # Mousecape takes a number here. Version and MinimumVersion describe the file format.
+        "CapeVersion": float(theme["release"]["build"]),
         "Cloud": False,
         "Cursors": {identifier: definitions[key] for identifier, key in roles.items()},
         "HiDPI": True,

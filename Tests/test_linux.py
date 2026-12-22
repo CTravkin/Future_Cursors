@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from Source.build import ARTWORK, InkscapeFrames, build_distributions, edition_theme, load_theme, pack
+from Source.build import ARTWORK, InkscapeFrames, build_distributions, edition_theme, edition_variants, load_theme, pack
 from Source.Platforms.linux import build_variant
 from Source.Poise.outline import PoiseOutline
 
@@ -125,13 +125,79 @@ class LinuxBuildTests(unittest.TestCase):
                 name = theme["aliases"][name]
             self.assertIn(name, theme["cursors"])
 
+    def test_poise_linux_sizes_and_metadata(self):
+        manifest = load_theme()
+        theme = edition_theme(manifest, "poise", platform="Linux")
+        nominal = [12, *range(16, 73), 80, 88, 96]
+        pixels = [round(n * 4 / 3) for n in nominal]
+        self.assertEqual(theme["nominal_sizes"], nominal)
+        self.assertEqual(theme["pixel_sizes"], pixels)
+        for cursor in theme["cursors"].values():
+            self.assertEqual(len(cursor["hotspots"]), len(pixels))
+            for point, size in zip(cursor["hotspots"], pixels, strict=True):
+                self.assertTrue(all(0 <= x < size for x in point))
+        for edition in ("original", "legacy"):
+            self.assertEqual(edition_theme(manifest, edition, platform="Linux")["pixel_sizes"], PIXEL_SIZES)
+
+        variant = edition_variants(manifest, "poise")[0]
+        subset = {**theme, "cursors": {"default": theme["cursors"]["default"]}, "aliases": {"left_ptr": "default"}}
+        build_variant(subset, variant, ARTWORK / "Poise", self.staging,
+                      lambda path, n: Image.new("RGBA", (n, n)), version_label="1.2.3 (build 42)")
+        root = self.staging / variant["name"].replace(" ", "-")
+        index = ConfigParser()
+        index.read(root / "index.theme", encoding="utf-8")
+        entry = index["Icon Theme"]
+        self.assertEqual(entry["Name"], variant["name"])
+        self.assertEqual(entry["Comment"], f"{variant['name']} 1.2.3 (build 42) by Constantine Travkin")
+        self.assertTrue((root / "cursors" / entry["Example"]).is_file())
+        self.assertFalse(entry.getboolean("Hidden"))
+        data = (root / "cursors" / "default").read_bytes()
+        count = len(nominal) + 3
+        self.assertEqual(struct.unpack_from("<4s3I", data), (b"Xcur", 16, 65536, count))
+        offset = 16 + 12 * count
+        for i, size in enumerate(nominal):
+            self.assertEqual(struct.unpack_from("<3I", data, 16 + 12 * i), (0xfffd0002, size, offset))
+            self.assertEqual(struct.unpack_from("<2I", data, offset + 16), (pixels[i], pixels[i]))
+            offset += 36 + 4 * pixels[i] ** 2
+        for subtype, expected in enumerate(("Constantine Travkin", "General Public License, version 3",
+                                            entry["Comment"]), 1):
+            i = len(nominal) + subtype - 1
+            self.assertEqual(struct.unpack_from("<3I", data, 16 + 12 * i), (0xfffe0001, subtype, offset))
+            header, kind, label, version, length = struct.unpack_from("<5I", data, offset)
+            self.assertEqual((header, kind, label, version), (20, 0xfffe0001, subtype, 1))
+            offset += 20
+            self.assertIn(expected, data[offset:offset + length].decode())
+            offset += length
+        self.assertEqual(offset, len(data))
+
+    def test_poise_custom_sizes_keep_the_scalable_anchor(self):
+        manifest = load_theme()
+        settings = manifest["editions"]["poise"]["linux"]
+        for invalid in ([], [0], [11], [241], [30.5]):
+            settings["nominal_sizes"] = invalid
+            with self.assertRaisesRegex(ValueError, "nominal sizes"):
+                edition_theme(manifest, "poise", platform="Linux")
+        settings["nominal_sizes"] = [240, 13, 13, 128]
+        theme = edition_theme(manifest, "poise", platform="Linux")
+        self.assertEqual(theme["nominal_sizes"], [13, 128, 240])
+        self.assertEqual(theme["pixel_sizes"], [17, 171, 320])
+        subset = {**theme, "cursors": {"crosshair": theme["cursors"]["crosshair"]}, "aliases": {}}
+        build_variant(subset, {"name": "Probe"}, ARTWORK / "Poise", self.staging,
+                      lambda path, n: Image.new("RGBA", (n, n)),
+                      svg_sources={"crosshair.svg": ARTWORK / "Poise" / "crosshair.svg"})
+        path = self.staging / "Probe" / "cursors_scalable" / "crosshair" / "metadata.json"
+        self.assertEqual(json.loads(path.read_text()), [
+            {"filename": "crosshair.svg", "nominal_size": 24, "hotspot_x": 16, "hotspot_y": 16},
+        ])
+
     def test_poise_scroll_arrows_keep_one_head_and_hit_its_tip(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
             self.skipTest("Inkscape is required for Poise scroll arrows")
         theme = edition_theme(load_theme(), "poise", platform="Linux")
         base = ARTWORK / "Poise"
-        plan = {name: PIXEL_SIZES for name in ("size_hor.svg", "size_ver.svg")}
+        sizes = theme["pixel_sizes"]
+        plan = {name: sizes for name in ("size_hor.svg", "size_ver.svg")}
         render = InkscapeFrames(inkscape, base, self.staging / "frames", plan, outline=PoiseOutline(.875))
         roles = {
             "sb_left_arrow": ("size_hor", 0, (3.5, 16)),
@@ -154,7 +220,7 @@ class LinuxBuildTests(unittest.TestCase):
             self.assertEqual([head.attrib for head in single], [heads[index].attrib])
             self.assertEqual(svg.find("./*[@id='accent']").attrib, source.find("./*[@id='accent']").attrib)
             data = (root / "cursors" / name).read_bytes()
-            for j, size in enumerate(PIXEL_SIZES):
+            for j, size in enumerate(sizes):
                 with self.subTest(name=name, size=size):
                     offset, = struct.unpack_from("<I", data, 24 + j * 12)
                     width, height, x, y = struct.unpack_from("<4I", data, offset + 16)

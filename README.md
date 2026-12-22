@@ -60,9 +60,9 @@ Three names reference Pantone [Peridot](https://www.pantone.com/na/en-us/color-f
 
 | Platform | Format | Per theme | Cursor sizes |
 | --- | --- | --- | --- |
-| Linux | Xcursor and KDE SVG | Poise has 47 cursors and 87 aliases per format. Original and Legacy have 47 cursors and 66 aliases each | Scalable SVG. Xcursor nominal sizes 24, 30, 36, and 48 with frames at 32, 40, 48, and 64 px |
+| Linux | Xcursor and KDE SVG | Poise has 47 cursors and 87 aliases per format. Original and Legacy have 47 cursors and 66 aliases each | Scalable SVG. Poise includes 61 Xcursor sizes (12, every integer from 16 to 72, 80, 88 and 96). Original and Legacy include 24, 30, 36 and 48 |
 | Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px<br>13 sizes from 32 to 256 px for Poise's working-in-background cursor<br>9 sizes from 32 to 144 px for the other animations |
-| macOS | Mousecape `.cape` | Poise has 41 cursors and 51 mappings. Original and Legacy each have 36 cursors and 44 mappings | 32 px (1×) and 64 px (2×) |
+| macOS | Mousecape `.cape` | Poise has 41 cursors and 51 mappings. Original and Legacy each have 36 cursors and 44 mappings | Poise includes 32, 64, 160 and 320 px (1×, 2×, 5× and 10×). Original and Legacy include 32 and 64 px |
 
 Poise uses the same upright pointer for Windows Alternate Select and the Linux names `center_ptr`, `up-arrow`, and `up_arrow`. Linux keeps separate edge and corner markers. When upgrading a Linux theme, replace its directory as a unit to avoid retaining obsolete arrow files.
 
@@ -90,6 +90,8 @@ Build Poise using the [instructions below](#build). Published archives are avail
 
 Each theme includes scalable SVG cursors for Plasma 6.2 or later on Wayland and Xcursor files for applications and desktops that use them. Extract the archive on Linux to preserve its symbolic links.
 
+Xcursor sizes are nominal. At size 24 the frame is 32 × 32 px. The other frames use the same ratio, rounded to the nearest pixel. Each Poise theme lists its author and version in `index.theme`. Individual Xcursor files also carry copyright, license and version information.
+
 #### Windows
 
 1. Extract `Poise_Windows_X.Y.Z.zip`, `Future_Original_Windows_X.Y.Z.zip`, or `Future_Legacy_Windows_X.Y.Z.zip`.
@@ -109,6 +111,8 @@ Future Graphite is the white-pointer theme previously named Future Dark. Install
 2. Extract `Poise_macOS_X.Y.Z.zip`, `Future_Original_macOS_X.Y.Z.zip`, or `Future_Legacy_macOS_X.Y.Z.zip`, then open the `.cape` file for the theme you want.
 3. Right-click the imported theme in Mousecape and select **Apply**. To apply the theme at login, select **Mousecape → Install Helper Tool**.
 
+When updating, Mousecape can keep both copies under the same name. The cape version is the build number in `Credits.txt`. Apply the new copy and check the result before removing the old one. All densities share the same 32-point canvas and hotspot. The system selects the representation.
+
 macOS 26 may require a [compatible Mousecape build](https://github.com/alexzielenski/Mousecape/issues/287).
 
 ### Build
@@ -121,6 +125,8 @@ python -m Source.build --edition poise --output Builds
 ```
 
 Use `--edition original` or `--edition legacy` to build the corresponding edition, or omit `--edition` to build Original and Legacy together. Use `--platform Linux`, `--platform Windows`, or `--platform macOS` to select one platform. Pass the Inkscape path with `--inkscape` when needed. On Windows, use `inkscape.com`.
+
+For a smaller Poise build, add `--poise-linux-sizes 24 30 32 36 42 48 64 96` to select just those Xcursor sizes. The option accepts integers from 12 to 240 and leaves the scalable SVGs and animation timing unchanged.
 
 ## Branches
 

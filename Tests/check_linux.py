@@ -54,7 +54,7 @@ def main() -> None:
                         raise SystemExit(f"Cannot load {theme}/{name} at nominal size {size}")
                     xlib.XFreeCursor(display, cursor)
             xlib.XSync(display, 0)
-            print(f"Loaded {theme} at all four nominal sizes")
+            print(f"Loaded {theme} at all {len(config['nominal_sizes'])} nominal sizes")
     finally:
         xlib.XCloseDisplay(display)
 

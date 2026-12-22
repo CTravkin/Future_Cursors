@@ -19,7 +19,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 from Source.loader_colors import LOADER_GRAYS, loader_ramp
 from Source.Platforms import linux, macos, windows
-from Source.Poise.arrows import tip_cursor
+from Source.Poise.arrows import tip_cursor, tip_inset
 from Source.Poise.loader import animation_sources, animation_theme
 from Source.Poise.outline import CELL_CENTER, PoiseOutline
 
@@ -117,6 +117,13 @@ def edition_artwork(theme, edition):
 
 def edition_theme(theme, edition, *, platform=None):
     settings = theme["editions"][edition]
+    linux_sizes = settings.get("linux", {}).get("nominal_sizes") if platform == "Linux" else None
+    if linux_sizes is not None:
+        if not linux_sizes or any(type(n) is not int or not 12 <= n <= 240 for n in linux_sizes):
+            raise ValueError("Expected Xcursor nominal sizes from 12 to 240")
+        inherited_sizes = theme["pixel_sizes"]
+        nominal = sorted(set(linux_sizes))
+        theme = {**theme, "nominal_sizes": nominal, "pixel_sizes": [round(n * 32 / 24) for n in nominal]}
     if aliases := settings.get("aliases"):
         theme = {**theme, "aliases": {**theme["aliases"], **aliases}}
     if windows := settings.get("windows"):
@@ -134,6 +141,13 @@ def edition_theme(theme, edition, *, platform=None):
         **settings.get("hotspots_32", {}),
     }
     cursors = theme["cursors"].copy()
+    if linux_sizes is not None:
+        # The remaining inherited roles have centered hotspots at every size.
+        for role, cursor in cursors.items():
+            if role not in hotspots and role not in settings.get("omit_cursors", ()):
+                if cursor["hotspots"] != [[n // 2] * 2 for n in inherited_sizes]:
+                    raise ValueError(f"Missing scalable hotspot for {role}")
+                hotspots[role] = [16, 16]
     for role, point in theme["macos"].get("static", {}).items():
         cursors[role] = {"frames": [f"{role}.svg"], "delays": [0]}
         hotspots[role] = point
@@ -146,7 +160,8 @@ def edition_theme(theme, edition, *, platform=None):
             hotspots[role] = hotspots["openhand"]
     for role, (x, y) in hotspots.items():
         point = [x, y]
-        quantize = int if role in settings.get("pixel_center_roles", ()) else round
+        centered = linux_sizes and point == [16, 16]
+        quantize = int if centered or role in settings.get("pixel_center_roles", ()) else round
         cursors[role] = {
             **cursors[role],
             "hotspot_32": point,
@@ -157,12 +172,8 @@ def edition_theme(theme, edition, *, platform=None):
     for role in settings.get("omit_cursors", ()):
         del cursors[role]
     if edition == "poise":
-        # The upright head starts level with the north T2 tip. On the even
-        # raster canvases the half-pixel shift puts its first half-covered
-        # pixel at ceil(tip * scale). Keep the scalable anchor independent.
-        tip = 16 - (1.7 + 6.45 * math.sqrt(3))
         sizes = set(theme["pixel_sizes"]) | set(theme["windows"]["static_sizes"])
-        points = {n: (n // 2, math.ceil(tip * n / 32)) for n in sizes}
+        points = {n: (n // 2, tip_inset(n)) for n in sizes}
         cursors["center_ptr"]["raster_hotspots"] = points
         cursors["center_ptr"]["hotspots"] = [list(points[n]) for n in theme["pixel_sizes"]]
     if platform == "Linux":
@@ -643,6 +654,10 @@ class InkscapeFrames:
                         if name == "x-cursor.svg":
                             top = image.crop((0, 0, size, size // 2))
                             image.paste(top.transpose(Image.Transpose.ROTATE_180), (0, size - size // 2))
+                            if size % 2:
+                                mid = size // 2
+                                left = image.crop((0, mid, mid, mid + 1))
+                                image.paste(left.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (mid + 1, mid))
                     elif name == "pirate.svg":
                         # Keep both tooth gaps and the face symmetric after antialiasing.
                         half = size // 2
@@ -701,7 +716,8 @@ def pack(archive, stage, aliases):
                         stream.addfile(member, file)
 
 
-def build_distributions(version, output, platforms, inkscape, editions=None, *, poise_outline_width=None):
+def build_distributions(version, output, platforms, inkscape, editions=None, *, poise_outline_width=None,
+                        poise_linux_sizes=None):
     theme = load_theme()
     release = theme["release"]
     if version is None:
@@ -712,6 +728,10 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
     }
     if poise_outline_width is not None and "poise" not in packages:
         raise ValueError("An outline width override requires the Poise edition")
+    if poise_linux_sizes is not None:
+        if "poise" not in packages or "Linux" not in platforms:
+            raise ValueError("Xcursor size overrides require Poise for Linux")
+        theme["editions"]["poise"]["linux"]["nominal_sizes"] = poise_linux_sizes
     version_label = version
     if version == release["version"]:
         version_label += f" (build {release['build']})"
@@ -770,7 +790,9 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                     generated=generated,
                 )
                 for platform in platforms:
-                    options = {"svg_sources": render.svg_sources} if platform == "Linux" else {}
+                    options = {}
+                    if platform == "Linux":
+                        options = {"svg_sources": render.svg_sources, "version_label": version_label}
                     links = PLATFORMS[platform].build_variant(
                         configurations[platform], variant, artwork, stages[platform], render, **options,
                     )
@@ -795,12 +817,15 @@ def main():
     parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: Original and Legacy")
     parser.add_argument("--inkscape", default=os.environ.get("INKSCAPE", "inkscape"))
     parser.add_argument("--poise-outline-width", type=float, help="Override the Poise outline width on the 32 px canvas")
+    parser.add_argument("--poise-linux-sizes", type=int, nargs="+", metavar="N",
+                        help="Replace the Poise Xcursor sizes with nominal sizes from 12 to 240")
     args = parser.parse_args()
     platforms = tuple(dict.fromkeys(args.platform)) if args.platform else PLATFORMS
     try:
         build_distributions(
             args.version, args.output, platforms, args.inkscape, args.edition,
             poise_outline_width=args.poise_outline_width,
+            poise_linux_sizes=args.poise_linux_sizes,
         )
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         parser.exit(1, f"{exc}\n")

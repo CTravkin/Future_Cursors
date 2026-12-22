@@ -45,6 +45,7 @@ class MousecapeTests(unittest.TestCase):
     def setUp(self):
         self.destination = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.theme = {
+            "release": {"version": "1.2.3", "build": 37},
             "pixel_sizes": [32, 40, 48, 64],
             "nominal_sizes": [24, 30, 36, 48],
             "macos": {
@@ -92,7 +93,7 @@ class MousecapeTests(unittest.TestCase):
                 cape = plistlib.loads(output.read_bytes())
                 self.assertEqual(name, cape["CapeName"])
                 self.assertEqual("yeyushengfan258", cape["Author"])
-                self.assertEqual(1.0, cape["CapeVersion"])
+                self.assertEqual(37.0, cape["CapeVersion"])
                 self.assertEqual(2.0, cape["Version"])
                 self.assertEqual(2.0, cape["MinimumVersion"])
                 self.assertIs(cape["Cloud"], False)
@@ -174,7 +175,7 @@ class MousecapeTests(unittest.TestCase):
             record = cape[f"com.apple.cursor.{identifier}"]
             self.assertEqual(record["FrameCount"], 1)
             self.assertEqual((record["HotSpotX"], record["HotSpotY"]), (hotspot, hotspot))
-            for n, png in zip((32, 64), record["Representations"], strict=True):
+            for n, png in zip((32, 64, 160, 320), record["Representations"], strict=True):
                 with self.subTest(role=role, size=n), Image.open(BytesIO(png)) as image:
                     self.assertEqual(image.size, (n, n))
                     self.assertEqual(image.tobytes(), frames(base / f"{role}.svg", n).tobytes())
@@ -197,7 +198,7 @@ class MousecapeTests(unittest.TestCase):
         cape = plistlib.loads((self.destination / "Probe.cape").read_bytes())["Cursors"]
         fist, palm, up, down, both = (cape[key] for key in identifiers)
         orders = (range(6), range(5, -1, -1), (0, 1, 2, 3, 4, 5, 4, 3, 2, 1))
-        for layer, size in enumerate((32, 64)):
+        for layer, size in enumerate((32, 64, 160, 320)):
             poses = []
             for record, order in zip((up, down, both), orders, strict=True):
                 self.assertEqual((record["FrameCount"], record["FrameDuration"]), (len(order), 0.5))
@@ -251,7 +252,7 @@ class MousecapeTests(unittest.TestCase):
             states = [cape[f"com.apple.cursor.{i}"] for i in (a, pair, b)]
             for state in states:
                 self.assertEqual((state["HotSpotX"], state["HotSpotY"]), (16, 16))
-            for index, n in enumerate((32, 64)):
+            for index, n in enumerate((32, 64, 160, 320)):
                 with self.subTest(pair=pair, size=n):
                     first, both, last = (Image.open(BytesIO(s["Representations"][index])) for s in states)
                     self.assertEqual(both.tobytes(), frames(base / f"{source}.svg", n).tobytes())
@@ -267,11 +268,17 @@ class MousecapeTests(unittest.TestCase):
                     else:
                         self.assertEqual(max(x1 - x0, y1 - y0), 14 * n // 32 + 1)
                         # Include partially covered pixels when the 2.5 px bar lands between pixel edges.
-                        self.assertEqual(min(x1 - x0, y1 - y0), 3 if n == 32 else 5)
+                        self.assertEqual(min(x1 - x0, y1 - y0), 2 * round(1.25 * n / 32) + 1)
                     for single, sign in ((first, 1), (last, -1)):
                         x, y = c + sign * dx * n // 4, c + sign * dy * n // 4
                         self.assertGreater(single.getpixel((x, y))[3], 0)
                         self.assertEqual(single.getpixel((2 * c - x, 2 * c - y))[3], 0)
+
+    def test_rejects_incomplete_or_out_of_order_density_slots(self):
+        for sizes in ([], [0, 0], [32, 32], [32, 64, 160], [32, 64, 320, 160]):
+            with self.subTest(sizes=sizes), self.assertRaisesRegex(ValueError, "Mousecape scales"):
+                self.theme["macos"]["pixel_sizes"] = sizes
+                self.build()
 
     def test_rejects_animation_with_uneven_frame_delays(self):
         self.theme["cursors"]["wait"]["delays"][1] = 60

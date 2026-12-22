@@ -16,6 +16,8 @@ FILE_HEADER = Struct("<4s3I")
 TOC_ENTRY = Struct("<3I")
 IMAGE_HEADER = Struct("<9I")
 IMAGE_TYPE = 0xFFFD0002
+COMMENT_HEADER = Struct("<5I")
+COMMENT_TYPE = 0xFFFE0001
 FILE_VERSION = 0x00010000
 IMAGE_VERSION = 1
 STATIC_DELAY = 50  # xcursorgen's default when the delay is omitted.
@@ -27,13 +29,14 @@ def _write_cursor(
     cursor: dict,
     artwork: Path,
     render: Callable[[Path, int], Image],
+    comments: tuple[bytes, ...] = (),
 ) -> None:
     frames = list(zip(cursor["frames"], cursor["delays"], strict=True))
     if not frames:
         raise ValueError(f"{output.name} has no cursor frames")
 
-    image_count = len(theme["pixel_sizes"]) * len(frames)
-    offset = FILE_HEADER.size + TOC_ENTRY.size * image_count
+    count = len(theme["pixel_sizes"]) * len(frames) + len(comments)
+    offset = FILE_HEADER.size + TOC_ENTRY.size * count
     table = []
     chunks = []
     for pixel_size, nominal_size, (x, y) in zip(
@@ -51,6 +54,12 @@ def _write_cursor(
             if image.size != (pixel_size, pixel_size):
                 raise ValueError(f"{frame} rendered to {image.size}, expected {pixel_size} px square")
 
+            # Antialiasing can put the theoretical tip just below half coverage.
+            if direction or "raster_hotspots" in cursor:
+                dx, dy = {"w": (1, 0), "e": (-1, 0), "n": (0, 1), "s": (0, -1)}[direction or "n"]
+                if image.getpixel((x, y))[3] < 128:
+                    x, y = x + dx, y + dy
+
             # Xcursor stores premultiplied ARGB integers in little-endian order.
             pixels = image.convert("RGBA").convert("RGBa").tobytes("raw", "BGRa")
             table.append(TOC_ENTRY.pack(IMAGE_TYPE, nominal_size, offset))
@@ -61,8 +70,15 @@ def _write_cursor(
             chunks.append(pixels)
             offset += IMAGE_HEADER.size + len(pixels)
 
+    # Xcursor comment subtypes are copyright, license and other, in that order.
+    for subtype, payload in enumerate(comments, 1):
+        table.append(TOC_ENTRY.pack(COMMENT_TYPE, subtype, offset))
+        chunks.append(COMMENT_HEADER.pack(COMMENT_HEADER.size, COMMENT_TYPE, subtype, 1, len(payload)))
+        chunks.append(payload)
+        offset += COMMENT_HEADER.size + len(payload)
+
     with output.open("wb") as file:
-        file.write(FILE_HEADER.pack(b"Xcur", FILE_HEADER.size, FILE_VERSION, image_count))
+        file.write(FILE_HEADER.pack(b"Xcur", FILE_HEADER.size, FILE_VERSION, count))
         file.writelines(table)
         file.writelines(chunks)
 
@@ -84,12 +100,14 @@ def _alias_source(alias: str, aliases: dict[str, str], cursors: Path) -> Path:
 
 def _write_scalable_cursors(destination: Path, theme: dict, svg_sources: Mapping[str, Path]) -> None:
     # The artwork uses a 32 px canvas for the 24 px nominal cursor size.
-    base_index = theme["pixel_sizes"].index(32)
-    nominal_size = theme["nominal_sizes"][base_index]
+    nominal_size = 24
     for role, cursor in theme["cursors"].items():
         directory = destination / role
         directory.mkdir(parents=True)
-        x, y = cursor.get("hotspot_32", cursor["hotspots"][base_index])
+        if "hotspot_32" in cursor:
+            x, y = cursor["hotspot_32"]
+        else:
+            x, y = cursor["hotspots"][theme["pixel_sizes"].index(32)]
         animated = len(cursor["frames"]) > 1
         metadata = []
         for filename, delay in zip(cursor["frames"], cursor["delays"], strict=True):
@@ -114,16 +132,30 @@ def build_variant(
     render: Callable[[Path, int], Image],
     *,
     svg_sources: Mapping[str, Path] | None = None,
+    version_label: str | None = None,
 ) -> dict[str, str]:
     """Write one theme and return relative alias paths for the tar writer."""
     theme_name = variant["name"]
     output = destination / theme_name.replace(" ", "-")
     cursors = output / "cursors"
     cursors.mkdir(parents=True)
-    (output / "index.theme").write_text(f"[Icon Theme]\nName={theme_name}\n", encoding="utf-8", newline="\n")
+    index = f"[Icon Theme]\nName={theme_name}\n"
+    comments = ()
+    if author := variant.get("author"):
+        if version_label is None:
+            release = theme["release"]
+            version_label = f"{release['version']} (build {release['build']})"
+        label = f"{theme_name} {version_label} by {author}"
+        index += f"Comment={label}\nExample=left_ptr\nHidden=false\n"
+        comments = (
+            f"Copyright (c) 2026 {author}".encode(),
+            b"GNU General Public License, version 3. See LICENSE and NOTICE.",
+            label.encode(),
+        )
+    (output / "index.theme").write_text(index, encoding="utf-8", newline="\n")
 
     for name, cursor in theme["cursors"].items():
-        _write_cursor(cursors / name, theme, cursor, artwork, render)
+        _write_cursor(cursors / name, theme, cursor, artwork, render, comments)
 
     archive_aliases = {}
     aliases = theme["aliases"]
