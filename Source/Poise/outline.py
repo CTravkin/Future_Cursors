@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 SVG = "{http://www.w3.org/2000/svg}"
 OUTLINE = "data-poise-outline"
 FACE_WIDTH = "data-poise-face-width"
+CELL_CENTER = 15.5
 AUTHORING_ATTRIBUTES = re.compile(r'''\s+data-poise-(?:outline|face-width)=(?:"[^"]*"|'[^']*')''')
 
 
@@ -43,9 +44,68 @@ def arrow_path(inset):
     )
 
 
+def resize_path(inset, *, upright=False):
+    """Inset a T2 head or its 45° upright variant, keeping the same wing and notch arcs."""
+    corner, notch = 1.7, 4.75
+    r, q = corner - inset, notch + inset
+    # The wing and notch circles touch at 30° from the axis for every inset.
+    cosine = math.sqrt(3) / 2
+    x = (corner + notch) / 2
+    sine, flank = (math.sin(math.pi / 8), math.cos(math.pi / 8)) if upright else (.5, cosine)
+    y = corner + x * flank / sine
+    center = y + 2 * x * cosine
+
+    def arc(radius, sweep, a, b):
+        value = _svg_number(radius)
+        return f"A {value} {value} 0 0 {sweep} {_svg_number(a)} {_svg_number(b)}"
+
+    dx, dy = r * flank, r * sine
+    return " ".join((
+        f"M {_svg_number(-dx)} {_svg_number(corner - dy)}",
+        arc(r, 1, dx, corner - dy),
+        f"L {_svg_number(x + dx)} {_svg_number(y - dy)}",
+        arc(r, 1, x, y + r), arc(r, 1, q / 2, center - q * cosine),
+        arc(q, 0, 0, center - q), arc(q, 0, -q / 2, center - q * cosine),
+        arc(r, 1, -x, y + r), arc(r, 1, -x - dx, y - dy), "Z",
+    ))
+
+
+def crosshair_accent_path(inset):
+    """Keep the part of the J disc inside the face, above the inset notch arc."""
+    corner, notch, radius = 1.7, 4.75, 2.5
+    cosine = math.sqrt(3) / 2
+    center = corner + 2 * (corner + notch) * cosine
+    # The disc passes through both outer joins at x = ±notch/2.
+    distance = notch * cosine + math.sqrt(radius**2 - (notch / 2)**2)
+    q = notch + inset
+    # Common chord of the disc and the inset notch circle.
+    offset = (distance**2 + radius**2 - q**2) / (2 * distance)
+    x = _svg_number(math.sqrt(radius**2 - offset**2))
+    y = _svg_number(center - distance + offset)
+    r = _svg_number(q)
+    return (f"M -{x} {y} A {radius} {radius} 0 {int(offset > 0)} 1 {x} {y} "
+            f"A {r} {r} 0 0 0 -{x} {y} Z")
+
+
+def camera_path(inset):
+    """Offset the 30 degree shoulder and keep its concave join sharp."""
+    r = 2.5 - inset
+    run = math.tan(math.radians(15))
+    join = 21.5 - 3 * math.sqrt(3) + inset * run
+    cap = 21.5 + 2.5 * run
+    arc = f"A{r:g} {r:g} 0 0 1"
+    return (
+        f"M{4 + inset:g} 12.5 {arc} 6.5 {10 + inset:g} "
+        f"L{join:.7f} {10 + inset:g} L{cap - r / 2:.7f} {9.5 - r * math.sqrt(3) / 2:.7f} "
+        f"{arc} {cap:.7f} {7 + inset:g} L25.5 {7 + inset:g} {arc} {28 - inset:g} 9.5 "
+        f"L{28 - inset:g} 19.5 {arc} 25.5 {22 - inset:g} L6.5 {22 - inset:g} "
+        f"{arc} {4 + inset:g} 19.5 Z"
+    )
+
+
 def cell_path(inset):
     """Rotate one arm and its inside corner about the center of pixel (15, 15)."""
-    center, half = 15.5, 2.5
+    center, half = CELL_CENTER, 2.5
     cap, corner, join = 4, 1.25, 0.3125
     # A parallel offset preserves both arc centers and their common tangent.
     dx = half - corner
@@ -200,6 +260,17 @@ class PoiseOutline:
                 mode = element.attrib.pop(OUTLINE, None)
                 if mode == "arrow":
                     element.set("d", arrow_path(self.width))
+                elif mode in ("resize", "upright"):
+                    element.set("d", resize_path(self.width, upright=mode == "upright"))
+                elif mode == "crosshair-accent":
+                    element.set("d", crosshair_accent_path(self.width))
+                elif mode == "camera":
+                    element.set("d", camera_path(self.width))
+                    tree.find(".//*[@id='lens']").set("r", _svg_number(8 - self.width))
+                elif mode == "scroll":
+                    # Inset both strokes and the hub from the fixed outer silhouette.
+                    element.find(f"{SVG}path").set("stroke-width", _svg_number(4 - 2 * self.width))
+                    element.find(f"{SVG}circle").set("r", _svg_number(4.875 - self.width))
                 elif mode == "cell":
                     element.set("d", cell_path(self.width))
                     tree.find(".//*[@id='accent']").set("cy", _svg_number(cell_accent_y(self.width)))

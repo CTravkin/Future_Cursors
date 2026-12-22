@@ -5,11 +5,15 @@ from pathlib import Path
 
 from PIL import Image
 
+from Source.Poise.arrows import single_direction
+from Source.Poise.counting import stabilize_hands
+
 
 def _sprite(
     frames: list[Path],
     size: int,
     render: Callable[[Path, int], Image.Image],
+    direction: str | None = None,
 ) -> bytes:
     # Mousecape takes one PNG per density and reads its frames from top to bottom.
     with Image.new("RGBA", (size, size * len(frames))) as strip, BytesIO() as png:
@@ -17,7 +21,7 @@ def _sprite(
             frame = render(path, size)
             if frame.mode != "RGBA" or frame.size != (size, size):
                 raise ValueError(f"{path}: expected a {size}×{size} RGBA cursor frame")
-            strip.paste(frame, (0, index * size))
+            strip.paste(single_direction(frame, direction) if direction else frame, (0, index * size))
         strip.save(png, format="PNG")
         return png.getvalue()
 
@@ -29,6 +33,7 @@ def _cursor_data(
     base_index: int,
     artwork: Path,
     render: Callable[[Path, int], Image.Image],
+    direction: str | None = None,
 ) -> dict:
     frames = [artwork / frame for frame in cursor["frames"]]
     frame_count = len(frames)
@@ -46,7 +51,7 @@ def _cursor_data(
             raise ValueError(f"{source}: Mousecape requires one positive frame delay for all frames")
         duration = delays[0] / 1000
 
-    # The 1x hotspot is in points. Mousecape scales it for the 2x representation.
+    # All representations share a single hotspot in points.
     hotspot_x, hotspot_y = cursor["hotspots"][base_index]
     if "hotspot_32" in cursor:
         hotspot_x, hotspot_y = (coord * pixel_sizes[0] / 32 for coord in cursor["hotspot_32"])
@@ -57,7 +62,7 @@ def _cursor_data(
         "HotSpotY": float(hotspot_y),
         "PointsWide": float(pixel_sizes[0]),
         "PointsHigh": float(pixel_sizes[0]),
-        "Representations": [_sprite(frames, size, render) for size in pixel_sizes],
+        "Representations": [_sprite(frames, size, render, direction) for size in pixel_sizes],
     }
 
 
@@ -67,27 +72,51 @@ def build_variant(
     artwork: Path,
     destination: Path,
     render: Callable[[Path, int], Image.Image],
+    *,
+    version: str | None = None,
 ) -> None:
     """Write a Mousecape v2 cape from the variant's original artwork."""
     macos = theme["macos"]
     pixel_sizes = macos["pixel_sizes"]
-    if len(pixel_sizes) != 2 or pixel_sizes[0] <= 0 or pixel_sizes[1] != pixel_sizes[0] * 2:
-        raise ValueError("Mousecape requires 1x and 2x cursor pixel sizes")
+    if not pixel_sizes or pixel_sizes[0] <= 0 or pixel_sizes not in (
+        [pixel_sizes[0] * scale for scale in (1, 2)],
+        [pixel_sizes[0] * scale for scale in (1, 2, 5, 10)],
+    ):
+        raise ValueError("Expected Mousecape scales 1x, 2x with optional 5x and 10x")
     base_index = theme["pixel_sizes"].index(pixel_sizes[0])
 
-    roles = macos["roles"]
+    directions = macos.get("directions", {})
+    roles = {key: (source, directions.get(key)) for key, source in macos["roles"].items()}
+    hands = {}
+    counting = macos.get("counting")
+    if counting and not counting["sequences"].keys().isdisjoint(macos["roles"].values()):
+        paths = [artwork / name for name in counting["frames"]]
+        for size in pixel_sizes:
+            poses = stabilize_hands([render(path, size) for path in paths])
+            hands.update({(path, size): pose for path, pose in zip(paths, poses, strict=True)})
+
+    def render_frame(path, size):
+        if (path, size) in hands:
+            return hands[path, size]
+        return render(path, size)
+
     definitions = {
-        source: _cursor_data(source, theme["cursors"][source], pixel_sizes, base_index, artwork, render)
-        for source in dict.fromkeys(roles.values())
+        (source, direction): _cursor_data(
+            source, theme["cursors"][source], pixel_sizes, base_index, artwork, render_frame, direction,
+        )
+        for source, direction in dict.fromkeys(roles.values())
     }
+    prefix = macos.get("identifier_prefix", "com.github.ctravkin.future-cursors")
+    # Mousecape reads a decimal number. Keep X.Y.Z and the build in Credits.txt.
+    major, minor, _ = (version or theme["release"]["version"]).split(".")
     cape = {
         "Author": variant.get("author", "yeyushengfan258"),
         "CapeName": variant["name"],
-        "CapeVersion": 1.0,
+        "CapeVersion": float(f"{major}.{minor}"),
         "Cloud": False,
-        "Cursors": {identifier: definitions[source] for identifier, source in roles.items()},
+        "Cursors": {identifier: definitions[key] for identifier, key in roles.items()},
         "HiDPI": True,
-        "Identifier": f"com.github.ctravkin.future-cursors.{variant['id']}",
+        "Identifier": f"{prefix}.{variant['id']}" if prefix else variant["id"],
         "MinimumVersion": 2.0,
         "Version": 2.0,
     }

@@ -11,3 +11,15 @@ variants = [
     { id = "violet", name = "Future Violet", dark = false, accent = "#6441eb" },
     { id = "black-violet", name = "Future Dark Violet", dark = true, accent = "#6f4df1" },
 ]
+
+# Display order for Poise. Each accent has a light and a dark scheme.
+[poise]
+Crimson = "#d90813"
+Copper = "#dc6c25"
+Amber = "#f09c00"
+Peridot = "#819548"
+Emerald = "#009473"
+Viridian = "#009499"
+Azure = "#0077cf"
+Amethyst = "#6e5aae"
+Slate = "#646673"

@@ -54,14 +54,14 @@ $state = @{ Reloads = 0 }
 $settings.SetValue('', 'Future Black')
 $settings.SetValue('Arrow', 'C:\Example\other.cur')
 $settings.SetValue('CursorBaseSize', 48, 'DWord')
-Reset-ActiveCursorTheme $settings 'Future Cyan' $directory { throw 'Inactive scheme was changed' }
+Reset-ActiveCursorTheme $settings $directory { throw 'Inactive scheme was changed' }
 Assert-True ($settings.GetValue('') -eq 'Future Black') 'The other scheme should remain active'
 Assert-True ($settings.GetValue('Arrow') -eq 'C:\Example\other.cur') 'The other cursor was changed'
 
 # A customized scheme may still refer to a file from the theme being removed.
 $settings.SetValue('IBeam', "$directory\future_beam.cur")
 $settings.SetValue('Pan', "$directory\future_move.cur")
-Reset-ActiveCursorTheme $settings 'Future Cyan' $directory { $state.Reloads++ }
+Reset-ActiveCursorTheme $settings $directory { $state.Reloads++ }
 Assert-True ($settings.GetValue('') -eq 'Windows Aero') 'The Windows scheme was not selected'
 Assert-True ($settings.GetValue('Scheme Source') -eq 2) 'The scheme must be marked as built-in'
 Assert-True ($settings.GetValue('Pan') -eq '') 'A custom role still refers to an owned file'
@@ -77,7 +77,7 @@ Assert-True ($settings.GetValue('Person') -eq $newPaths[16]) 'The last cursor ro
 Assert-True ($state.Reloads -eq 2) 'Installing a scheme must also reload cursors'
 $failed = $false
 try {
-    Reset-ActiveCursorTheme $settings 'Future Cyan' $directory { throw 'Cannot refresh cursors' }
+    Reset-ActiveCursorTheme $settings $directory { throw 'Cannot refresh cursors' }
 } catch {
     $failed = $_.Exception.Message -eq 'Cannot refresh cursors'
 }
@@ -191,7 +191,7 @@ Assert-True ([IO.File]::Exists($legacyEditionPath)) 'The other edition lost its 
 
 # Updating a currently applied scheme must restore its files before reloading the old pointers.
 $rollbackAccount = [TestCursorRegistry]::new()
-$rollbackScheme = 'Poise Rollback'
+$rollbackScheme = 'Future Rollback'
 $rollbackDirectory = Join-Path $profileA "Future Cursors\$rollbackScheme"
 $rollbackArrow = Join-Path $rollbackDirectory $cursorFile
 [IO.File]::WriteAllText((Join-Path $source $cursorFile), 'previous cursor')
@@ -234,7 +234,7 @@ Assert-True ([IO.Directory]::Exists((Join-Path $rollbackDirectory $newRole))) 'R
 Assert-True ($rollbackAccount.Schemes.GetValue($rollbackScheme) -eq $oldRegistration) 'The interrupted update changed the saved scheme'
 
 # Failed first-time setup must leave no scheme directory or saved entry.
-$freshScheme = 'Poise Fresh Failure'
+$freshScheme = 'Future Fresh Failure'
 $failed = $false
 try {
     Invoke-CursorSetup 'install' $freshScheme @($cursorFile) $source $profileA $windows $rollbackAccount -reusesName $true -reload {
@@ -247,3 +247,30 @@ Assert-True $failed 'The installer did not report the fresh installation failure
 Assert-True (-not [IO.Directory]::Exists((Join-Path $profileA "Future Cursors\$freshScheme"))) 'A failed first installation left theme files behind'
 Assert-True ($null -eq $rollbackAccount.Schemes.GetValue($freshScheme)) 'A failed first installation left a registered scheme behind'
 Assert-True ($rollbackAccount.Settings.GetValue('') -eq $rollbackScheme) 'A failed first installation changed the active theme'
+
+# Exercise the generated Poise script against isolated files and registry objects.
+$text = [IO.File]::ReadAllText($env:POISE_TEST_SETUP)
+$body = ($text -split '(?m)^# PowerShell\r?$', 2)[1]
+. ([scriptblock]::Create(($body -split '(?m)^# Run cursor setup\r?$', 2)[0]))
+Assert-True ($body.Contains('$windows = $null')) 'Poise should only manage per-user registrations'
+$poise = [TestCursorRegistry]::new()
+$name = 'Poise Amber Dark'
+$external = Join-Path $windows "Cursors\$name\poise_arrow.cur"
+$poise.Settings.SetValue('', $name)
+$poise.Settings.SetValue('Arrow', $external)
+$poise.Schemes.SetValue($name, $external)
+$declarations = ($body -split '(?m)^# Run cursor setup\r?$', 2)[1]
+$names = [regex]::Matches($declarations, "'(poise_[a-z]+\.(?:cur|ani))'")
+$files = @($names | ForEach-Object { $_.Groups[1].Value })
+Assert-True ($files.Count -eq 17) 'Unexpected number of Poise cursors'
+Invoke-CursorSetup 'uninstall' $name $files '' $profileA $null $poise { throw 'Unrelated scheme reset' }
+Assert-True ($poise.Schemes.GetValue($name) -eq $external) 'Unrelated scheme unregistered'
+$source = Split-Path $env:POISE_TEST_SETUP
+Invoke-CursorSetup 'install' $name $files $source $profileA $null $poise {}
+$installed = Join-Path $profileA "Poise\$name"
+Assert-True ($poise.Settings.GetValue('Arrow') -eq "$installed\poise_arrow.cur") 'Incorrect Poise path'
+Assert-True ($poise.Schemes.GetValue($name).Split(',').Count -eq 17) 'Incomplete Poise registration'
+Invoke-CursorSetup 'uninstall' $name $files '' $profileA $null $poise {}
+Assert-True (-not [IO.Directory]::Exists($installed)) 'Poise files remained after removal'
+Assert-True ($null -eq $poise.Schemes.GetValue($name)) 'Poise registration remained after removal'
+Assert-True ($poise.Settings.GetValue('') -eq 'Windows Aero') 'Poise remained active after removal'

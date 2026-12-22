@@ -64,6 +64,8 @@ jobs:
         run: |
           python -m unittest discover -s Tests -v
           python -m Source.build --edition original --edition legacy --edition poise --version "$VERSION" --output Builds
+      - name: Check archive contents, cursor sizes and metadata
+        run: python -m Tests.check_packages Builds
       - name: Load the Xcursor themes on an X11 server
         env:
           VERSION: ${{ steps.version.outputs.value }}
@@ -74,7 +76,7 @@ jobs:
             path="$RUNNER_TEMP/xcursor/$edition"
             mkdir -p "$path"
             tar -xzf "Builds/$name/${name// /_}_Linux_${VERSION}.tar.gz" -C "$path"
-            xvfb-run -a python -m Tests.check_linux "$path/$name" --edition "$edition"
+            xvfb-run -a python -m Tests.check_linux "$path" --edition "$edition"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -108,7 +110,7 @@ jobs:
             $prefix = $name.Replace(' ', '_')
             $path = Join-Path $env:RUNNER_TEMP "future-windows-$($edition.Key)"
             Expand-Archive -LiteralPath "Builds/$name/${prefix}_Windows_$env:VERSION.zip" -DestinationPath $path
-            python -m Tests.check_windows (Join-Path $path $name) --edition $edition.Key
+            python -m Tests.check_windows $path --edition $edition.Key
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 
@@ -125,7 +127,7 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           for name in 'Future Original' 'Future Legacy' 'Poise'; do
-            unzip -q "Builds/$name/${name// /_}_macOS_${VERSION}.zip" -d "$RUNNER_TEMP/capes"
+            unzip -q "Builds/$name/${name// /_}_macOS_${VERSION}.zip" -d "$RUNNER_TEMP/capes/$name"
             plutil -lint -- "$RUNNER_TEMP/capes/$name/"*.cape
           done
 
@@ -146,15 +148,37 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
           BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
         run: |
+          title="Future Cursors $VERSION (build $BUILD_NUMBER)"
+          assets=()
+          for edition in Original Legacy; do
+            for platform in Windows Linux macOS; do
+              ext=zip
+              if [[ "$platform" == Linux ]]; then ext=tar.gz; fi
+              path="Builds/Future $edition/Future_${edition}_${platform}_${VERSION}.$ext"
+              test -s "$path"
+              assets+=("$path#Future $edition for $platform")
+            done
+          done
+          check_draft() {
+            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft,tagName,name,assets |
+              python3 -c '
+          import json, os, sys
+          from pathlib import Path
+
+          phase, title, *files = sys.argv[1:]
+          release = json.load(sys.stdin)
+          if not release["isDraft"] or release["tagName"] != os.environ["GITHUB_REF_NAME"] or release["name"] != title:
+              sys.exit("Expected the Future Cursors draft for the current tag")
+          expected = {Path(f.split("#")[0]).name for f in files}
+          actual = {a["name"] for a in release["assets"]}
+          if actual - expected or (phase == "after" and actual != expected):
+              sys.exit(f"Unexpected release inventory ({phase} upload): {sorted(actual ^ expected)}")
+          ' "$1" "$title" "${assets[@]}"
+          }
           if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-              --verify-tag --draft --title "Future Cursors $VERSION (build $BUILD_NUMBER)" --generate-notes
+              --verify-tag --draft --title "$title" --generate-notes
           fi
-          test "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
-          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
-            "Builds/Future Original/Future_Original_Windows_${VERSION}.zip#Future Original for Windows" \
-            "Builds/Future Original/Future_Original_Linux_${VERSION}.tar.gz#Future Original for Linux" \
-            "Builds/Future Original/Future_Original_macOS_${VERSION}.zip#Future Original for macOS" \
-            "Builds/Future Legacy/Future_Legacy_Windows_${VERSION}.zip#Future Legacy for Windows" \
-            "Builds/Future Legacy/Future_Legacy_Linux_${VERSION}.tar.gz#Future Legacy for Linux" \
-            "Builds/Future Legacy/Future_Legacy_macOS_${VERSION}.zip#Future Legacy for macOS"
+          check_draft before
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
+          check_draft after

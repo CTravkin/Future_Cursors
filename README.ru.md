@@ -1,12 +1,17 @@
-# Future Cursors
+# Poise Cursor
 
 [English](README.md) · **Русский**
 
-Набор тем курсоров для Linux, Windows и macOS.
-
-Эта версия основана на [оригинальном репозитории yeyushengfan258](https://github.com/yeyushengfan258/Future-cursors).
+Poise — набор тем курсоров для Linux, Windows и macOS. Источники вдохновения и лицензии указаны в [NOTICE](Source/Artwork/Poise/NOTICE).
 
 <details open>
+<summary><strong>Poise</strong></summary>
+
+![Указатели Poise, счет на пальцах и анимации загрузки в девяти парах светлых и темных тем](Assets/Previews/Poise/Poise_Cursors.png)
+
+</details>
+
+<details>
 <summary><strong>Future Original</strong></summary>
 
 ![Большое превью Future Original и девять цветовых карточек в три ряда](Assets/Previews/Future%20Original/Future_Cursors.png)
@@ -22,44 +27,77 @@
 
 ## Функции
 
-- **Две серии.** В Future Original направление отмечено треугольником с точкой. Future Legacy возвращает 23 более ранние формы, включая классические стрелки и текстовые указатели. Серии можно установить одновременно.
-- **Анимации загрузки.** В Future Original сегменты используют шесть ступеней светлоты. В Future Legacy все сегменты используют один цвет акцента темы.
-- **Десять тем в каждой серии.** Белый указатель доступен с акцентами Amber, Graphite, Cyan, Scarlet и Violet, черный — с серым, Amber, Cyan, Scarlet и Violet.
+- **Три серии.** В Poise у указателей нет теней. В Future Original направление отмечено треугольником с точкой. Future Legacy возвращает 23 более ранние формы, включая классические стрелки и текстовые указатели. Серии можно установить одновременно.
+- **Анимации загрузки.** В Poise пять однотонных точек вращаются и плавно пульсируют. В цветных темах Future Original используются шесть оттенков акцента.
+- **18 тем Poise.** У каждого акцента есть светлая и темная версии, например `Poise Amber` и `Poise Amber Dark`. В обеих версиях цвет вставок и точек загрузки одинаковый. В Future Original и Future Legacy по-прежнему по десять тем.
 - **Исходники.** Редактируемые SVG и настройки сборки в [`Source/`](Source/), авторский снимок [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) в [`Upstream/`](Upstream/).
-- **Темы.** В каждой серии [десять палитр](Source/palettes.toml) используют [общие формы SVG](Source/Artwork/). В Legacy хранятся только формы, которые отличаются от Original.
+- **Темы.** В каждой серии [палитры](Source/palettes.toml) используют [общие формы SVG](Source/Artwork/). В Legacy хранятся только формы, которые отличаются от Original.
 - **Сборщики.** Скрипты для [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py) и [macOS](Source/Platforms/macos.py).
 - **Превью**
+  - **Poise** · [Полные превью](Assets/Previews/Poise/) · [Миниатюры](Assets/Previews/Poise/Thumbnails/)
   - **Future Original** · [Полные превью](Assets/Previews/Future%20Original/) · [Миниатюры](Assets/Previews/Future%20Original/Thumbnails/)
   - **Future Legacy** · [Полные превью](Assets/Previews/Future%20Legacy/) · [Миниатюры](Assets/Previews/Future%20Legacy/Thumbnails/)
+
+## Палитра Poise
+
+| Акцент | HEX | Светлая тема | Темная тема |
+| --- | --- | --- | --- |
+| Crimson | `#D90813` | [Poise Crimson](Assets/Previews/Poise/Poise_Crimson.png) | [Poise Crimson Dark](Assets/Previews/Poise/Poise_Crimson_Dark.png) |
+| Copper | `#DC6C25` | [Poise Copper](Assets/Previews/Poise/Poise_Copper.png) | [Poise Copper Dark](Assets/Previews/Poise/Poise_Copper_Dark.png) |
+| Amber | `#F09C00` | [Poise Amber](Assets/Previews/Poise/Poise_Amber.png) | [Poise Amber Dark](Assets/Previews/Poise/Poise_Amber_Dark.png) |
+| Peridot | `#819548` | [Poise Peridot](Assets/Previews/Poise/Poise_Peridot.png) | [Poise Peridot Dark](Assets/Previews/Poise/Poise_Peridot_Dark.png) |
+| Emerald | `#009473` | [Poise Emerald](Assets/Previews/Poise/Poise_Emerald.png) | [Poise Emerald Dark](Assets/Previews/Poise/Poise_Emerald_Dark.png) |
+| Viridian | `#009499` | [Poise Viridian](Assets/Previews/Poise/Poise_Viridian.png) | [Poise Viridian Dark](Assets/Previews/Poise/Poise_Viridian_Dark.png) |
+| Azure | `#0077CF` | [Poise Azure](Assets/Previews/Poise/Poise_Azure.png) | [Poise Azure Dark](Assets/Previews/Poise/Poise_Azure_Dark.png) |
+| Amethyst | `#6E5AAE` | [Poise Amethyst](Assets/Previews/Poise/Poise_Amethyst.png) | [Poise Amethyst Dark](Assets/Previews/Poise/Poise_Amethyst_Dark.png) |
+| Slate | `#646673` | [Poise Slate](Assets/Previews/Poise/Poise_Slate.png) | [Poise Slate Dark](Assets/Previews/Poise/Poise_Slate_Dark.png) |
+
+Во всех темах кольцо и диагональ знака запрета окрашены в Signal `#E6322F`. Подложка остается белой `#F8F7F4`. В указателе с черепом используются те же два цвета.
+
+Три названия отсылают к цветам Pantone [Peridot](https://www.pantone.com/na/en-us/color-finder/17-0336-tcx), [Emerald](https://www.pantone.com/color-finder/17-5641-tcx) и [Viridian Green](https://www.pantone.com/na/en-us/color-finder/17-5126-tcx). В Poise последнее сокращено до Viridian. В таблице указаны экранные значения HEX, используемые в курсорах.
 
 ## Платформы
 
 | Платформа | Формат | В каждой теме | Размеры курсоров |
 | --- | --- | --- | --- |
-| Linux | Xcursor в `cursors/` и KDE SVG в `cursors_scalable/` | 47 курсоров и 66 имен совместимости в каждом формате | Масштабируемые SVG. Номинальные размеры Xcursor 24, 30, 36 и 48 соответствуют кадрам 32, 40, 48 и 64 px |
-| Windows | `.cur`, `.ani` | 17 курсоров (15 статичных, 2 анимированных) | 20 размеров от 32 до 256 px для статичных курсоров<br>12 размеров от 32 до 256 px для указателя фоновой работы Future Original<br>9 размеров от 32 до 144 px для остальных анимаций |
-| macOS | Mousecape `.cape` | 44 привязки для 36 курсоров | 32 px (1×) и 64 px (2×) |
+| Linux | Xcursor и KDE SVG | В каждом формате у Poise 47 курсоров и 87 имен совместимости, у Original и Legacy по 47 курсоров и 66 имен | Масштабируемые SVG. У Poise 14 размеров Xcursor (12, 18, 24, 30, 32, 36, 42, 48, 54, 60, 64, 66, 72 и 96). У Original и Legacy — 24, 30, 36 и 48 |
+| Windows | `.cur`, `.ani` | 17 курсоров (15 статичных, 2 анимированных) | 20 размеров от 32 до 256 px для статичных курсоров<br>13 размеров от 32 до 256 px для указателя фоновой работы Poise<br>9 размеров от 32 до 144 px для остальных анимаций |
+| macOS | Mousecape `.cape` | В Poise 41 курсор и 51 привязка. В Original и Legacy по 36 курсоров и 44 привязки | В Poise 32, 64, 160 и 320 px (1×, 2×, 5× и 10×). В Original и Legacy 32 и 64 px |
 
-Курсор ожидания и указатель с индикатором фоновой работы содержат по 23 кадра. Точные размеры и назначения указаны в [конфигурации тем](Source/theme.toml).
+В Poise одна вертикальная стрелка служит для специального выделения в Windows и для имен `center_ptr`, `up-arrow` и `up_arrow` в Linux. У граней и углов в Linux есть собственные индикаторы. При обновлении темы в Linux замените ее каталог целиком, чтобы в нем не остались устаревшие файлы стрелок.
+
+В macOS точка обозначает изменение размера окна, а полоса — перемещение разделителя между панелями, столбцами или строками. Если доступно только одно направление, остается одна стрелка. Индикатор и точка срабатывания сохраняют свое положение.
+
+Для снимков окна с сохранением в файл или копированием в буфер обмена Poise использует один фотоаппарат. Точка срабатывания находится в центре объектива. При удалении объекта перетаскиванием (Poof) рядом со стрелкой появляется белый крестик на красном круге. Точка срабатывания остается на кончике стрелки.
+
+В macOS три анимированных курсора Poise показывают счет на пальцах от нуля до пяти, от пяти до нуля или поочередно в обе стороны. Каждые полсекунды рука разгибает или сгибает один палец. Точка срабатывания остается в центре ладони.
+
+В Windows у Poise есть отдельные указатели выбора местоположения и человека. Если после входа в систему или смены схемы Windows вернет стандартные указатели для этих ролей, запустите `install.cmd` нужной темы Poise, чтобы применить их в текущем сеансе.
+
+В Poise один цикл загрузки длится 2,15 секунды на всех трех платформах и содержит 129 кадров в Windows и Linux и 24 в Mousecape. В Future Original и Future Legacy каждая анимация загрузки содержит 23 кадра. Точные размеры и назначения указаны в [конфигурации тем](Source/theme.toml).
 
 ## Эксплуатация
 
-### Установка из Releases
+### Установка
 
-В разделе **Assets** на странице [Releases](https://github.com/CTravkin/Future_Cursors/releases) выберите архив для нужной серии и системы. Внутри находится папка `Future Original` или `Future Legacy`. Установленные темы Original называются `Future`, `Future Cyan` и так далее. У тем Legacy имена начинаются с `Future Legacy`.
+Соберите Poise по [инструкции ниже](#сборка). Опубликованные архивы доступны в разделе **Assets** на странице [Releases](https://github.com/CTravkin/Poise_Cursor/releases). Папки тем или файлы Mousecape лежат в корне архива.
 
 #### Linux
 
-1. Скачайте и распакуйте `Future_Original_Linux_X.Y.Z.tar.gz` или `Future_Legacy_Linux_X.Y.Z.tar.gz`.
-2. Скопируйте каталог нужной темы из папки серии, например `Future` или `Future-Legacy`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
+1. Распакуйте `Poise_Linux_X.Y.Z.tar.gz`, `Future_Original_Linux_X.Y.Z.tar.gz` или `Future_Legacy_Linux_X.Y.Z.tar.gz`.
+2. Скопируйте папку нужной темы целиком, например `Poise-Amber-Dark`, `Future` или `Future-Legacy`, в `~/.local/share/icons/`. При необходимости создайте папку `icons`.
 3. Выберите тему указателей в настройках рабочего стола. В GNOME это можно сделать в GNOME Tweaks.
 
-Устанавливайте каталог темы целиком с обоими подкаталогами курсоров. Plasma 6.2 и новее в сеансе Wayland может использовать масштабируемые SVG, а приложения с поддержкой Xcursor могут брать растровые курсоры из той же темы. Распаковывайте архив в Linux, чтобы сохранить символические ссылки.
+Каждая тема включает масштабируемые SVG-курсоры для Plasma 6.2 и новее в сеансе Wayland и файлы Xcursor для приложений и рабочих столов, которые используют этот формат. Распаковывайте архив в Linux, чтобы сохранить символические ссылки.
+
+Размеры Xcursor номинальные. Размеру 24 соответствует кадр 32 × 32 px. Для остальных размеров действует та же пропорция с округлением до ближайшего пикселя. Автор и версия каждой темы Poise указаны в `index.theme`. В каждом файле Xcursor и SVG указаны правообладатель, лицензия и версия.
 
 #### Windows
 
-1. Скачайте и распакуйте `Future_Original_Windows_X.Y.Z.zip` или `Future_Legacy_Windows_X.Y.Z.zip`.
+1. Распакуйте `Poise_Windows_X.Y.Z.zip`, `Future_Original_Windows_X.Y.Z.zip` или `Future_Legacy_Windows_X.Y.Z.zip`.
 2. Откройте папку нужной темы и запустите `install.cmd`. Скрипт установит и сразу применит тему для текущей учетной записи с обычными правами пользователя.
+
+Файлы курсоров Poise хранятся в `%LOCALAPPDATA%\Poise`.
 
 При ошибке установки скрипт восстанавливает прежнюю регистрацию, активную схему и затронутые файлы курсоров.
 
@@ -70,8 +108,12 @@ Future Graphite — тема с белым указателем, которая 
 #### macOS
 
 1. Установите [Mousecape](https://github.com/alexzielenski/Mousecape/releases).
-2. Скачайте и распакуйте `Future_Original_macOS_X.Y.Z.zip` или `Future_Legacy_macOS_X.Y.Z.zip`, затем откройте файл `.cape` нужной темы.
+2. Распакуйте `Poise_macOS_X.Y.Z.zip`, `Future_Original_macOS_X.Y.Z.zip` или `Future_Legacy_macOS_X.Y.Z.zip`, затем откройте файл `.cape` нужной темы.
 3. В Mousecape щелкните по импортированной теме правой кнопкой и выберите **Apply**. Для применения темы при входе в систему выберите **Mousecape → Install Helper Tool**.
+
+У каждой темы есть постоянный идентификатор, например `poise_amber_dark` у Poise Amber Dark. Во всех масштабах размер холста составляет 32 пункта, точка срабатывания остается на месте.
+
+В поле `CapeVersion` указаны первые два числа версии. Полная версия и номер сборки указаны в `Credits.txt`. Если Mousecape сохранил две копии под одним именем, примените новую перед удалением старой.
 
 На macOS 26 может потребоваться [совместимая сборка Mousecape](https://github.com/alexzielenski/Mousecape/issues/287).
 
@@ -81,10 +123,12 @@ Future Graphite — тема с белым указателем, которая 
 
 ```sh
 python -m pip install -r Source/requirements.txt
-python -m Source.build --output Builds
+python -m Source.build --edition poise --output Builds
 ```
 
-По умолчанию создаются все шесть архивов. Для одной серии добавьте `--edition original` или `--edition legacy`, для одной системы — `--platform Linux`, `--platform Windows` или `--platform macOS`. При необходимости укажите путь к Inkscape через `--inkscape`. На Windows используйте `inkscape.com`.
+Чтобы собрать другую серию, укажите `--edition original` или `--edition legacy`. Без `--edition` сборка создаст шесть архивов Original и Legacy. Для одной системы укажите `--platform Linux`, `--platform Windows` или `--platform macOS`. При необходимости укажите путь к Inkscape через `--inkscape`. На Windows используйте `inkscape.com`.
+
+Для компактной сборки Poise добавьте `--poise-linux-sizes 24 30 32 36 42 48 64 96`, чтобы включить только выбранные размеры Xcursor. Параметр принимает целые числа от 12 до 240. Масштабируемые SVG и частота кадров остаются прежними.
 
 ## Ветки
 
@@ -93,4 +137,4 @@ python -m Source.build --output Builds
 | `main` | Основная ветка разработки |
 | `release` | Сборка релизов и проверки на платформах |
 
-[GitHub Actions](.github/workflows/build.yml) запускает проверки при отправке изменений в `release`. Тег релиза `X.Y.Z` должен указывать на коммит из `release` и совпадать с версией в [`Source/theme.toml`](Source/theme.toml). В том же файле хранится сквозной номер сборки `N`. После проверок Actions прикрепляет шесть архивов к черновику **Future Cursors X.Y.Z (build N)**.
+[GitHub Actions](.github/workflows/build.yml) запускает проверки при отправке изменений в `release`. Тег релиза `X.Y.Z` должен указывать на коммит из `release` и совпадать с версией в [`Source/theme.toml`](Source/theme.toml). В том же файле хранится сквозной номер сборки `N`. После проверок Actions прикрепляет шесть архивов Original и Legacy к черновику **Future Cursors X.Y.Z (build N)**.

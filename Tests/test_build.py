@@ -7,6 +7,7 @@ import tarfile
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
@@ -27,9 +28,12 @@ class DistributionTests(unittest.TestCase):
             generated = settings.get("loader", {}).get("roles", {})
             frames = {
                 frame for role, cursor in theme["cursors"].items()
-                if role not in generated for frame in cursor["frames"]
+                if role not in generated and role not in settings.get("omit_cursors", ())
+                for frame in cursor["frames"]
             }
             frames.update(settings.get("windows", {}).get("role_artwork", {}).values())
+            frames.update(f"{name}.svg" for name in settings.get("macos", {}).get("static", {}))
+            frames.update(settings.get("macos", {}).get("counting", {}).get("frames", ()))
             if "progress" not in generated:
                 frames.add(build.PROGRESS_ARROW)
             base, overrides = build.edition_artwork(theme, edition)
@@ -82,18 +86,35 @@ class DistributionTests(unittest.TestCase):
             base, overrides = build.edition_artwork(theme, edition)
             cursors = build.edition_theme(theme, edition)["cursors"]
             for roles, (x, y) in groups:
+                if edition == "poise" and roles[0] == "up-arrow":
+                    continue
+                edge = edition == "poise"
+                if edge:
+                    x = y = 16
                 for quarter, role in enumerate(roles):
                     with self.subTest(edition=edition, role=role):
                         name = role + ".svg"
                         root = ET.parse(overrides.get(name, base / name))
                         group = root.find("./*[@id='geometry']")
                         self.assertTrue(group.get("transform").startswith(f"rotate({90 * quarter} 16 16)"))
-                        self.assertEqual(len(group.findall("{*}circle")), 0 if edition == "legacy" else 2)
+                        self.assertEqual(len(group.findall("{*}circle")), 0 if edition == "legacy" or edge else 2)
                         self.assertEqual(cursors[role]["hotspot_32"], [x, y])
                         if quarter == 0:
                             reference = list(map(ET.tostring, group))
                         self.assertEqual(list(map(ET.tostring, group)), reference)
                         x, y = 32 - y, x
+
+    def test_all_editions_distinguish_edge_and_axis_aliases(self):
+        theme = build.load_theme()
+        aliases = build.edition_theme(theme, "poise")["aliases"]
+        for direction, edge in (("n", "top"), ("s", "bottom"), ("w", "left"), ("e", "right")):
+            axis = "ns" if direction in "ns" else "ew"
+            self.assertEqual(aliases[f"{direction}-resize"], f"{edge}_side")
+            self.assertEqual(aliases[f"{axis}-resize"], "size_ver" if axis == "ns" else "size_hor")
+            for edition in ("legacy", "original"):
+                original = build.edition_theme(theme, edition)["aliases"]
+                self.assertEqual(original[f"{direction}-resize"], aliases[f"{direction}-resize"])
+                self.assertEqual(original[f"{axis}-resize"], aliases[f"{axis}-resize"])
 
     def test_legacy_resize_arrows_have_comparable_contrast_in_both_orientations(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
@@ -127,9 +148,11 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn("fill:" + ("#fefefe" if variant["dark"] else "#151515"), path.get("style"))
 
     def test_poise_badges_keep_white_symbols_on_the_palette_accent(self):
-        for name, symbol in (("pointer-person", "badge"), ("pointer-pin", "location")):
+        variants = build.edition_variants(build.load_theme(), "poise")
+        for name, symbol in (("pointer-person", "badge"), ("pointer-pin", "location"),
+                             ("wayland-cursor", "wayland"), ("x-cursor", "x")):
             source = (build.ARTWORK / "Poise" / f"{name}.svg").read_text(encoding="utf-8")
-            for variant in build.load_theme()["variants"]:
+            for variant in variants:
                 with self.subTest(name=name, accent=variant["accent"]):
                     svg = ET.fromstring(build.apply_palette(source, variant))
                     face = svg.find(".//*[@id='badge-face']")
@@ -158,16 +181,23 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(old["id"], f"legacy.{base['id']}")
             self.assertFalse(old.get("windows_reuses_name"))
 
-    def test_poise_preserves_the_original_accents_and_uses_its_own_shadowless_artwork(self):
+    def test_poise_pairs_use_their_own_spectral_palette_and_shadowless_artwork(self):
         theme = build.load_theme()
-        self.assertIn("poise", theme["editions"])
         variants = build.edition_variants(theme, "poise")
-        self.assertEqual(len(variants), 10)
-        for original, poise in zip(theme["variants"], variants, strict=True):
+        expected = [
+            ("Crimson", "#d90813"), ("Copper", "#dc6c25"), ("Amber", "#f09c00"),
+            ("Peridot", "#819548"), ("Emerald", "#009473"), ("Viridian", "#009499"),
+            ("Azure", "#0077cf"), ("Amethyst", "#6e5aae"), ("Slate", "#646673"),
+        ]
+        self.assertEqual(len(variants), 18)
+        for poise, (name, accent, dark) in zip(
+            variants, ((n, a, d) for n, a in expected for d in (False, True)), strict=True
+        ):
             with self.subTest(variant=poise["id"]):
-                self.assertEqual(poise["name"], original["name"].replace("Future", "Poise", 1))
-                self.assertEqual(poise["id"], f"poise.{original['id']}")
-                self.assertEqual(poise.get("accent"), original.get("accent"))
+                self.assertEqual(poise["name"], f"Poise {name}" + (" Dark" if dark else ""))
+                self.assertEqual(poise["id"], "poise_" + name.lower() + ("_dark" if dark else ""))
+                self.assertEqual(poise["dark"], dark)
+                self.assertEqual(poise["accent"], accent)
                 self.assertFalse(poise.get("windows_reuses_name"))
                 self.assertEqual(build.edition_loader_ramp(theme, "poise", poise), {})
                 artwork, overrides = build.edition_artwork(theme, "poise")
@@ -175,7 +205,8 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(overrides, {})
 
         loader_roles = theme["editions"]["poise"]["loader"]["roles"]
-        used_frames = {frame for role, cursor in theme["cursors"].items() if role not in loader_roles
+        cursors = build.edition_theme(theme, "poise", platform="Linux")["cursors"]
+        used_frames = {frame for role, cursor in cursors.items() if role not in loader_roles
                        for frame in cursor["frames"]}
         artwork = build.ARTWORK / "Poise"
         for frame in used_frames:
@@ -214,7 +245,47 @@ class DistributionTests(unittest.TestCase):
         for edition in theme["editions"]:
             config = build.edition_theme(theme, edition)
             self.assertEqual(config["cursors"]["copy"]["hotspots"][0], [4, 4] if edition == "poise" else [6, 5])
-            self.assertEqual(cursor_hotspots(config, "up-arrow", [32, 128, 256]), [(16, 10), (64, 40), (128, 80)])
+            up = config["windows"]["roles"]["up"]
+            tips = ([(16, 4), (64, 13), (128, 26)] if edition == "poise"
+                    else [(16, 10), (64, 40), (128, 80)])
+            self.assertEqual(cursor_hotspots(config, up, [32, 128, 256]), tips)
+
+    def test_poise_platform_roles_and_aliases(self):
+        manifest = build.load_theme()
+        linux = build.edition_theme(manifest, "poise", platform="Linux")
+        windows = build.edition_theme(manifest, "poise", platform="Windows")
+        mac = build.edition_theme(manifest, "poise", platform="macOS")
+        historical = {"up-arrow", "down-arrow", "left-arrow", "right-arrow"}
+        self.assertEqual(set(manifest["cursors"]) - set(linux["cursors"]), historical)
+        self.assertEqual(historical.intersection(linux["aliases"]), {"up-arrow"})
+        self.assertFalse(linux["aliases"].keys() & linux["cursors"].keys())
+        self.assertTrue(set(linux["aliases"].values()) <= linux["cursors"].keys() | linux["aliases"].keys())
+        for name in ("up-arrow", "up_arrow"):
+            self.assertEqual(linux["aliases"][name], "center_ptr")
+        self.assertEqual(windows["windows"]["roles"]["up"], "center_ptr")
+        self.assertEqual(windows["windows"]["roles"].keys(), manifest["windows"]["roles"].keys())
+        roles = mac["macos"]["roles"]
+        extra = {f"com.apple.cursor.{i}" for i in (9, 10, 14, 15, 16, 25)}
+        self.assertEqual(roles.keys(), manifest["macos"]["roles"].keys() | extra)
+        for i in (7, 8, 20):
+            self.assertEqual(roles[f"com.apple.cursor.{i}"], "crosshair")
+        for i in (9, 10):
+            self.assertEqual(roles[f"com.apple.cursor.{i}"], "camera")
+        self.assertEqual(roles["com.apple.cursor.25"], "poof")
+        counting = {"counting-up", "counting-down", "counting-both"}
+        for config in (linux, windows):
+            self.assertTrue(({"camera", "poof"} | counting).isdisjoint(config["cursors"]))
+        self.assertEqual(roles["com.apple.cursor.41"], "cell")
+        self.assertEqual(roles["com.apple.cursor.39"], roles["com.apple.coregraphics.Move"])
+        self.assertEqual(roles["com.apple.cursor.39"], "fleur")
+        for target, config in (("Linux", linux), ("Windows", windows), ("macOS", mac)):
+            self.assertTrue({name + ".svg" for name in historical}.isdisjoint(build.render_plan(config, [target])))
+        for edition in ("original", "legacy"):
+            future_roles = build.edition_theme(manifest, edition, platform="macOS")["macos"]["roles"]
+            self.assertTrue(extra.isdisjoint(future_roles))
+            self.assertEqual(future_roles["com.apple.cursor.39"], "fleur")
+            self.assertEqual(build.edition_theme(manifest, edition)["windows"]["roles"]["up"], "up-arrow")
+            self.assertTrue(historical <= build.edition_theme(manifest, edition)["cursors"].keys())
 
     def test_poise_selection_roles_inherit_the_hand_hotspot_on_windows(self):
         from Source.Platforms.windows import cursor_hotspots, cursor_sizes
@@ -261,20 +332,21 @@ class DistributionTests(unittest.TestCase):
 
     def test_poise_arrow_variants_have_hotspots_at_their_tips(self):
         theme = build.load_theme()
-        roles = ("alias", "context-menu", "copy", "help", "no-drop", "progress")
+        roles = ("alias", "context-menu", "copy", "help", "no-drop", "poof", "progress")
         cursors = build.edition_theme(theme, "poise")["cursors"]
         self.assertEqual(cursors["default"]["hotspot_32"], [4, 4])
         self.assertEqual(cursors["default"]["hotspots"], [[4, 4], [5, 5], [6, 6], [8, 8]])
         self.assertEqual(cursors["right_ptr"]["hotspot_32"], [28, 4])
-        self.assertEqual(cursors["center_ptr"]["hotspot_32"], [14, 7])
+        self.assertEqual(cursors["center_ptr"]["hotspot_32"], [16, 3.5])
+        self.assertEqual(cursors["center_ptr"]["hotspots"], [[16, 4], [20, 4], [24, 5], [32, 7]])
         for role in roles:
             with self.subTest(role=role):
                 self.assertEqual(cursors[role]["hotspot_32"], [4, 4])
                 self.assertEqual(cursors[role]["hotspots"], cursors["default"]["hotspots"])
 
     def test_poise_arrow_variants_preserve_the_approved_geometry(self):
-        theme = build.load_theme()
-        pointer_with_indicator = ("alias", "context-menu", "copy", "help", "no-drop")
+        theme = build.edition_theme(build.load_theme(), "poise", platform="macOS")
+        pointer_with_indicator = ("alias", "context-menu", "copy", "help", "no-drop", "poof")
         artwork, _ = build.edition_artwork(theme, "poise")
 
         def arrow(filename):
@@ -288,15 +360,14 @@ class DistributionTests(unittest.TestCase):
         right = arrow("right_ptr.svg")
         self.assertEqual(right.get("transform"), "translate(32 0) scale(-1 1)")
         self.assertEqual(ET.tostring(right[0]).strip(), ET.tostring(default).strip())
-        self.assertEqual(ET.tostring(arrow("center_ptr.svg")).strip(), ET.tostring(default[0]).strip())
 
     def test_poise_badges_preserve_layout_and_stroke_weights(self):
-        theme = build.load_theme()
+        theme = build.edition_theme(build.load_theme(), "poise", platform="macOS")
         expected = tuple(theme["editions"]["poise"]["loader"]["roles"]["progress"]["center"])
-        roles = ("alias", "context-menu", "copy", "help", "no-drop", "dnd-no-drop", "not-allowed")
+        roles = ("alias", "context-menu", "copy", "help", "no-drop", "poof", "dnd-no-drop", "not-allowed")
         prohibition_roles = {"no-drop", "dnd-no-drop", "not-allowed"}
         strokes = {"help": ("question", "1.5"), "copy": ("plus", "1.5"),
-                   "context-menu": ("menu-bars", "1.25")}
+                   "context-menu": ("menu-bars", "1.25"), "poof": ("cross", "1.5")}
         artwork = build.ARTWORK / "Poise"
         for role in roles:
             with self.subTest(artwork=artwork.name, role=role):
@@ -313,7 +384,8 @@ class DistributionTests(unittest.TestCase):
                     self.assertIsNone(circle)
                     symbol = badge.find("./*[@id='prohibition']")
                     self.assertEqual(symbol.get("fill"), "none")
-                    self.assertEqual(symbol.get("stroke"), "#d90813")
+                    self.assertEqual(symbol.get("stroke"), "#e6322f")
+                    self.assertEqual(symbol.find("./*[@id='prohibition-ring']").get("data-fixed"), "true")
                     width = float(symbol.get("stroke-width"))
                     self.assertAlmostEqual(width, 2.25 * outer_diameter / 13)
                     ring, slash = symbol
@@ -332,6 +404,10 @@ class DistributionTests(unittest.TestCase):
                     mark = badge.find(f"./*[@id='{glyph}']")
                     self.assertIsNotNone(mark)
                     self.assertEqual(mark.get("stroke-width"), width)
+                if role == "poof":
+                    self.assertEqual(circle.get("fill"), "#e6322f")
+                    plus = ET.parse(artwork / "copy.svg").find(".//*[@id='plus']")
+                    self.assertEqual(mark.attrib, {**plus.attrib, "id": "cross", "transform": "rotate(45)"})
                 if role == "alias":
                     shortcut = badge.find("./*[@id='shortcut']")
                     self.assertIsNotNone(shortcut)
@@ -399,13 +475,14 @@ class DistributionTests(unittest.TestCase):
     def test_poise_pirate_has_one_silhouette_across_palettes(self):
         theme = build.load_theme()
         reference = ET.parse(build.ARTWORK / "Poise" / "pirate.svg")
-        for variant in build.edition_variants(theme, "poise"):
+        variants = build.edition_variants(theme, "poise")
+        for variant in variants:
             with self.subTest(variant=variant["id"]):
                 source = ET.tostring(reference.getroot(), encoding="unicode")
                 svg = ET.fromstring(build.apply_palette(source, variant))
-                self.assertEqual(ET.tostring(svg), ET.tostring(ET.fromstring(build.apply_palette(source, theme["variants"][0]))))
+                self.assertEqual(ET.tostring(svg), ET.tostring(ET.fromstring(build.apply_palette(source, variants[0]))))
                 self.assertEqual([part.get("id") for part in svg], ["skull", "left-eye", "right-eye", "nose"])
-                self.assertEqual([part.get("fill") for part in svg], ["#d90813"] + ["#f8f7f4"] * 3)
+                self.assertEqual([part.get("fill") for part in svg], ["#e6322f"] + ["#f8f7f4"] * 3)
                 self.assertEqual(svg[0].get("d").count("A 0.8125 1.25 "), 2)
                 for eye, x in zip(svg[1:3], (12, 20), strict=True):
                     self.assertEqual(tuple(float(eye.get(k)) for k in ("cx", "cy", "r")), (x, 15.5, 3))
@@ -428,10 +505,18 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(stream.extractfile(link).read(), b'Xcur')
 
     def test_render_plan_uses_native_sizes_for_linux_and_macos(self):
-        plan = build.render_plan(build.load_theme(), ['Linux', 'macOS'])
-        self.assertEqual(plan['default.svg'], {32, 40, 48, 64})
-        self.assertEqual(plan['wait-23.svg'], {32, 40, 48, 64})
-        self.assertNotIn(256, plan['default.svg'])
+        manifest = build.load_theme()
+        for edition in manifest["editions"]:
+            for platform, sizes in (
+                ("Linux", {16, 24, 32, 40, 43, 48, 56, 64, 72, 80, 85, 88, 96, 128}),
+                ("macOS", {32, 64, 160, 320}),
+            ):
+                config = build.edition_theme(manifest, edition, platform=platform)
+                plan = build.render_plan(config, [platform])
+                with self.subTest(edition=edition, platform=platform):
+                    self.assertEqual(plan["default.svg"], sizes)
+                    for frame in config["cursors"]["wait"]["frames"]:
+                        self.assertEqual(plan[frame], sizes)
 
     def test_all_palettes_reach_static_and_animated_artwork(self):
         theme = build.load_theme()
@@ -490,7 +575,12 @@ class DistributionTests(unittest.TestCase):
             self.assertIn("$action = 'uninstall'", uninstall)
 
             index = root / "Linux" / "Future" / "index.theme"
-            self.assertEqual(index.read_text(encoding="utf-8").splitlines(), ["[Icon Theme]", "Name=Future"])
+            version = theme["release"]["version"]
+            self.assertEqual(index.read_text(encoding="utf-8").splitlines(), [
+                "[Icon Theme]", "Name=Future",
+                f"Comment=Future Cursors {version} by yeyushengfan258, fork by Constantine Travkin",
+                "Example=left_ptr", "Hidden=false",
+            ])
 
             cape = plistlib.loads((root / "macOS" / "Future.cape").read_bytes())
             self.assertEqual(cape["CapeName"], "Future")
@@ -513,6 +603,17 @@ class DistributionTests(unittest.TestCase):
                     adapter.build_variant(configuration, variant, artwork, Path(workspace), render)
                     cape = plistlib.loads((Path(workspace) / f"{variant['name']}.cape").read_bytes())
                     self.assertEqual(cape["Author"], author)
+                    self.assertEqual(cape["CapeVersion"], float(theme["release"]["version"].rsplit(".", 1)[0]))
+                    self.assertEqual((cape["MinimumVersion"], cape["Version"]), (2.0, 2.0))
+                    sizes = [32, 64, 160, 320]
+                    self.assertEqual(configuration["macos"]["pixel_sizes"], sizes)
+                    for cursor in cape["Cursors"].values():
+                        self.assertEqual((cursor["PointsWide"], cursor["PointsHigh"]), (32, 32))
+                        for size, png in zip(sizes, cursor["Representations"], strict=True):
+                            with Image.open(BytesIO(png)) as strip:
+                                self.assertEqual(strip.size, (size, size * cursor["FrameCount"]))
+                    if edition == "poise":
+                        self.assertEqual(cape["Identifier"], "poise_crimson")
 
 
 if __name__ == '__main__':

@@ -62,14 +62,19 @@ def _encode_ani(frames: list[bytes], delays: list[int]) -> bytes:
 
 
 def _write_setup_scripts(
-    directory: Path, scheme: str, filenames: list[str], reuses_name: bool, apply_selection: bool = False,
+    directory: Path, scheme: str, filenames: list[str], reuses_name: bool, settings: dict,
 ) -> None:
     template = Path(__file__).with_name("setup.cmd.in").read_text(encoding="ascii")
     scheme_literal = "'" + scheme.replace("'", "''") + "'"
     files_literal = "@(" + ", ".join(f"'{filename}'" for filename in filenames) + ")"
     script = template.replace("@SCHEME@", scheme_literal).replace("@FILES@", files_literal)
     script = script.replace("@REUSES_NAME@", "$true" if reuses_name else "$false")
-    script = script.replace("@APPLY_SELECTION@", "$true" if apply_selection else "$false")
+    script = script.replace("@APPLY_SELECTION@", "$true" if settings.get("role_artwork") else "$false")
+    folder = settings.get("install_folder", "Future Cursors")
+    shared = scheme in settings.get("shared_registrations", ())
+    script = script.replace("@WINDOWS@", "[Environment]::GetFolderPath('Windows')" if shared else "$null")
+    script = script.replace("@INSTALL_FOLDER@", folder)
+    script = script.replace("@INSTALL_STAMP@", f".{folder.lower().replace(' ', '-')}-install")
     for action in ("install", "uninstall"):
         command = script.replace("@ACTION@", f"'{action}'")
         (directory / f"{action}.cmd").write_bytes(command.replace("\n", "\r\n").encode("ascii"))
@@ -84,6 +89,7 @@ def cursor_hotspots(theme: dict, source: str, sizes: list[int]) -> list[tuple[in
         base_x, base_y = cursor["hotspot_32"]
         base_size = 32
         authored = {}
+    authored.update(cursor.get("raster_hotspots", {}))
     quantize = int if cursor.get("pixel_center") else round
     return [
         tuple(authored[size]) if size in authored else (quantize(base_x * size / base_size), quantize(base_y * size / base_size))
@@ -109,6 +115,7 @@ def build_variant(
 ) -> None:
     settings = theme["windows"]
     scheme = variant["name"]
+    prefix = settings.get("file_prefix", "future")
     directory = destination / scheme
     directory.mkdir(parents=True, exist_ok=True)
     files = []
@@ -119,7 +126,7 @@ def build_variant(
         cursor = theme["cursors"][source]
         animated = len(cursor["frames"]) > 1
         extension = "ani" if animated else "cur"
-        filename = f"future_{role}.{extension}"
+        filename = f"{prefix}_{role}.{extension}"
         files.append(filename)
 
         if source not in encoded:
@@ -136,5 +143,5 @@ def build_variant(
         (directory / filename).write_bytes(encoded[source])
 
     _write_setup_scripts(
-        directory, scheme, files, variant.get("windows_reuses_name", False), bool(settings.get("role_artwork")),
+        directory, scheme, files, variant.get("windows_reuses_name", False), settings,
     )

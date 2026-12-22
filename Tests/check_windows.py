@@ -52,13 +52,16 @@ def load_native_cursor(path, size):
 
 def check_scheme(directory: Path, theme: dict | None = None) -> None:
     scheme = directory.name
+    prefix = "poise" if scheme.startswith("Poise ") else "future"
     names = [
-        f"future_{role}.{'ani' if role in ('working', 'busy') else 'cur'}"
+        f"{prefix}_{role}.{'ani' if role in ('working', 'busy') else 'cur'}"
         for role in ROLE_ORDER
     ]
     expected = set(names) | {"install.cmd", "uninstall.cmd"}
+    if theme is not None:
+        expected.update({"Credits.txt", "LICENSE", "NOTICE"})
     if {path.name for path in directory.iterdir() if path.is_file()} != expected:
-        raise ValueError(f"{directory}: expected both setup scripts and 17 Windows cursor files")
+        raise ValueError(f"{directory}: unexpected Windows theme contents")
     for action in ("install", "uninstall"):
         script = (directory / f"{action}.cmd").read_text(encoding="ascii")
         files_literal = "@(" + ", ".join(f"'{name}'" for name in names) + ")"
@@ -73,7 +76,7 @@ def check_scheme(directory: Path, theme: dict | None = None) -> None:
             windows = theme["windows"]
             source = windows["roles"][role]
             sizes = cursor_sizes(theme, source)
-            if source in windows.get("additional_animation_sizes", {}):
+            if len(theme["cursors"][source]["frames"]) > 1:
                 # Check embedded sizes and Windows' scaling to the static arrow sizes.
                 sizes = sorted(set(sizes).union(windows["static_sizes"]))
             hotspots = cursor_hotspots(theme, source, sizes)
