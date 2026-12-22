@@ -125,6 +125,30 @@ class LinuxBuildTests(unittest.TestCase):
                 name = theme["aliases"][name]
             self.assertIn(name, theme["cursors"])
 
+    def test_future_artwork_and_fork_credits_remain_distinct(self):
+        manifest = load_theme()
+        updates = "https://github.com/CTravkin/Poise_Cursor/releases"
+        for edition in ("original", "legacy"):
+            theme = edition_theme(manifest, edition, platform="Linux")
+            variant = edition_variants(manifest, edition)[0]
+            subset = {**theme, "cursors": {"default": theme["cursors"]["default"]}, "aliases": {}}
+            artwork = ARTWORK / "Future Original"
+            build_variant(subset, variant, artwork, self.staging, lambda path, n: Image.new("RGBA", (n, n)),
+                          version_label="1.2.3 (build 42)", svg_sources={"default.svg": artwork / "default.svg"})
+            root = self.staging / variant["name"].replace(" ", "-")
+            index = ConfigParser()
+            index.read(root / "index.theme", encoding="utf-8")
+            self.assertEqual(index["Icon Theme"]["Comment"],
+                             "Future Cursors 1.2.3 by yeyushengfan258, fork by Constantine Travkin")
+            svg = ET.parse(root / "cursors_scalable/default/default.svg")
+            item = svg.find("./{*}metadata/{*}RDF/{*}Description")
+            self.assertEqual(item.findtext("{*}creator"), "yeyushengfan258")
+            self.assertEqual(item.findtext("{*}contributor"), "Constantine Travkin")
+            self.assertEqual(item.findtext("{*}source"), "https://github.com/yeyushengfan258/Future-cursors")
+            self.assertEqual(item.findtext("{*}relation"), updates)
+            data = (root / "cursors/default").read_bytes()
+            self.assertTrue(data.endswith(f"by yeyushengfan258\nFork by Constantine Travkin\nUpdates: {updates}".encode()))
+
     def test_poise_linux_sizes_and_metadata(self):
         manifest = load_theme()
         theme = edition_theme(manifest, "poise", platform="Linux")
@@ -205,6 +229,31 @@ class LinuxBuildTests(unittest.TestCase):
         self.assertEqual(json.loads(path.read_text()), [
             {"filename": "crosshair.svg", "nominal_size": 24, "hotspot_x": 16, "hotspot_y": 16},
         ])
+
+    def test_poise_diagonal_tools_hit_the_visible_tip_at_small_sizes(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required to verify tool tips")
+        manifest = load_theme()
+        manifest["editions"]["poise"]["linux"]["nominal_sizes"] = [12, 14, 18, 24]
+        theme = edition_theme(manifest, "poise", platform="Linux")
+        roles = ("pencil", "draft", "color-picker")
+        subset = {**theme, "cursors": {k: theme["cursors"][k] for k in roles}, "aliases": {}}
+        plan = {f"{role}.svg": theme["pixel_sizes"] for role in roles}
+        base = ARTWORK / "Poise"
+        render = InkscapeFrames(inkscape, base, self.staging / "tools", plan, outline=PoiseOutline(.875))
+        build_variant(subset, {"name": "Probe"}, base, self.staging, render, svg_sources=render.svg_sources)
+        root = self.staging / "Probe"
+        for role in roles:
+            data = (root / "cursors" / role).read_bytes()
+            for i, expected in enumerate(((3, 12), (4, 14), (5, 18), (6, 25))):
+                offset, = struct.unpack_from("<I", data, 24 + i * 12)
+                width, height, x, y = struct.unpack_from("<4I", data, offset + 16)
+                self.assertEqual((x, y), expected)
+                self.assertGreaterEqual(data[offset + 39 + 4 * (y * width + x)], 128)
+            metadata = root / "cursors_scalable" / role / "metadata.json"
+            frame, = json.loads(metadata.read_text())
+            self.assertEqual([frame["hotspot_x"], frame["hotspot_y"]], [6.6366856172, 25.3633143828])
 
     def test_poise_scroll_arrows_keep_one_head_and_hit_its_tip(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))

@@ -71,6 +71,8 @@ def _write_setup_scripts(
     script = script.replace("@REUSES_NAME@", "$true" if reuses_name else "$false")
     script = script.replace("@APPLY_SELECTION@", "$true" if settings.get("role_artwork") else "$false")
     folder = settings.get("install_folder", "Future Cursors")
+    shared = scheme in settings.get("shared_registrations", ())
+    script = script.replace("@WINDOWS@", "[Environment]::GetFolderPath('Windows')" if shared else "$null")
     script = script.replace("@INSTALL_FOLDER@", folder)
     script = script.replace("@INSTALL_STAMP@", f".{folder.lower().replace(' ', '-')}-install")
     for action in ("install", "uninstall"):

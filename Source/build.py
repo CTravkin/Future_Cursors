@@ -60,7 +60,10 @@ def load_theme():
         theme = tomllib.load(source)
     with (SOURCE / "palettes.toml").open("rb") as palettes:
         colors = tomllib.load(palettes)
-    theme["variants"] = colors["variants"]
+    theme["variants"] = [
+        {**variant, **theme["future"], "repository": theme["release"]["repository"]}
+        for variant in colors["variants"]
+    ]
     theme["editions"]["poise"]["accents"] = colors["poise"]
     return theme
 
@@ -178,7 +181,10 @@ def edition_theme(theme, edition, *, platform=None):
         cursors["center_ptr"]["raster_hotspots"] = points
         cursors["center_ptr"]["hotspots"] = [list(points[n]) for n in theme["pixel_sizes"]]
     if platform == "Linux":
-        for role, (pair, direction) in settings.get("linux", {}).get("single", {}).items():
+        linux_settings = settings.get("linux", {})
+        for role in linux_settings.get("diagonal_tools", ()):
+            cursors[role] = {**cursors[role], "tip_step": (1, -1)}
+        for role, (pair, direction) in linux_settings.get("single", {}).items():
             cursors[role] = tip_cursor(cursors[pair], direction, theme["pixel_sizes"])
     if platform in (None, "Windows") and (role_artwork := theme["windows"].get("role_artwork")):
         roles = theme["windows"]["roles"].copy()
@@ -756,12 +762,12 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                 outline = PoiseOutline(width)
             else:
                 notice = ROOT / "NOTICE"
+                future = theme["future"]
                 credits = (
-                    f"Future Cursors {version_label}\n"
-                    f"Build source: {release['repository']}\n"
-                    f"{edition_name}\n\nFork by Constantine Travkin.\n"
-                    "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
-                    "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
+                    f"{edition_name} {version_label}\n"
+                    f"cursors by {future['author']}\n"
+                    f"fork by {future['fork_author']}\n"
+                    f"Updates: {release['repository']}/releases\n"
                 )
             stages = {platform: working / edition / platform for platform in platforms}
             aliases = {platform: {} for platform in platforms}

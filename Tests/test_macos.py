@@ -14,6 +14,7 @@ from PIL import Image, ImageChops
 
 from Source import build
 from Source.Platforms.macos import build_variant
+from Source.Poise.counting import stabilize_hands
 from Source.Poise.outline import PoiseOutline
 
 
@@ -202,6 +203,12 @@ class MousecapeTests(unittest.TestCase):
                     self.assertEqual(image.size, (n, n))
                     self.assertEqual(image.tobytes(), frames(base / f"{role}.svg", n).tobytes())
                     self.assertEqual(image.getpixel((hotspot * n // 32,) * 2)[3], 255)
+
+    def test_counting_pose_four_cannot_silently_diverge_from_the_composite(self):
+        poses = [Image.new("RGBA", (32, 32)) for _ in range(6)]
+        poses[4].putpixel((22, 12), (0, 0, 0, 255))
+        with self.assertRaisesRegex(ValueError, "Counting pose 4"):
+            stabilize_hands(poses)
 
     def test_poise_counting_hands_share_poses_and_keep_the_palm_hotspot(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))

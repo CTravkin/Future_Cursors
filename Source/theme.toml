@@ -4,9 +4,14 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.27.2"
-build = 94
+version = "1.27.3"
+build = 95
 repository = "https://github.com/CTravkin/Poise_Cursor"
+
+[future]
+author = "yeyushengfan258"
+fork_author = "Constantine Travkin"
+upstream = "https://github.com/yeyushengfan258/Future-cursors"
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -40,6 +45,10 @@ right_ptr = [27.875, 5]
 [editions.original]
 name = "Future Original"
 artwork_base = "Future Original"
+
+[editions.original.windows]
+# The only unchanged scheme name from the shared 1.0.1 installation.
+shared_registrations = ["Future Cyan"]
 
 [editions.original.windows.additional_animation_sizes]
 progress = [172, 193, 256]
@@ -123,6 +132,8 @@ person = "pointer-person.svg"
 "w-resize" = "left_side"
 
 [editions.poise.linux]
+# These tool tips share a 45-degree axis from bottom left to top right.
+diagonal_tools = ["pencil", "draft", "color-picker"]
 # Breeze scale steps and the GNOME cursor size presets.
 nominal_sizes = [12, 18, 24, 30, 32, 36, 42, 48, 54, 60, 64, 66, 72, 96]
 
@@ -152,7 +163,8 @@ pixel_sizes = [32, 64, 160, 320]
 camera = [16, 16]
 poof = [4, 4]
 
-# The open hand and fist already supply the two end frames.
+# The open hand and fist supply the endpoints. counting-4.svg is the reference
+# silhouette for the composite of the raised fingers and the closed thumb.
 [editions.poise.macos.counting]
 frame_ms = 500
 frames = ["dnd-move.svg", "counting-1.svg", "counting-2.svg", "counting-3.svg", "counting-4.svg", "openhand.svg"]

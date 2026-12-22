@@ -564,7 +564,12 @@ class DistributionTests(unittest.TestCase):
             self.assertIn("$action = 'uninstall'", uninstall)
 
             index = root / "Linux" / "Future" / "index.theme"
-            self.assertEqual(index.read_text(encoding="utf-8").splitlines(), ["[Icon Theme]", "Name=Future"])
+            version = theme["release"]["version"]
+            self.assertEqual(index.read_text(encoding="utf-8").splitlines(), [
+                "[Icon Theme]", "Name=Future",
+                f"Comment=Future Cursors {version} by yeyushengfan258, fork by Constantine Travkin",
+                "Example=left_ptr", "Hidden=false",
+            ])
 
             cape = plistlib.loads((root / "macOS" / "Future.cape").read_bytes())
             self.assertEqual(cape["CapeName"], "Future")

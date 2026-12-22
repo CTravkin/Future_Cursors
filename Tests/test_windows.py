@@ -30,6 +30,7 @@ def make_theme():
             "wait": {**animation, "delays": [30] * 23},
         },
         "windows": {
+            "shared_registrations": ["Future Cyan"],
             "static_sizes": [32, 48, 64, 256],
             "animation_sizes": [32, 48, 64, 72],
             "roles": {
@@ -238,8 +239,15 @@ class WindowsBuildTests(unittest.TestCase):
     def test_setup_switches_and_removes_the_correct_scheme(self):
         installer = self.output / "install.cmd"
         self.assertTrue(installer.is_file(), "The Windows theme must contain install.cmd")
+        manifest = build.load_theme()
+        poise = build.edition_theme(manifest, "poise", platform="Windows")
+        variant = build.edition_variants(manifest, "poise")[5]
+        test_theme = make_theme()
+        test_theme["windows"].update({key: poise["windows"][key] for key in ("file_prefix", "install_folder")})
+        build_variant(test_theme, variant, Path("art"), self.destination, draw_fixture)
         env = {
             **os.environ,
+            "POISE_TEST_SETUP": str(self.destination / variant["name"] / "install.cmd"),
             "FUTURE_TEST_SETUP": str(installer),
             "FUTURE_TEST_RUNNER": str(Path(__file__).with_name("test_setup.ps1")),
             "FUTURE_TEST_PROFILES": str(self.destination / "profiles"),

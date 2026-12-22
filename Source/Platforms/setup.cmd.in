@@ -109,19 +109,21 @@ function Set-ActiveCursorTheme($settings, [string]$scheme, [int]$source, [string
     }
 }
 
-function Reset-ActiveCursorTheme($settings, [string]$scheme, [string[]]$directories, [scriptblock]$reload, [bool]$matchName = $true) {
+function Test-CursorPath([string]$path, [string[]]$directories) {
+    foreach ($directory in $directories) {
+        if ($path.Replace('/', '\').StartsWith("$directory\", [StringComparison]::OrdinalIgnoreCase)) {
+            return $true
+        }
+    }
+    return $false
+}
+
+function Reset-ActiveCursorTheme($settings, [string[]]$directories, [scriptblock]$reload) {
     $owned = @($settings.GetValueNames() | Where-Object {
         $path = $settings.GetValue($_)
-        if ($path -is [string]) {
-            foreach ($directory in $directories) {
-                if ($path.Replace('/', '\').StartsWith("$directory\", [StringComparison]::OrdinalIgnoreCase)) {
-                    return $true
-                }
-            }
-        }
-        return $false
+        $path -is [string] -and (Test-CursorPath $path $directories)
     })
-    if ($owned.Count -eq 0 -and (-not $matchName -or $settings.GetValue('') -ne $scheme)) { return }
+    if ($owned.Count -eq 0) { return }
 
     $systemSchemes = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey(
         'SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\Cursors\Schemes')
@@ -314,14 +316,13 @@ function Invoke-CursorSetup(
     if ($reusesName) {
         if (-not [IO.File]::Exists($stamp)) { return }
         $files += $stampName
-    } else {
-        # 1.0.1 stored files shared by all accounts; only remove its registration.
+    } elseif ($windows) {
         $directories += [IO.Path]::Combine($windows, 'Cursors', $scheme)
     }
     $settings = $registry.OpenSubKey($key, $true)
     if ($settings) {
         try {
-            Reset-ActiveCursorTheme $settings $scheme $directories $reload (-not $reusesName)
+            Reset-ActiveCursorTheme $settings $directories $reload
         } finally {
             $settings.Dispose()
         }
@@ -331,7 +332,8 @@ function Invoke-CursorSetup(
     if ($schemes) {
         try {
             $registration = [string]$schemes.GetValue($scheme)
-            if (-not $reusesName -or $registration.StartsWith("$directory\", [StringComparison]::OrdinalIgnoreCase)) {
+            $paths = @($registration -split ',' | Where-Object { $_ })
+            if ($paths.Count -and -not ($paths | Where-Object { -not (Test-CursorPath $_ $directories) })) {
                 $schemes.DeleteValue($scheme, $false)
             }
         } finally {
@@ -350,7 +352,7 @@ try {
     $applySelection = @APPLY_SELECTION@
     $source = [IO.Path]::GetDirectoryName($env:CURSOR_SETUP_SCRIPT)
     $localAppData = [Environment]::GetFolderPath('LocalApplicationData')
-    $windows = [Environment]::GetFolderPath('Windows')
+    $windows = @WINDOWS@
     $registry = [Microsoft.Win32.Registry]::CurrentUser
     $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     $mutex = [Threading.Mutex]::new($false, "Global\CursorThemeSetup-$sid")

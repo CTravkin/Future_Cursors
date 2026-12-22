@@ -1,6 +1,6 @@
 """Keep stationary parts of Poise's counting hand pixel-identical between poses."""
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 
 def stabilize_hands(frames: list[Image.Image]) -> list[Image.Image]:
@@ -35,5 +35,10 @@ def stabilize_hands(frames: list[Image.Image]) -> list[Image.Image]:
             copy(frame, palm, 13, 11, 15, 14.5)
         elif count == 2:
             copy(frame, palm, 16, 11.5, 18, 14.5)
+        # Four raised fingers have no moving joint. The authored pose still
+        # constrains the composite, including its folded thumb and wrist.
+        delta = ImageChops.difference(pose.convert("RGBa"), frame.convert("RGBa"))
+        if max(hi for _, hi in delta.getextrema()) > 20:
+            raise ValueError(f"Counting pose {count} at {size} px differs from its stabilized silhouette")
         result.append(frame)
     return [*result, palm]

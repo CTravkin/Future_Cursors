@@ -63,10 +63,11 @@ def _write_cursor(
                 raise ValueError(f"{frame} rendered to {image.size}, expected {pixel_size} px square")
 
             # Antialiasing can put the theoretical tip just below half coverage.
+            step = cursor.get("tip_step")
             if direction or "raster_hotspots" in cursor:
-                dx, dy = {"w": (1, 0), "e": (-1, 0), "n": (0, 1), "s": (0, -1)}[direction or "n"]
-                if image.getpixel((x, y))[3] < 128:
-                    x, y = x + dx, y + dy
+                step = {"w": (1, 0), "e": (-1, 0), "n": (0, 1), "s": (0, -1)}[direction or "n"]
+            if step and image.getpixel((x, y))[3] < 128:
+                x, y = x + step[0], y + step[1]
 
             # Xcursor stores premultiplied ARGB integers in little-endian order.
             pixels = image.convert("RGBA").convert("RGBa").tobytes("raw", "BGRa")
@@ -107,7 +108,7 @@ def _alias_source(alias: str, aliases: dict[str, str], cursors: Path) -> Path:
 
 
 def _credit_svg(path: Path, variant: dict, version: str, copyright_text: str) -> None:
-    """Describe each exported Poise frame without changing the shared rendering source."""
+    """Describe each exported frame without changing the shared rendering source."""
     tree = ET.parse(path)
     metadata = ET.SubElement(tree.getroot(), "{http://www.w3.org/2000/svg}metadata")
     rdf = ET.SubElement(metadata, f"{{{RDF}}}RDF")
@@ -120,6 +121,12 @@ def _credit_svg(path: Path, variant: dict, version: str, copyright_text: str) ->
         "source": variant["repository"],
         "rights": copyright_text,
     }
+    if fork_author := variant.get("fork_author"):
+        fields.update({
+            "source": variant["upstream"],
+            "contributor": fork_author,
+            "relation": variant["repository"] + "/releases",
+        })
     for key, value in fields.items():
         ET.SubElement(item, f"{{{DC}}}{key}").text = value
     ET.SubElement(item, f"{{{OWL}}}versionInfo").text = version
@@ -179,12 +186,20 @@ def build_variant(
             release = theme["release"]
             version_label = f"{release['version']} (build {release['build']})"
         version = version_label.split()[0]
-        index += f"Comment=Poise Cursor {version} by {author}\nExample=left_ptr\nHidden=false\n"
-        copyright_text = f"Copyright (c) 2026 {author}"
+        repository = variant["repository"]
+        if fork_author := variant.get("fork_author"):
+            comment = f"Future Cursors {version} by {author}, fork by {fork_author}"
+            copyright_text = f"Original cursors by {author}. Changes copyright (c) 2026 {fork_author}."
+            credit = f"{theme_name} {version_label} by {author}\nFork by {fork_author}\nUpdates: {repository}/releases"
+        else:
+            comment = f"Poise Cursor {version} by {author}"
+            copyright_text = f"Copyright (c) 2026 {author}"
+            credit = f"{theme_name} {version_label} by {author}\n{repository}"
+        index += f"Comment={comment}\nExample=left_ptr\nHidden=false\n"
         comments = (
             copyright_text.encode(),
             b"GNU General Public License, version 3. See LICENSE and NOTICE.",
-            f"{theme_name} {version_label} by {author}\n{variant['repository']}".encode(),
+            credit.encode(),
         )
     (output / "index.theme").write_text(index, encoding="utf-8", newline="\n")
 
