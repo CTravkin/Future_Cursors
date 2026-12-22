@@ -113,7 +113,7 @@ def build_variant(
         "Cloud": False,
         "Cursors": {identifier: definitions[key] for identifier, key in roles.items()},
         "HiDPI": True,
-        "Identifier": f"{prefix}.{variant['id']}",
+        "Identifier": f"{prefix}.{variant['id']}" if prefix else variant["id"],
         "MinimumVersion": 2.0,
         "Version": 2.0,
     }

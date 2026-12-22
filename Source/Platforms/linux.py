@@ -3,6 +3,7 @@
 import errno
 import json
 import shutil
+import xml.etree.ElementTree as ET
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from struct import Struct
@@ -21,6 +22,13 @@ COMMENT_TYPE = 0xFFFE0001
 FILE_VERSION = 0x00010000
 IMAGE_VERSION = 1
 STATIC_DELAY = 50  # xcursorgen's default when the delay is omitted.
+
+RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+DC = "http://purl.org/dc/elements/1.1/"
+TERMS = "http://purl.org/dc/terms/"
+OWL = "http://www.w3.org/2002/07/owl#"
+for prefix, uri in (("rdf", RDF), ("dc", DC), ("dcterms", TERMS), ("owl", OWL)):
+    ET.register_namespace(prefix, uri)
 
 
 def _write_cursor(
@@ -98,7 +106,28 @@ def _alias_source(alias: str, aliases: dict[str, str], cursors: Path) -> Path:
     return source
 
 
-def _write_scalable_cursors(destination: Path, theme: dict, svg_sources: Mapping[str, Path]) -> None:
+def _credit_svg(path: Path, variant: dict, version: str, copyright_text: str) -> None:
+    """Describe each exported Poise frame without changing the shared rendering source."""
+    tree = ET.parse(path)
+    metadata = ET.SubElement(tree.getroot(), "{http://www.w3.org/2000/svg}metadata")
+    rdf = ET.SubElement(metadata, f"{{{RDF}}}RDF")
+    item = ET.SubElement(rdf, f"{{{RDF}}}Description", {f"{{{RDF}}}about": ""})
+    fields = {
+        "title": f"{variant['name']} / {path.stem}",
+        "creator": variant["author"],
+        "identifier": f"{variant['id']}/{path.parent.name}/{path.name}",
+        "format": "image/svg+xml",
+        "rights": copyright_text,
+    }
+    for key, value in fields.items():
+        ET.SubElement(item, f"{{{DC}}}{key}").text = value
+    ET.SubElement(item, f"{{{OWL}}}versionInfo").text = version
+    ET.SubElement(item, f"{{{TERMS}}}license", {f"{{{RDF}}}resource": "https://www.gnu.org/licenses/gpl-3.0.html"})
+    tree.write(path, encoding="utf-8")
+
+
+def _write_scalable_cursors(destination: Path, theme: dict, svg_sources: Mapping[str, Path],
+                            variant: dict, version: str | None, copyright_text: str | None) -> None:
     # The artwork uses a 32 px canvas for the 24 px nominal cursor size.
     nominal_size = 24
     for role, cursor in theme["cursors"].items():
@@ -117,6 +146,8 @@ def _write_scalable_cursors(destination: Path, theme: dict, svg_sources: Mapping
                 single_svg(source, directory / filename, direction)
             else:
                 shutil.copyfile(svg_sources[filename], directory / filename)
+            if copyright_text and version:
+                _credit_svg(directory / filename, variant, version, copyright_text)
             frame = {"filename": filename, "nominal_size": nominal_size, "hotspot_x": x, "hotspot_y": y}
             if animated:
                 frame["delay"] = delay
@@ -141,16 +172,18 @@ def build_variant(
     cursors.mkdir(parents=True)
     index = f"[Icon Theme]\nName={theme_name}\n"
     comments = ()
+    copyright_text = None
     if author := variant.get("author"):
         if version_label is None:
             release = theme["release"]
             version_label = f"{release['version']} (build {release['build']})"
-        label = f"{theme_name} {version_label} by {author}"
-        index += f"Comment={label}\nExample=left_ptr\nHidden=false\n"
+        version = version_label.split()[0]
+        index += f"Comment=Poise Cursor {version} by {author}\nExample=left_ptr\nHidden=false\n"
+        copyright_text = f"Copyright (c) 2026 {author}"
         comments = (
-            f"Copyright (c) 2026 {author}".encode(),
+            copyright_text.encode(),
             b"GNU General Public License, version 3. See LICENSE and NOTICE.",
-            label.encode(),
+            f"{theme_name} {version_label} by {author}".encode(),
         )
     (output / "index.theme").write_text(index, encoding="utf-8", newline="\n")
 
@@ -176,7 +209,7 @@ def build_variant(
 
     if svg_sources is not None:
         scalable = output / "cursors_scalable"
-        _write_scalable_cursors(scalable, theme, svg_sources)
+        _write_scalable_cursors(scalable, theme, svg_sources, variant, version_label, copyright_text)
         # These links target directories. Write them directly into the tar so
         # packaging also works on Windows without symlink privileges.
         archive_aliases.update({

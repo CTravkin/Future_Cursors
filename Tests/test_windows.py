@@ -157,7 +157,9 @@ class WindowsBuildTests(unittest.TestCase):
         name = manifest["editions"]["original"]["name"]
         archive = self.destination / name / build.archive_names(manifest["release"]["version"], name)["Windows"]
         with ZipFile(archive) as package:
-            working_path = Path(package.extract(f"{name}/{variant['name']}/future_working.ani", self.destination))
+            for document in ("Credits.txt", "LICENSE", "NOTICE"):
+                self.assertTrue(package.read(f"{variant['name']}/{document}"))
+            working_path = Path(package.extract(f"{variant['name']}/future_working.ani", self.destination))
         [(_, riff)] = list(read_chunks(working_path.read_bytes()))
         chunks = dict(read_chunks(riff[4:]))
         frames = list(read_chunks(chunks[b"LIST"][4:]))

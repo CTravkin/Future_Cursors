@@ -84,7 +84,7 @@ def edition_variants(theme, edition):
         return [
             {
                 **attribution,
-                "id": f"poise.{'black-' if dark else ''}{color.lower()}",
+                "id": f"poise_{color.lower()}{'_dark' if dark else ''}",
                 "name": f"{prefix} {color}" + (" Dark" if dark else ""),
                 "dark": dark,
                 "accent": accent,
@@ -762,13 +762,10 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                     "Future cursors by yeyushengfan258, based on Capitaine Cursors by Keefer Rourke.\n"
                     "Original source: https://github.com/yeyushengfan258/Future-cursors\n"
                 )
-            stages = {platform: working / edition / platform / edition_name for platform in platforms}
+            stages = {platform: working / edition / platform for platform in platforms}
             aliases = {platform: {} for platform in platforms}
             for stage in stages.values():
                 stage.mkdir(parents=True)
-                shutil.copyfile(ROOT / "LICENSE", stage / "LICENSE")
-                shutil.copyfile(notice, stage / "NOTICE")
-                (stage / "Credits.txt").write_text(credits, encoding="utf-8")
 
             for variant in edition_variants(theme, edition):
                 print(f"{edition_name}: rendering {variant['name']}", flush=True)
@@ -797,10 +794,16 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                         configurations[platform], variant, artwork, stages[platform], render, **options,
                     )
                     if links:
-                        aliases[platform].update({f"{edition_name}/{name}": target for name, target in links.items()})
+                        aliases[platform].update(links)
 
             for platform, stage in stages.items():
-                pack(working / names[platform], stage.parent, aliases[platform])
+                # A cape is a single file. Linux and Windows themes travel as directories.
+                folders = [stage] if platform == "macOS" else [p for p in stage.iterdir() if p.is_dir()]
+                for folder in folders:
+                    shutil.copyfile(ROOT / "LICENSE", folder / "LICENSE")
+                    shutil.copyfile(notice, folder / "NOTICE")
+                    (folder / "Credits.txt").write_text(credits, encoding="utf-8")
+                pack(working / names[platform], stage, aliases[platform])
 
         for edition, names in packages.items():
             destination = output / theme["editions"][edition]["name"]

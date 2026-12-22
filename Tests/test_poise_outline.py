@@ -918,7 +918,7 @@ class PoiseOutlineTests(unittest.TestCase):
         if not inkscape:
             self.skipTest("Inkscape is required for SVG package verification")
         theme = build.load_theme()
-        amber = next(v for v in build.edition_variants(theme, "poise") if v["id"] == "poise.amber")
+        amber = next(v for v in build.edition_variants(theme, "poise") if v["id"] == "poise_amber")
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             with patch.object(build, "edition_variants", return_value=[amber]):
@@ -932,14 +932,14 @@ class PoiseOutlineTests(unittest.TestCase):
             def cursor(width, role):
                 archive = output / str(width) / "Poise" / "Poise_Linux_0.0.0.tar.gz"
                 with tarfile.open(archive, "r:gz") as package:
-                    credits = package.extractfile("Poise/Credits.txt").read().decode()
+                    credits = package.extractfile("Poise-Amber/Credits.txt").read().decode()
                     self.assertEqual(credits.splitlines(), ["Poise Cursor 0.0.0", "", "By Constantine Travkin."])
-                    notice = package.extractfile("Poise/NOTICE").read().decode()
+                    notice = package.extractfile("Poise-Amber/NOTICE").read().decode()
                     self.assertIn("Inspired by Future Cursors by yeyushengfan258", notice)
                     self.assertIn("Lucide", notice)
                     self.assertNotIn("Capitaine", notice)
                     self.assertNotIn("Derived", notice)
-                    root = f"Poise/Poise-Amber/cursors_scalable/{role}"
+                    root = f"Poise-Amber/cursors_scalable/{role}"
                     svg = package.extractfile(f"{root}/{role}.svg").read()
                     metadata = package.extractfile(f"{root}/metadata.json").read()
                 self.assertNotIn(b"data-poise-", svg)

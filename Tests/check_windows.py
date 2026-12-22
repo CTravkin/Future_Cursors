@@ -58,8 +58,10 @@ def check_scheme(directory: Path, theme: dict | None = None) -> None:
         for role in ROLE_ORDER
     ]
     expected = set(names) | {"install.cmd", "uninstall.cmd"}
+    if theme is not None:
+        expected.update({"Credits.txt", "LICENSE", "NOTICE"})
     if {path.name for path in directory.iterdir() if path.is_file()} != expected:
-        raise ValueError(f"{directory}: expected both setup scripts and 17 Windows cursor files")
+        raise ValueError(f"{directory}: unexpected Windows theme contents")
     for action in ("install", "uninstall"):
         script = (directory / f"{action}.cmd").read_text(encoding="ascii")
         files_literal = "@(" + ", ".join(f"'{name}'" for name in names) + ")"

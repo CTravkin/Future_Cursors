@@ -194,7 +194,7 @@ class DistributionTests(unittest.TestCase):
         ):
             with self.subTest(variant=poise["id"]):
                 self.assertEqual(poise["name"], f"Poise {name}" + (" Dark" if dark else ""))
-                self.assertEqual(poise["id"], "poise." + ("black-" if dark else "") + name.lower())
+                self.assertEqual(poise["id"], "poise_" + name.lower() + ("_dark" if dark else ""))
                 self.assertEqual(poise["dark"], dark)
                 self.assertEqual(poise["accent"], accent)
                 self.assertFalse(poise.get("windows_reuses_name"))
@@ -597,7 +597,7 @@ class DistributionTests(unittest.TestCase):
                             with Image.open(BytesIO(png)) as strip:
                                 self.assertEqual(strip.size, (size, size * cursor["FrameCount"]))
                     if edition == "poise":
-                        self.assertEqual(cape["Identifier"], "com.github.ctravkin.poise.crimson")
+                        self.assertEqual(cape["Identifier"], "poise_crimson")
 
 
 if __name__ == '__main__':

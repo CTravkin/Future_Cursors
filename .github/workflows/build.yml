@@ -74,7 +74,7 @@ jobs:
             path="$RUNNER_TEMP/xcursor/$edition"
             mkdir -p "$path"
             tar -xzf "Builds/$name/${name// /_}_Linux_${VERSION}.tar.gz" -C "$path"
-            xvfb-run -a python -m Tests.check_linux "$path/$name" --edition "$edition"
+            xvfb-run -a python -m Tests.check_linux "$path" --edition "$edition"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -108,7 +108,7 @@ jobs:
             $prefix = $name.Replace(' ', '_')
             $path = Join-Path $env:RUNNER_TEMP "future-windows-$($edition.Key)"
             Expand-Archive -LiteralPath "Builds/$name/${prefix}_Windows_$env:VERSION.zip" -DestinationPath $path
-            python -m Tests.check_windows (Join-Path $path $name) --edition $edition.Key
+            python -m Tests.check_windows $path --edition $edition.Key
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
 
@@ -125,7 +125,7 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           for name in 'Future Original' 'Future Legacy' 'Poise'; do
-            unzip -q "Builds/$name/${name// /_}_macOS_${VERSION}.zip" -d "$RUNNER_TEMP/capes"
+            unzip -q "Builds/$name/${name// /_}_macOS_${VERSION}.zip" -d "$RUNNER_TEMP/capes/$name"
             plutil -lint -- "$RUNNER_TEMP/capes/$name/"*.cape
           done
 

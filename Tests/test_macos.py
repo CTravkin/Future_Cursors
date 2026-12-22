@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
+from zipfile import ZipFile
 
 from PIL import Image, ImageChops
 
@@ -78,6 +80,22 @@ class MousecapeTests(unittest.TestCase):
         artwork = Path("Upstream", "src", variant["artwork"])
         build_variant(self.theme, variant, artwork, self.destination, rasterizer)
         return self.destination / f"{variant['name']}.cape"
+
+    def test_poise_archive_opens_directly_to_capes_and_documents(self):
+        manifest = build.load_theme()
+        variants = [v for v in build.edition_variants(manifest, "poise") if "Amber" in v["name"]]
+        with patch.object(build, "edition_variants", return_value=variants), patch.object(
+            build, "InkscapeFrames", return_value=lambda path, size: Image.new("RGBA", (size, size))
+        ):
+            build.build_distributions(None, self.destination, ("macOS",), sys.executable, ("poise",))
+        with ZipFile(next(self.destination.rglob("*.zip"))) as archive:
+            self.assertEqual(set(archive.namelist()), {
+                "Poise Amber.cape", "Poise Amber Dark.cape", "Credits.txt", "LICENSE", "NOTICE",
+            })
+            for name, identifier in (("Poise Amber", "poise_amber"), ("Poise Amber Dark", "poise_amber_dark")):
+                cape = plistlib.loads(archive.read(name + ".cape"))
+                self.assertEqual(cape["Identifier"], identifier)
+                self.assertEqual(cape["CapeName"], name)
 
     def test_writes_import_metadata_and_distinct_artwork_for_each_color(self):
         identifiers = set()

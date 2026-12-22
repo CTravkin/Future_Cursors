@@ -128,7 +128,7 @@ class LinuxBuildTests(unittest.TestCase):
     def test_poise_linux_sizes_and_metadata(self):
         manifest = load_theme()
         theme = edition_theme(manifest, "poise", platform="Linux")
-        nominal = [12, *range(16, 73), 80, 88, 96]
+        nominal = [12, 18, 24, 30, 32, 36, 42, 48, 54, 60, 64, 66, 72, 96]
         pixels = [round(n * 4 / 3) for n in nominal]
         self.assertEqual(theme["nominal_sizes"], nominal)
         self.assertEqual(theme["pixel_sizes"], pixels)
@@ -142,13 +142,27 @@ class LinuxBuildTests(unittest.TestCase):
         variant = edition_variants(manifest, "poise")[0]
         subset = {**theme, "cursors": {"default": theme["cursors"]["default"]}, "aliases": {"left_ptr": "default"}}
         build_variant(subset, variant, ARTWORK / "Poise", self.staging,
-                      lambda path, n: Image.new("RGBA", (n, n)), version_label="1.2.3 (build 42)")
+                      lambda path, n: Image.new("RGBA", (n, n)), version_label="1.2.3 (build 42)",
+                      svg_sources={"default.svg": ARTWORK / "Poise" / "default.svg"})
         root = self.staging / variant["name"].replace(" ", "-")
         index = ConfigParser()
         index.read(root / "index.theme", encoding="utf-8")
         entry = index["Icon Theme"]
         self.assertEqual(entry["Name"], variant["name"])
-        self.assertEqual(entry["Comment"], f"{variant['name']} 1.2.3 (build 42) by Constantine Travkin")
+        self.assertEqual(entry["Comment"], "Poise Cursor 1.2.3 by Constantine Travkin")
+        svg = ET.parse(root / "cursors_scalable" / "default" / "default.svg")
+        item = svg.find("./{http://www.w3.org/2000/svg}metadata/{*}RDF/{*}Description")
+        self.assertIsNotNone(item)
+        dc = "{http://purl.org/dc/elements/1.1/}"
+        self.assertEqual(item.findtext(dc + "title"), "Poise Crimson / default")
+        self.assertEqual(item.findtext(dc + "identifier"), "poise_crimson/default/default.svg")
+        self.assertEqual(item.findtext(dc + "creator"), "Constantine Travkin")
+        self.assertEqual(item.findtext(dc + "format"), "image/svg+xml")
+        self.assertEqual(item.findtext(dc + "rights"), "Copyright (c) 2026 Constantine Travkin")
+        self.assertEqual(item.findtext("{http://www.w3.org/2002/07/owl#}versionInfo"), "1.2.3 (build 42)")
+        license_ref = item.find("{http://purl.org/dc/terms/}license")
+        self.assertEqual(license_ref.get("{http://www.w3.org/1999/02/22-rdf-syntax-ns#}resource"),
+                         "https://www.gnu.org/licenses/gpl-3.0.html")
         self.assertTrue((root / "cursors" / entry["Example"]).is_file())
         self.assertFalse(entry.getboolean("Hidden"))
         data = (root / "cursors" / "default").read_bytes()
@@ -160,7 +174,7 @@ class LinuxBuildTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<2I", data, offset + 16), (pixels[i], pixels[i]))
             offset += 36 + 4 * pixels[i] ** 2
         for subtype, expected in enumerate(("Constantine Travkin", "General Public License, version 3",
-                                            entry["Comment"]), 1):
+                                            "Poise Crimson 1.2.3 (build 42) by Constantine Travkin"), 1):
             i = len(nominal) + subtype - 1
             self.assertEqual(struct.unpack_from("<3I", data, 16 + 12 * i), (0xfffe0001, subtype, offset))
             header, kind, label, version, length = struct.unpack_from("<5I", data, offset)
@@ -269,7 +283,9 @@ class LinuxBuildTests(unittest.TestCase):
 
         archive_path = self.staging / "Future Original" / "Future_Original_Linux_0.0.0.tar.gz"
         with tarfile.open(archive_path) as archive:
-            prefix = "Future Original/Future-Scarlet"
+            prefix = "Future-Scarlet"
+            for document in ("Credits.txt", "LICENSE", "NOTICE", "index.theme"):
+                self.assertTrue(archive.extractfile(f"{prefix}/{document}").read())
             scalable = f"{prefix}/cursors_scalable"
             self.assertTrue(
                 f"{scalable}/default/metadata.json" in archive.getnames(),
@@ -318,7 +334,7 @@ class LinuxBuildTests(unittest.TestCase):
             for variant in theme["variants"]:
                 theme_name = variant["name"].replace("Future", "Future Legacy", 1).replace(" ", "-")
                 accent = variant.get("accent", LOADER_GRAYS[0]).lower()
-                prefix = f"Future Legacy/{theme_name}/cursors_scalable"
+                prefix = f"{theme_name}/cursors_scalable"
                 for role, cursor in theme["cursors"].items():
                     for frame in cursor["frames"]:
                         with self.subTest(variant=variant["id"], frame=frame):
