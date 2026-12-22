@@ -121,7 +121,7 @@ def check_macos(archive, config, variants, docs, poise):
                             require(strip.crop((0, n * i, n, n * (i + 1))).getbbox(), f"{name}/{key}/{i}")
 
 
-def check_xcursor(data, config, cursor, path, poise):
+def check_xcursor(data, config, cursor, path, poise, credits):
     magic, header, version, count = struct.unpack_from("<4s3I", data)
     require((magic, header, version) == (b"Xcur", 16, 65536), path)
     sizes = list(zip(config["nominal_sizes"], config["pixel_sizes"], strict=True))
@@ -161,8 +161,7 @@ def check_xcursor(data, config, cursor, path, poise):
             if poise:
                 require("future" not in comment.lower(), path)
             elif subtype == 3:
-                require("by yeyushengfan258\nFork by Constantine Travkin\nUpdates: " in comment, path)
-                require(comment.endswith("/releases"), path)
+                require(comment == "\n".join(credits), f"{path}: unexpected Future credits")
     require(offset == len(data), path)
 
 
@@ -202,7 +201,10 @@ def check_linux(archive, config, variants, docs, poise):
                     "[Icon Theme]", f"Name={variant['name']}", f"Comment={description}", "Example=left_ptr", "Hidden=false",
                 ], path)
             elif section == "cursors":
-                check_xcursor(data, config, config["cursors"][tail[0]], path, poise)
+                release = config["release"]
+                title = f"{variant['name']} {release['version']} (build {release['build']})"
+                credits = [title, *docs["Credits.txt"][1:]]
+                check_xcursor(data, config, config["cursors"][tail[0]], path, poise, credits)
             elif tail[1] == "metadata.json":
                 cursor = config["cursors"][tail[0]]
                 point = cursor.get("hotspot_32", cursor["hotspots"][0])

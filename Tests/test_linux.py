@@ -147,7 +147,17 @@ class LinuxBuildTests(unittest.TestCase):
             self.assertEqual(item.findtext("{*}source"), "https://github.com/yeyushengfan258/Future-cursors")
             self.assertEqual(item.findtext("{*}relation"), updates)
             data = (root / "cursors/default").read_bytes()
-            self.assertTrue(data.endswith(f"by yeyushengfan258\nFork by Constantine Travkin\nUpdates: {updates}".encode()))
+            count, = struct.unpack_from("<I", data, 12)
+            kind, subtype, offset = struct.unpack_from("<3I", data, 16 + (count - 1) * 12)
+            self.assertEqual((kind, subtype), (0xfffe0001, 3))
+            length, = struct.unpack_from("<I", data, offset + 16)
+            self.assertEqual(data[offset + 20:offset + 20 + length].decode(), (
+                f"{variant['name']} 1.2.3 (build 42)\n"
+                "cursors by yeyushengfan258\n"
+                "Source: https://github.com/yeyushengfan258/Future-cursors\n"
+                "fork by Constantine Travkin\n"
+                f"Updates: {updates}"
+            ))
 
     def test_future_aliases_use_the_existing_directional_artwork(self):
         manifest = load_theme()

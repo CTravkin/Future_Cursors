@@ -190,7 +190,13 @@ def build_variant(
         if fork_author := variant.get("fork_author"):
             comment = f"Future Cursors {version} by {author}, fork by {fork_author}"
             copyright_text = f"Original cursors by {author}. Changes copyright (c) 2026 {fork_author}."
-            credit = f"{theme_name} {version_label} by {author}\nFork by {fork_author}\nUpdates: {repository}/releases"
+            credit = (
+                f"{theme_name} {version_label}\n"
+                f"cursors by {author}\n"
+                f"Source: {variant['upstream']}\n"
+                f"fork by {fork_author}\n"
+                f"Updates: {repository}/releases"
+            )
         else:
             comment = f"Poise Cursor {version} by {author}"
             copyright_text = f"Copyright (c) 2026 {author}"
