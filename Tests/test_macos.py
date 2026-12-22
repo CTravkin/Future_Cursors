@@ -155,6 +155,31 @@ class MousecapeTests(unittest.TestCase):
         with Image.open(BytesIO(vertical["Representations"][0])) as image:
             self.assertEqual((80, 4, 1, 128), image.getpixel((1, 2)))
 
+    def test_poise_window_capture_and_poof(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required to verify Mousecape artwork")
+        config = build.edition_theme(build.load_theme(), "poise", platform="macOS")
+        mac = config["macos"]
+        mac["roles"] = {key: role for key, role in mac["roles"].items() if role in ("camera", "poof")}
+        base = build.ARTWORK / "Poise"
+        frames = build.InkscapeFrames(
+            inkscape, base, self.destination / "render", build.render_plan(config, ["macOS"]),
+            outline=PoiseOutline(config["editions"]["poise"]["outline_width"]),
+        )
+        build_variant(config, {"name": "Probe", "id": "probe"}, base, self.destination, frames)
+        cape = plistlib.loads((self.destination / "Probe.cape").read_bytes())["Cursors"]
+        self.assertEqual(cape["com.apple.cursor.9"], cape["com.apple.cursor.10"])
+        for identifier, role, hotspot in ((9, "camera", 16), (25, "poof", 4)):
+            record = cape[f"com.apple.cursor.{identifier}"]
+            self.assertEqual(record["FrameCount"], 1)
+            self.assertEqual((record["HotSpotX"], record["HotSpotY"]), (hotspot, hotspot))
+            for n, png in zip((32, 64), record["Representations"], strict=True):
+                with self.subTest(role=role, size=n), Image.open(BytesIO(png)) as image:
+                    self.assertEqual(image.size, (n, n))
+                    self.assertEqual(image.tobytes(), frames(base / f"{role}.svg", n).tobytes())
+                    self.assertEqual(image.getpixel((hotspot * n // 32,) * 2)[3], 255)
+
     def test_poise_resize_transitions_keep_the_marker_and_hotspot(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:

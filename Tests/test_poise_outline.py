@@ -14,7 +14,7 @@ from PIL import Image, ImageChops
 
 from Source import build
 from Source.Platforms.windows import cursor_hotspots, cursor_sizes
-from Source.Poise.outline import PoiseOutline, arrow_path, cell_path, crosshair_accent_path, resize_path
+from Source.Poise.outline import PoiseOutline, arrow_path, camera_path, cell_path, crosshair_accent_path, resize_path
 
 
 SVG = "{http://www.w3.org/2000/svg}"
@@ -796,7 +796,7 @@ class PoiseOutlineTests(unittest.TestCase):
         theme = build.edition_theme(build.load_theme(), "poise")
         artwork = build.ARTWORK / "Poise"
         sizes = sorted(set(cursor_sizes(theme, "default")) | {32, 40, 48, 64, 96, 128})
-        roles = ("default", "right_ptr", "center_ptr", "help", "alias", "context-menu", "copy", "no-drop")
+        roles = ("default", "right_ptr", "center_ptr", "help", "alias", "context-menu", "copy", "no-drop", "poof")
         with tempfile.TemporaryDirectory() as directory:
             render = build.InkscapeFrames(inkscape, artwork, Path(directory) / "frames",
                                           {role + ".svg": sizes for role in roles}, outline=PoiseOutline(.875))
@@ -1003,6 +1003,32 @@ class PoiseOutlineTests(unittest.TestCase):
                         inner = float(root.find(".//*[@id='inner-edge']").get("stroke-width"))
                         self.assertEqual(outer, width)
                         self.assertAlmostEqual(1.25 * (outer + inner) / 2, width)
+
+    def test_poof_badge_keeps_alert_colors(self):
+        for art in self.palettes:
+            poof = ET.parse(art / "poof.svg")
+            self.assertEqual(poof.find(".//*[@id='badge-face']").get("fill"), "#e6322f")
+            self.assertEqual(poof.find(".//*[@id='cross']").get("stroke"), "#f8f7f4")
+
+    def test_camera_shoulder_flash_and_lens(self):
+        for art in self.palettes:
+            source = (art / "camera.svg").read_text(encoding="utf-8")
+            badge = ET.parse(art / "copy.svg").find(".//*[@id='badge-face']")
+            for inset in (0.5, 0.875, 1):
+                with self.subTest(palette=art.name, inset=inset):
+                    svg = ET.fromstring(PoiseOutline(inset).apply(source))
+                    body, face, rim, lens, accent, flash = svg
+                    self.assertEqual(body.get("d"), camera_path(0))
+                    self.assertEqual(face.get("d"), camera_path(inset))
+                    for circle, radius in ((rim, 8), (lens, 8 - inset), (accent, 5)):
+                        self.assertEqual((circle.get("cx"), circle.get("cy")), ("16", "16"))
+                        self.assertEqual(float(circle.get("r")), radius)
+                    self.assertEqual(flash.get("fill"), rim.get("fill"))
+                    self.assertEqual([flash.get(k) for k in ("width", "height", "rx")], ["2.5", "2.5", "1.25"])
+                    top = float(flash.get("y")) - 7
+                    right = 28 - float(flash.get("x")) - float(flash.get("width"))
+                    self.assertEqual((top, right), (2, 2))
+                    self.assertEqual(accent.get("fill"), badge.get("fill"))
 
     def test_magnifiers_share_the_handle_and_copy_sign(self):
         manifest = build.load_theme()

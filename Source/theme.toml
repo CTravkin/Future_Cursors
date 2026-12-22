@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.24.1"
-build = 89
+version = "1.25.0"
+build = 90
 
 # Anchors measured on the shared artwork in a 32 px frame. The resize bars and
 # corner cursors retain their contact points on the inside of the outline.
@@ -132,7 +132,15 @@ sb_down_arrow = ["size_ver", "s"]
 identifier_prefix = "com.github.ctravkin"
 
 [editions.poise.macos.roles]
+"com.apple.cursor.9" = "camera"  # ScreenShotWindow
+"com.apple.cursor.10" = "camera" # ScreenShotWindowToClip
+"com.apple.cursor.25" = "poof"   # DisappearingItem
 "com.apple.cursor.39" = "fleur" # CoreCursor WindowMove
+
+# Mousecape-only static artwork and its contact point on the 32 pt canvas.
+[editions.poise.macos.static]
+camera = [16, 16]
+poof = [4, 4]
 
 # A frame direction describes allowed motion, independent of the grabbed edge.
 # Reuse the paired cursor's rendered pixels, center marker and hotspot.

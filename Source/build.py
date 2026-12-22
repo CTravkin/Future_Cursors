@@ -122,7 +122,7 @@ def edition_theme(theme, edition, *, platform=None):
     if windows := settings.get("windows"):
         roles = {**theme["windows"]["roles"], **windows.get("roles", {})}
         theme = {**theme, "windows": {**theme["windows"], **windows, "roles": roles}}
-    if macos := settings.get("macos"):
+    if platform in (None, "macOS") and (macos := settings.get("macos")):
         roles = {**theme["macos"]["roles"], **macos.get("roles", {})}
         directions = {}
         for identifier, (pair, direction) in macos.get("single", {}).items():
@@ -133,9 +133,10 @@ def edition_theme(theme, edition, *, platform=None):
         **theme.get("hotspots_32", {}),
         **settings.get("hotspots_32", {}),
     }
-    if not hotspots:
-        return theme
     cursors = theme["cursors"].copy()
+    for role, point in theme["macos"].get("static", {}).items():
+        cursors[role] = {"frames": [f"{role}.svg"], "delays": [0]}
+        hotspots[role] = point
     for role, (x, y) in hotspots.items():
         point = [x, y]
         quantize = int if role in settings.get("pixel_center_roles", ()) else round
@@ -523,7 +524,7 @@ class InkscapeFrames:
             detail = {"cell.svg", "color-picker.svg", "draft.svg", "pencil.svg", "default.svg",
                       "right_ptr.svg", "pirate.svg", *POISE_LOGOS, *POISE_CENTERED}
             overlays = {name for name in plan if name.startswith("progress-") or name in
-                        {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg"}}
+                        {"alias.svg", "context-menu.svg", "copy.svg", "help.svg", "no-drop.svg", "poof.svg"}}
             if overlays:
                 sizes = set(plan.get("default.svg", ())).union(*(plan[name] for name in overlays))
                 plan = {**plan, "default.svg": sizes}

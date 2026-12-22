@@ -31,6 +31,7 @@ class DistributionTests(unittest.TestCase):
                 for frame in cursor["frames"]
             }
             frames.update(settings.get("windows", {}).get("role_artwork", {}).values())
+            frames.update(f"{name}.svg" for name in settings.get("macos", {}).get("static", {}))
             if "progress" not in generated:
                 frames.add(build.PROGRESS_ARROW)
             base, overrides = build.edition_artwork(theme, edition)
@@ -261,14 +262,22 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(windows["windows"]["roles"]["up"], "center_ptr")
         self.assertEqual(windows["windows"]["roles"].keys(), manifest["windows"]["roles"].keys())
         roles = mac["macos"]["roles"]
-        self.assertEqual(roles.keys(), manifest["macos"]["roles"].keys() | {"com.apple.cursor.39"})
-        self.assertEqual(roles["com.apple.cursor.20"], "crosshair")
+        extra = {f"com.apple.cursor.{i}" for i in (9, 10, 25, 39)}
+        self.assertEqual(roles.keys(), manifest["macos"]["roles"].keys() | extra)
+        for i in (7, 8, 20):
+            self.assertEqual(roles[f"com.apple.cursor.{i}"], "crosshair")
+        for i in (9, 10):
+            self.assertEqual(roles[f"com.apple.cursor.{i}"], "camera")
+        self.assertEqual(roles["com.apple.cursor.25"], "poof")
+        for config in (linux, windows):
+            self.assertTrue({"camera", "poof"}.isdisjoint(config["cursors"]))
         self.assertEqual(roles["com.apple.cursor.41"], "cell")
         self.assertEqual(roles["com.apple.cursor.39"], roles["com.apple.coregraphics.Move"])
         self.assertEqual(roles["com.apple.cursor.39"], "fleur")
         for target, config in (("Linux", linux), ("Windows", windows), ("macOS", mac)):
             self.assertTrue({name + ".svg" for name in historical}.isdisjoint(build.render_plan(config, [target])))
         for edition in ("original", "legacy"):
+            self.assertTrue(extra.isdisjoint(build.edition_theme(manifest, edition, platform="macOS")["macos"]["roles"]))
             self.assertEqual(build.edition_theme(manifest, edition)["windows"]["roles"]["up"], "up-arrow")
             self.assertTrue(historical <= build.edition_theme(manifest, edition)["cursors"].keys())
 
@@ -317,7 +326,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_poise_arrow_variants_have_hotspots_at_their_tips(self):
         theme = build.load_theme()
-        roles = ("alias", "context-menu", "copy", "help", "no-drop", "progress")
+        roles = ("alias", "context-menu", "copy", "help", "no-drop", "poof", "progress")
         cursors = build.edition_theme(theme, "poise")["cursors"]
         self.assertEqual(cursors["default"]["hotspot_32"], [4, 4])
         self.assertEqual(cursors["default"]["hotspots"], [[4, 4], [5, 5], [6, 6], [8, 8]])
@@ -330,8 +339,8 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(cursors[role]["hotspots"], cursors["default"]["hotspots"])
 
     def test_poise_arrow_variants_preserve_the_approved_geometry(self):
-        theme = build.load_theme()
-        pointer_with_indicator = ("alias", "context-menu", "copy", "help", "no-drop")
+        theme = build.edition_theme(build.load_theme(), "poise", platform="macOS")
+        pointer_with_indicator = ("alias", "context-menu", "copy", "help", "no-drop", "poof")
         artwork, _ = build.edition_artwork(theme, "poise")
 
         def arrow(filename):
@@ -347,12 +356,12 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(ET.tostring(right[0]).strip(), ET.tostring(default).strip())
 
     def test_poise_badges_preserve_layout_and_stroke_weights(self):
-        theme = build.load_theme()
+        theme = build.edition_theme(build.load_theme(), "poise", platform="macOS")
         expected = tuple(theme["editions"]["poise"]["loader"]["roles"]["progress"]["center"])
-        roles = ("alias", "context-menu", "copy", "help", "no-drop", "dnd-no-drop", "not-allowed")
+        roles = ("alias", "context-menu", "copy", "help", "no-drop", "poof", "dnd-no-drop", "not-allowed")
         prohibition_roles = {"no-drop", "dnd-no-drop", "not-allowed"}
         strokes = {"help": ("question", "1.5"), "copy": ("plus", "1.5"),
-                   "context-menu": ("menu-bars", "1.25")}
+                   "context-menu": ("menu-bars", "1.25"), "poof": ("cross", "1.5")}
         artwork = build.ARTWORK / "Poise"
         for role in roles:
             with self.subTest(artwork=artwork.name, role=role):
@@ -389,6 +398,10 @@ class DistributionTests(unittest.TestCase):
                     mark = badge.find(f"./*[@id='{glyph}']")
                     self.assertIsNotNone(mark)
                     self.assertEqual(mark.get("stroke-width"), width)
+                if role == "poof":
+                    self.assertEqual(circle.get("fill"), "#e6322f")
+                    plus = ET.parse(artwork / "copy.svg").find(".//*[@id='plus']")
+                    self.assertEqual(mark.attrib, {**plus.attrib, "id": "cross", "transform": "rotate(45)"})
                 if role == "alias":
                     shortcut = badge.find("./*[@id='shortcut']")
                     self.assertIsNotNone(shortcut)

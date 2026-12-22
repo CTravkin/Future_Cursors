@@ -87,6 +87,22 @@ def crosshair_accent_path(inset):
             f"A {r} {r} 0 0 0 -{x} {y} Z")
 
 
+def camera_path(inset):
+    """Offset the 30 degree shoulder and keep its concave join sharp."""
+    r = 2.5 - inset
+    run = math.tan(math.radians(15))
+    join = 21.5 - 3 * math.sqrt(3) + inset * run
+    cap = 21.5 + 2.5 * run
+    arc = f"A{r:g} {r:g} 0 0 1"
+    return (
+        f"M{4 + inset:g} 12.5 {arc} 6.5 {10 + inset:g} "
+        f"L{join:.7f} {10 + inset:g} L{cap - r / 2:.7f} {9.5 - r * math.sqrt(3) / 2:.7f} "
+        f"{arc} {cap:.7f} {7 + inset:g} L25.5 {7 + inset:g} {arc} {28 - inset:g} 9.5 "
+        f"L{28 - inset:g} 19.5 {arc} 25.5 {22 - inset:g} L6.5 {22 - inset:g} "
+        f"{arc} {4 + inset:g} 19.5 Z"
+    )
+
+
 def cell_path(inset):
     """Rotate one arm and its inside corner about the center of pixel (15, 15)."""
     center, half = CELL_CENTER, 2.5
@@ -248,6 +264,9 @@ class PoiseOutline:
                     element.set("d", resize_path(self.width, upright=mode == "upright"))
                 elif mode == "crosshair-accent":
                     element.set("d", crosshair_accent_path(self.width))
+                elif mode == "camera":
+                    element.set("d", camera_path(self.width))
+                    tree.find(".//*[@id='lens']").set("r", _svg_number(8 - self.width))
                 elif mode == "scroll":
                     # Inset both strokes and the hub from the fixed outer silhouette.
                     element.find(f"{SVG}path").set("stroke-width", _svg_number(4 - 2 * self.width))
