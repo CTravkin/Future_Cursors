@@ -140,9 +140,14 @@ class WindowsBuildTests(unittest.TestCase):
         for index, (_, frame) in enumerate(frames, 1):
             self.assertEqual(read_cur(frame)[(32, 32)][1].getpixel((16, 16))[0], index)
 
-    def test_original_working_preserves_the_authored_hotspots_at_large_windows_sizes(self):
+    def test_future_working_preserves_the_authored_hotspots_at_large_windows_sizes(self):
+        for edition in ("original", "legacy"):
+            with self.subTest(edition=edition):
+                self.check_future_working(edition)
+
+    def check_future_working(self, edition):
         manifest = build.load_theme()
-        variant = build.edition_variants(manifest, "original")[0]
+        variant = build.edition_variants(manifest, edition)[0]
 
         def fixture_renderer(executable, artwork, working, plan, variant, overrides, ramp, **kwargs):
             def render(path, size):
@@ -153,9 +158,9 @@ class WindowsBuildTests(unittest.TestCase):
 
         with patch.object(build, "edition_variants", return_value=[variant]), \
                 patch.object(build, "InkscapeFrames", side_effect=fixture_renderer):
-            build.build_distributions(None, self.destination, ("Windows",), sys.executable, ("original",))
+            build.build_distributions(None, self.destination, ("Windows",), sys.executable, (edition,))
 
-        name = manifest["editions"]["original"]["name"]
+        name = manifest["editions"][edition]["name"]
         archive = self.destination / name / build.archive_names(manifest["release"]["version"], name)["Windows"]
         with ZipFile(archive) as package:
             for document in ("Credits.txt", "LICENSE", "NOTICE"):

@@ -76,7 +76,7 @@ def check_scheme(directory: Path, theme: dict | None = None) -> None:
             windows = theme["windows"]
             source = windows["roles"][role]
             sizes = cursor_sizes(theme, source)
-            if source in windows.get("additional_animation_sizes", {}):
+            if len(theme["cursors"][source]["frames"]) > 1:
                 # Check embedded sizes and Windows' scaling to the static arrow sizes.
                 sizes = sorted(set(sizes).union(windows["static_sizes"]))
             hotspots = cursor_hotspots(theme, source, sizes)

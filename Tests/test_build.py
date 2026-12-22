@@ -104,7 +104,7 @@ class DistributionTests(unittest.TestCase):
                         self.assertEqual(list(map(ET.tostring, group)), reference)
                         x, y = 32 - y, x
 
-    def test_poise_distinguishes_edge_and_axis_aliases(self):
+    def test_all_editions_distinguish_edge_and_axis_aliases(self):
         theme = build.load_theme()
         aliases = build.edition_theme(theme, "poise")["aliases"]
         for direction, edge in (("n", "top"), ("s", "bottom"), ("w", "left"), ("e", "right")):
@@ -113,7 +113,8 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(aliases[f"{axis}-resize"], "size_ver" if axis == "ns" else "size_hor")
             for edition in ("legacy", "original"):
                 original = build.edition_theme(theme, edition)["aliases"]
-                self.assertEqual(original[f"{direction}-resize"], aliases[f"{axis}-resize"])
+                self.assertEqual(original[f"{direction}-resize"], aliases[f"{direction}-resize"])
+                self.assertEqual(original[f"{axis}-resize"], aliases[f"{axis}-resize"])
 
     def test_legacy_resize_arrows_have_comparable_contrast_in_both_orientations(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
@@ -264,7 +265,7 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(windows["windows"]["roles"]["up"], "center_ptr")
         self.assertEqual(windows["windows"]["roles"].keys(), manifest["windows"]["roles"].keys())
         roles = mac["macos"]["roles"]
-        extra = {f"com.apple.cursor.{i}" for i in (9, 10, 14, 15, 16, 25, 39)}
+        extra = {f"com.apple.cursor.{i}" for i in (9, 10, 14, 15, 16, 25)}
         self.assertEqual(roles.keys(), manifest["macos"]["roles"].keys() | extra)
         for i in (7, 8, 20):
             self.assertEqual(roles[f"com.apple.cursor.{i}"], "crosshair")
@@ -280,7 +281,9 @@ class DistributionTests(unittest.TestCase):
         for target, config in (("Linux", linux), ("Windows", windows), ("macOS", mac)):
             self.assertTrue({name + ".svg" for name in historical}.isdisjoint(build.render_plan(config, [target])))
         for edition in ("original", "legacy"):
-            self.assertTrue(extra.isdisjoint(build.edition_theme(manifest, edition, platform="macOS")["macos"]["roles"]))
+            future_roles = build.edition_theme(manifest, edition, platform="macOS")["macos"]["roles"]
+            self.assertTrue(extra.isdisjoint(future_roles))
+            self.assertEqual(future_roles["com.apple.cursor.39"], "fleur")
             self.assertEqual(build.edition_theme(manifest, edition)["windows"]["roles"]["up"], "up-arrow")
             self.assertTrue(historical <= build.edition_theme(manifest, edition)["cursors"].keys())
 
@@ -502,10 +505,18 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(stream.extractfile(link).read(), b'Xcur')
 
     def test_render_plan_uses_native_sizes_for_linux_and_macos(self):
-        plan = build.render_plan(build.load_theme(), ['Linux', 'macOS'])
-        self.assertEqual(plan['default.svg'], {32, 40, 48, 64})
-        self.assertEqual(plan['wait-23.svg'], {32, 40, 48, 64})
-        self.assertNotIn(256, plan['default.svg'])
+        manifest = build.load_theme()
+        for edition in manifest["editions"]:
+            for platform, sizes in (
+                ("Linux", {16, 24, 32, 40, 43, 48, 56, 64, 72, 80, 85, 88, 96, 128}),
+                ("macOS", {32, 64, 160, 320}),
+            ):
+                config = build.edition_theme(manifest, edition, platform=platform)
+                plan = build.render_plan(config, [platform])
+                with self.subTest(edition=edition, platform=platform):
+                    self.assertEqual(plan["default.svg"], sizes)
+                    for frame in config["cursors"]["wait"]["frames"]:
+                        self.assertEqual(plan[frame], sizes)
 
     def test_all_palettes_reach_static_and_animated_artwork(self):
         theme = build.load_theme()
@@ -594,7 +605,7 @@ class DistributionTests(unittest.TestCase):
                     self.assertEqual(cape["Author"], author)
                     self.assertEqual(cape["CapeVersion"], float(theme["release"]["version"].rsplit(".", 1)[0]))
                     self.assertEqual((cape["MinimumVersion"], cape["Version"]), (2.0, 2.0))
-                    sizes = [32, 64, 160, 320] if edition == "poise" else [32, 64]
+                    sizes = [32, 64, 160, 320]
                     self.assertEqual(configuration["macos"]["pixel_sizes"], sizes)
                     for cursor in cape["Cursors"].values():
                         self.assertEqual((cursor["PointsWide"], cursor["PointsHigh"]), (32, 32))

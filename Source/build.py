@@ -121,14 +121,16 @@ def edition_artwork(theme, edition):
 
 def edition_theme(theme, edition, *, platform=None):
     settings = theme["editions"][edition]
-    linux_sizes = settings.get("linux", {}).get("nominal_sizes") if platform == "Linux" else None
+    linux_sizes = None
+    if platform == "Linux":
+        linux_sizes = settings.get("linux", {}).get("nominal_sizes", theme["linux"]["nominal_sizes"])
     if linux_sizes is not None:
         if not linux_sizes or any(type(n) is not int or not 12 <= n <= 240 for n in linux_sizes):
             raise ValueError("Expected Xcursor nominal sizes from 12 to 240")
         inherited_sizes = theme["pixel_sizes"]
         nominal = sorted(set(linux_sizes))
         theme = {**theme, "nominal_sizes": nominal, "pixel_sizes": [round(n * 32 / 24) for n in nominal]}
-    if aliases := settings.get("aliases"):
+    if aliases := settings.get("aliases", theme["linux"]["future_aliases"]):
         theme = {**theme, "aliases": {**theme["aliases"], **aliases}}
     if windows := settings.get("windows"):
         roles = {**theme["windows"]["roles"], **windows.get("roles", {})}
@@ -145,7 +147,13 @@ def edition_theme(theme, edition, *, platform=None):
         **settings.get("hotspots_32", {}),
     }
     cursors = theme["cursors"].copy()
+    authored = {}
     if linux_sizes is not None:
+        if edition != "poise":
+            for role, point in theme["linux"]["future_anchors"].items():
+                if role in cursors:
+                    authored[role] = dict(zip(inherited_sizes, cursors[role]["hotspots"], strict=True))
+                    hotspots[role] = point
         # The remaining inherited roles have centered hotspots at every size.
         for role, cursor in cursors.items():
             if role not in hotspots and role not in settings.get("omit_cursors", ()):
@@ -166,11 +174,22 @@ def edition_theme(theme, edition, *, platform=None):
         point = [x, y]
         centered = linux_sizes and point == [16, 16]
         quantize = int if centered or role in settings.get("pixel_center_roles", ()) else round
+        # A centered axis on an odd canvas falls in the middle pixel. Rounding
+        # half to even can move a directional tip off its shaft.
+        center_axis = linux_sizes is not None and edition != "poise"
         cursors[role] = {
             **cursors[role],
             "hotspot_32": point,
-            "hotspots": [[quantize(coord * size / 32) for coord in point] for size in theme["pixel_sizes"]],
+            "hotspots": [
+                [size // 2 if center_axis and coord == 16 else quantize(coord * size / 32) for coord in point]
+                for size in theme["pixel_sizes"]
+            ],
         }
+        if role in authored:
+            cursors[role]["hotspots"] = [
+                authored[role].get(size, point) for size, point in
+                zip(theme["pixel_sizes"], cursors[role]["hotspots"], strict=True)
+            ]
         if quantize is int:
             cursors[role]["pixel_center"] = True
     for role in settings.get("omit_cursors", ()):
@@ -182,6 +201,10 @@ def edition_theme(theme, edition, *, platform=None):
         cursors["center_ptr"]["hotspots"] = [list(points[n]) for n in theme["pixel_sizes"]]
     if platform == "Linux":
         linux_settings = settings.get("linux", {})
+        if edition != "poise":
+            for role, step in theme["linux"]["future_tip_steps"].items():
+                if role in cursors:
+                    cursors[role] = {**cursors[role], "tip_step": step}
         for role in linux_settings.get("diagonal_tools", ()):
             cursors[role] = {**cursors[role], "tip_step": (1, -1)}
         for role, (pair, direction) in linux_settings.get("single", {}).items():
@@ -724,7 +747,7 @@ def pack(archive, stage, aliases):
 
 
 def build_distributions(version, output, platforms, inkscape, editions=None, *, poise_outline_width=None,
-                        poise_linux_sizes=None):
+                        poise_linux_sizes=None, linux_sizes=None):
     theme = load_theme()
     release = theme["release"]
     if version is None:
@@ -735,6 +758,10 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
     }
     if poise_outline_width is not None and "poise" not in packages:
         raise ValueError("An outline width override requires the Poise edition")
+    if linux_sizes is not None:
+        if "Linux" not in platforms:
+            raise ValueError("Xcursor size overrides require Linux")
+        theme["linux"]["nominal_sizes"] = linux_sizes
     if poise_linux_sizes is not None:
         if "poise" not in packages or "Linux" not in platforms:
             raise ValueError("Xcursor size overrides require Poise for Linux")
@@ -829,6 +856,8 @@ def main():
     parser.add_argument("--edition", choices=tuple(load_theme()["editions"]), action="append", help="Default: Original and Legacy")
     parser.add_argument("--inkscape", default=os.environ.get("INKSCAPE", "inkscape"))
     parser.add_argument("--poise-outline-width", type=float, help="Override the Poise outline width on the 32 px canvas")
+    parser.add_argument("--linux-sizes", type=int, nargs="+", metavar="N",
+                        help="Set Xcursor nominal sizes from 12 to 240 for all selected editions")
     parser.add_argument("--poise-linux-sizes", type=int, nargs="+", metavar="N",
                         help="Replace the Poise Xcursor sizes with nominal sizes from 12 to 240")
     args = parser.parse_args()
@@ -837,7 +866,7 @@ def main():
         build_distributions(
             args.version, args.output, platforms, args.inkscape, args.edition,
             poise_outline_width=args.poise_outline_width,
-            poise_linux_sizes=args.poise_linux_sizes,
+            poise_linux_sizes=args.poise_linux_sizes, linux_sizes=args.linux_sizes,
         )
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
         parser.exit(1, f"{exc}\n")

@@ -149,7 +149,22 @@ class LinuxBuildTests(unittest.TestCase):
             data = (root / "cursors/default").read_bytes()
             self.assertTrue(data.endswith(f"by yeyushengfan258\nFork by Constantine Travkin\nUpdates: {updates}".encode()))
 
-    def test_poise_linux_sizes_and_metadata(self):
+    def test_future_aliases_use_the_existing_directional_artwork(self):
+        manifest = load_theme()
+        poise = edition_theme(manifest, "poise", platform="Linux")
+        for edition in ("original", "legacy"):
+            future = edition_theme(manifest, edition, platform="Linux")
+            aliases = future["aliases"]
+            self.assertTrue(set(aliases).isdisjoint(future["cursors"]))
+            self.assertLessEqual(poise["aliases"].keys() | poise["cursors"].keys(),
+                                 aliases.keys() | future["cursors"].keys())
+            for direction in ("left", "right", "up", "down"):
+                self.assertEqual(aliases[f"sb_{direction}_arrow"], f"{direction}-arrow")
+            self.assertEqual(aliases["up_arrow"], "up-arrow")
+            for name, target in manifest["aliases"].items():
+                self.assertEqual(aliases[name], target)
+
+    def test_linux_sizes_and_metadata(self):
         manifest = load_theme()
         theme = edition_theme(manifest, "poise", platform="Linux")
         nominal = [12, 18, 24, 30, 32, 36, 42, 48, 54, 60, 64, 66, 72, 96]
@@ -161,7 +176,12 @@ class LinuxBuildTests(unittest.TestCase):
             for point, size in zip(cursor["hotspots"], pixels, strict=True):
                 self.assertTrue(all(0 <= x < size for x in point))
         for edition in ("original", "legacy"):
-            self.assertEqual(edition_theme(manifest, edition, platform="Linux")["pixel_sizes"], PIXEL_SIZES)
+            future = edition_theme(manifest, edition, platform="Linux")
+            self.assertEqual(future["nominal_sizes"], nominal)
+            self.assertEqual(future["pixel_sizes"], pixels)
+            for role in ("center_ptr", "pointer"):
+                points = future["cursors"][role]["hotspots"]
+                self.assertEqual([points[pixels.index(n)] for n in PIXEL_SIZES], manifest["cursors"][role]["hotspots"])
 
         variant = edition_variants(manifest, "poise")[0]
         subset = {**theme, "cursors": {"default": theme["cursors"]["default"]}, "aliases": {"left_ptr": "default"}}
@@ -209,6 +229,23 @@ class LinuxBuildTests(unittest.TestCase):
             self.assertIn(expected, data[offset:offset + length].decode())
             offset += length
         self.assertEqual(offset, len(data))
+
+    def test_future_custom_sizes_without_the_reference_raster(self):
+        manifest = load_theme()
+        manifest["linux"]["nominal_sizes"] = [240, 13, 13, 128]
+        for edition in ("original", "legacy"):
+            theme = edition_theme(manifest, edition, platform="Linux")
+            self.assertEqual(theme["nominal_sizes"], [13, 128, 240])
+            self.assertEqual(theme["pixel_sizes"], [17, 171, 320])
+            for role, anchor in (("pointer", [13, 7]), ("center_ptr", [15, 7])):
+                cursor = theme["cursors"][role]
+                self.assertEqual(cursor["hotspot_32"], anchor)
+                for size, point in zip(theme["pixel_sizes"], cursor["hotspots"], strict=True):
+                    self.assertEqual(point, [round(axis * size / 32) for axis in anchor])
+            self.assertTrue(all("hotspot_32" in c for c in theme["cursors"].values()))
+            for role, axis in (("up-arrow", 0), ("down-arrow", 0), ("left-arrow", 1), ("right-arrow", 1)):
+                points = theme["cursors"][role]["hotspots"]
+                self.assertEqual([point[axis] for point in points], [8, 85, 160])
 
     def test_poise_custom_sizes_keep_the_scalable_anchor(self):
         manifest = load_theme()
@@ -371,6 +408,7 @@ class LinuxBuildTests(unittest.TestCase):
         theme = load_theme()
         theme["variants"] = [variant for variant in theme["variants"] if variant["id"] in {"dark", "black", "black-cyan"}]
         theme["aliases"] = {}
+        theme["linux"]["future_aliases"] = {}
         theme["cursors"] = {
             role: {**theme["cursors"][role], "frames": [f"{role}-12.svg", f"{role}-23.svg"], "delays": [30, 30]}
             for role in ("wait", "progress")
