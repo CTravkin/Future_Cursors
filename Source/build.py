@@ -793,6 +793,7 @@ def build_distributions(version, output, platforms, inkscape, editions=None, *, 
                 credits = (
                     f"{edition_name} {version_label}\n"
                     f"cursors by {future['author']}\n"
+                    f"Source: {future['upstream']}\n"
                     f"fork by {future['fork_author']}\n"
                     f"Updates: {release['repository']}/releases\n"
                 )

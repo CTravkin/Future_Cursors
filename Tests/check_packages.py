@@ -33,6 +33,7 @@ def documents(theme, edition):
         updates = f"Updates: {release['repository']}/releases"
         require(updates in (notice / "NOTICE").read_text(encoding="utf-8").splitlines(), updates)
         credits = [f"{theme['editions'][edition]['name']} {label}", "cursors by yeyushengfan258",
+                   "Source: https://github.com/yeyushengfan258/Future-cursors",
                    "fork by Constantine Travkin", updates]
     return {
         "LICENSE": (build.ROOT / "LICENSE").read_bytes(),
