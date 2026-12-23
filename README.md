@@ -61,9 +61,9 @@ Poise originally drew inspiration from [Future Cursors](https://github.com/yeyus
 
 | Edition | Themes | Accents in light and dark themes | Cursor differences |
 | --- | ---: | --- | --- |
-| Poise | 18 | Crimson, Copper, Amber, Peridot, Emerald, Viridian, Azure, Amethyst, Slate | On Windows, link, location and person each have a distinct pointer. Future uses one pointer for all three |
-| Future Original | 10 | Amber, Cyan, Graphite, Scarlet, Violet | Triangular direction markers with a dot |
-| Future Legacy | 10 | Amber, Cyan, Graphite, Scarlet, Violet | 23 classic shapes, including stem arrows and I-beams |
+| Poise | 18 | • **Crimson** (bright red)<br>• **Copper** (burnt orange)<br>• **Amber** (golden orange)<br>• **Peridot** (olive green)<br>• **Emerald** (sea green)<br>• **Viridian** (teal)<br>• **Azure** (blue)<br>• **Amethyst** (violet)<br>• **Slate** (cool gray) | On Windows, link, location and person each have a distinct pointer. Future uses one pointer for all three |
+| Future Original | 10 | • **Amber** (golden yellow)<br>• **Cyan** (turquoise blue)<br>• **Graphite** (dark gray)<br>• **Scarlet** (orange-red)<br>• **Violet** (blue-violet) | Triangular direction markers with a dot |
+| Future Legacy | 10 | Same as Future Original | 23 classic shapes, including stem arrows and I-beams |
 
 ## Platforms
 
