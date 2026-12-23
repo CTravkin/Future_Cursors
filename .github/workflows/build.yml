@@ -124,6 +124,7 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           for name in 'Future Original' 'Future Legacy' 'Poise'; do
+            mkdir -p "$RUNNER_TEMP/capes/$name"
             unzip -q "Builds/$name/${name// /_}_macOS_${VERSION}.zip" -d "$RUNNER_TEMP/capes/$name"
             plutil -lint -- "$RUNNER_TEMP/capes/$name/"*.cape
           done
