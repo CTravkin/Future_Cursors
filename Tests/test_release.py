@@ -81,8 +81,11 @@ class ProvenanceTests(unittest.TestCase):
         self.run = dict(id=90, head_sha="abc", head_repository={"full_name": "owner/project"},
                         path=".github/workflows/build.yml", head_branch="release", event="push",
                         run_number=15, status="completed", conclusion="success")
-        self.jobs = [dict(name=name, conclusion="success", run_attempt=attempt)
-                     for name, attempt in (("build", 1), ("windows", 2), ("macos", 1))]
+        self.jobs = [dict(name=name, conclusion="success", run_attempt=1,
+                          started_at=f"2026-12-23T17:{start}:00Z", completed_at=f"2026-12-23T17:{end}:00Z")
+                     for name, start, end in (("build", 17, 32), ("windows", 32, 35), ("macos", 47, 48))]
+        self.history = []
+        self.expected_attempt = 1
         self.artifact = dict(id=72, name="cursor-packages-1", workflow_run={"id": 90, "head_sha": "abc"},
                              expired=False, digest="sha256:" + "a" * 64)
 
@@ -90,18 +93,37 @@ class ProvenanceTests(unittest.TestCase):
         def api(endpoint):
             if endpoint.startswith("actions/workflows/build.yml/runs?head_sha=abc"):
                 return {"workflow_runs": list(runs or [self.run])}
-            if endpoint.startswith("actions/runs/90/jobs?"):
+            if endpoint == "actions/runs/90/jobs?filter=all&per_page=100":
+                return {"jobs": self.jobs + self.history, "total_count": len(self.jobs) + len(self.history)}
+            if endpoint == "actions/runs/90/jobs?filter=latest&per_page=100":
                 return {"jobs": self.jobs}
-            self.assertEqual(endpoint, "actions/runs/90/artifacts?name=cursor-packages-1")
+            self.assertEqual(endpoint, f"actions/runs/90/artifacts?name=cursor-packages-{self.expected_attempt}")
             return {"artifacts": [self.artifact]}
 
         with patch.object(release, "api", api):
             return release.verified_build("owner/project", "abc", "Future/1.28.4")
 
     def test_platform_retry_reuses_the_build_artifact(self):
+        # GitHub copies successful jobs into the retry with new IDs and attempt numbers.
+        self.history = [self.jobs[0].copy(), self.jobs[1].copy(), self.jobs[2] | dict(conclusion="cancelled")]
+        for job in self.jobs:
+            job["run_attempt"] = 2
         self.assertEqual(self.resolve(), (90, 72))
         self.run.update(event="workflow_dispatch", head_branch="Future/1.28.4")
         self.assertEqual(self.resolve(), (90, 72))
+
+    def test_full_rebuild_never_reuses_an_earlier_artifact(self):
+        self.history = [self.jobs[0] | dict(started_at="2026-12-23T16:30:00Z", completed_at="2026-12-23T16:45:00Z")]
+        for job in self.jobs:
+            job["run_attempt"] = 2
+        self.expected_attempt = 2
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            self.resolve()
+        self.artifact["name"] = "cursor-packages-2"
+        self.assertEqual(self.resolve(), (90, 72))
+        self.jobs[1]["started_at"] = "2026-12-23T16:45:00Z"
+        with self.assertRaisesRegex(ValueError, "predate"):
+            self.resolve()
 
     def test_wrong_origin_or_failed_run_is_not_eligible(self):
         for change in (dict(head_sha="other"), dict(head_branch="main"), dict(event="pull_request"),
