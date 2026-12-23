@@ -7,21 +7,21 @@ Poise — набор тем курсоров для Linux, Windows и macOS. И�
 <details open>
 <summary><strong>Poise</strong></summary>
 
-![Указатели Poise, счет на пальцах и анимации загрузки в девяти парах светлых и темных тем](Assets/Previews/Poise/Poise_Cursors.png)
+![Указатели Poise Amber, под ними девять акцентных цветов в светлом и темном оформлении](Assets/Previews/Poise/Poise_Cursors.png)
 
 </details>
 
 <details>
 <summary><strong>Future Original</strong></summary>
 
-![Большое превью Future Original и девять цветовых карточек в три ряда](Assets/Previews/Future%20Original/Future_Cursors.png)
+![Указатели Future Original, под ними светлые и темные версии Cyan, Scarlet и Violet, справа Graphite, Dark и Dark Amber](Assets/Previews/Future%20Original/Future_Cursors.png)
 
 </details>
 
 <details>
 <summary><strong>Future Legacy</strong></summary>
 
-![Большое превью Future Legacy с историческими формами указателей и девять цветовых карточек в три ряда](Assets/Previews/Future%20Legacy/Future_Cursors.png)
+![Указатели Future Legacy, под ними светлые и темные версии Cyan, Scarlet и Violet, справа Graphite, Dark и Dark Amber](Assets/Previews/Future%20Legacy/Future_Cursors.png)
 
 </details>
 

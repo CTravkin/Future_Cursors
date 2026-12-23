@@ -7,21 +7,21 @@ Poise is a cursor theme for Linux, Windows, and macOS. See [NOTICE](Source/Artwo
 <details open>
 <summary><strong>Poise</strong></summary>
 
-![Poise pointers, counting hands and five-dot loading states in nine light and dark pairs](Assets/Previews/Poise/Poise_Cursors.png)
+![Poise Amber cursors above nine accent colors, each shown in light and dark themes](Assets/Previews/Poise/Poise_Cursors.png)
 
 </details>
 
 <details>
 <summary><strong>Future Original</strong></summary>
 
-![Full Future Original preview above nine color cards in three rows](Assets/Previews/Future%20Original/Future_Cursors.png)
+![Future Original cursors above light and dark pairs of Cyan, Scarlet and Violet, with Graphite, Dark and Dark Amber on the right](Assets/Previews/Future%20Original/Future_Cursors.png)
 
 </details>
 
 <details>
 <summary><strong>Future Legacy</strong></summary>
 
-![Full Future Legacy preview with the historical cursor shapes above nine color cards in three rows](Assets/Previews/Future%20Legacy/Future_Cursors.png)
+![Future Legacy cursors above light and dark pairs of Cyan, Scarlet and Violet, with Graphite, Dark and Dark Amber on the right](Assets/Previews/Future%20Legacy/Future_Cursors.png)
 
 </details>
 
