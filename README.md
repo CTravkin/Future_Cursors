@@ -37,8 +37,6 @@ Poise originally drew inspiration from [Future Cursors](https://github.com/yeyus
 
 ## Features
 
-All three editions can be installed side by side. The standard set includes the arrow, help, link, precision selection, move, resize and unavailable cursors. The spinner appears beside the arrow during background work and replaces the arrow during a wait.
-
 | Task | Linux | Windows | macOS |
 | --- | --- | --- | --- |
 | Select and open | Reversed arrow, context menu | Alternate Select, Location Select, Person Select | Context menu |
