@@ -88,7 +88,7 @@ The figures below describe default builds from `main`. Counts are per theme. Lin
 
 ### Installation
 
-[Build Poise from source](#build). For Future, download the archive for the desired edition and platform from **Assets** in [Future Cursors 1.17.8](https://github.com/CTravkin/Poise_Cursor/releases/tag/1.17.8). Installation is the same for all editions.
+[Build Poise from source](#build). For Future, download the archive for the desired edition and platform from **Assets** in [Future Cursors 1.28.4](https://github.com/CTravkin/Poise_Cursor/releases/tag/Future/1.28.4). Installation is the same for all editions.
 
 #### Linux
 
