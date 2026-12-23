@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-Poise is a collection of **18 cursor themes** in nine accent colors, designed to cover the full set of standard pointers on each platform. Each theme includes **47 cursors on Linux, 17 on Windows and 41 on macOS**, with separate animations for background work and waiting.
+Poise is a collection of **18 cursor themes** in nine accent colors. The goal is to give each platform a complete set of standard pointers, all drawn from scratch in a consistent style. Each theme includes **47 cursors on Linux, 17 on Windows and 41 on macOS**, with separate animations for background work and waiting.
 
 Raster sizes range from 16 to 128 px on Linux, 32 to 256 px on Windows and 32 to 320 px on macOS, depending on the cursor. The Linux package also includes scalable SVGs for KDE Plasma.
 
