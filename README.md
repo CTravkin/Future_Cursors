@@ -37,34 +37,33 @@ Poise originally drew inspiration from [Future Cursors](https://github.com/yeyus
 
 ## Features
 
-All three editions can be installed side by side. The standard set includes the arrow, help, link, precision selection, move, resize and unavailable cursors. The spinner appears beside the arrow during background work and replaces the arrow during a wait.
+### Cursors per theme
 
-| Task | Linux | Windows | macOS |
-| --- | --- | --- | --- |
-| Select and open | Reversed arrow, context menu | Alternate Select, Location Select, Person Select | Context menu |
-| Select text or cells | Horizontal and vertical text, cells | Horizontal text | Horizontal and vertical text, cells |
-| Draw and sample colors | Pencil, pen, eyedropper | Handwriting pen | — |
-| Drag items | Open and closed hands, copy, alias, rejected drop | Move, unavailable | Open and closed hands, copy, alias |
-| Resize windows | Edges, corners and axes | Horizontal, vertical and both diagonals | One-way and two-way resizing |
-| Adjust tables and panels | Row and column dividers | — | Row and column dividers |
-| Zoom and scroll | Zoom in and out, all-direction scrolling | — | Zoom in and out |
-| Capture the screen | — | — | Crosshair for area selection, camera for windows in Poise |
+| Group | Linux | Windows | macOS | Use |
+| --- | ---: | ---: | ---: | --- |
+| Selection and navigation | 6 | 6 | 4 | Arrows, links and help. Linux and macOS include a context menu pointer. Windows includes Alternate Select, Location Select and Person Select |
+| Loading | 2 | 2 | 2 | Separate animations for waiting and working in the background |
+| Text and cells | 3 | 1 | 3 | Horizontal text on all platforms, vertical text and cell selection on Linux and macOS |
+| Precision selection and drawing | 4 | 2 | 1 | Crosshair on all platforms, pencil on Linux and Windows, pen and eyedropper on Linux. macOS also uses the crosshair for area screenshots |
+| Moving and dragging | 5 | 1 | 5 | Linux and macOS add grab, copy and alias pointers alongside the move cursor |
+| Unavailable actions | 3 | 1 | 1 | On Linux, a rejected drop shows a prohibition sign on the arrow or closed hand |
+| Window resizing | 12 | 4 | 12 | Horizontal, vertical and both diagonal axes. Linux and macOS also cover individual edges and corners |
+| Dividers | 2 | — | 6 | Adjust column width and row height. On macOS the arrows show which way the divider can move |
+| Zoom | 2 | — | 2 | Zoom in and out |
+| Scrolling | 5 | — | — | All-direction scrolling and four scrollbar arrows |
+| System cursors | 3 | — | — | X11 and Wayland symbols, skull (`pirate`) |
+| Window capture | — | — | 1 | **Poise only** · Camera for selecting a window |
+| Removal | — | — | 1 | **Poise only** · Arrow with a cross badge when dragging an item away to remove it |
+| Finger counting | — | — | 3 | **Poise only** · Animations for 0 → 5, 5 → 0 and 0 → 5 → 0 |
+| **Total** | **47** | **17** | **41 / 36** | macOS has 41 cursors in Poise and 36 in Future. Windows counts all 17 scheme roles |
 
-A dash indicates no dedicated cursor in the theme. Applications can supply custom cursors.
+### Editions and colors
 
-### Poise
-
-Each accent comes with a light and a dark pointer. For example, switching from `Poise Amber` to `Poise Amber Dark` changes the pointer color while keeping the amber accent.
-
-- **Windows** · Location Select and Person Select have distinct pointers.
-- **macOS** · Resize arrows show the available directions for windows and panels. Window captures and removal by dragging have dedicated cursors. Three hand animations count from zero to five, back down or both ways.
-
-### Future
-
-Each edition includes ten themes, five light and five dark. On Windows, the link, location and person roles share a single pointer.
-
-- **Original** uses triangular direction markers with a dot.
-- **Legacy** restores 23 classic shapes, including stem arrows and I-beams.
+| Edition | Themes | Accents in light and dark themes | Cursor differences |
+| --- | ---: | --- | --- |
+| Poise | 18 | Crimson, Copper, Amber, Peridot, Emerald, Viridian, Azure, Amethyst, Slate | On Windows, link, location and person each have a distinct pointer. Future uses one pointer for all three |
+| Future Original | 10 | Amber, Cyan, Graphite, Scarlet, Violet | Triangular direction markers with a dot |
+| Future Legacy | 10 | Amber, Cyan, Graphite, Scarlet, Violet | 23 classic shapes, including stem arrows and I-beams |
 
 ## Platforms
 
@@ -89,7 +88,7 @@ The figures below describe default builds from `main`. Counts are per theme. Lin
 
 ### Installation
 
-[Build Poise from source](#build). For Future, download the archive for the desired edition and platform from **Assets** in [Future Cursors 1.17.8](https://github.com/CTravkin/Poise_Cursor/releases/tag/1.17.8). Installation is the same for all editions.
+[Build Poise from source](#build). For Future, download the archive for the desired edition and platform from **Assets** in [Future Cursors 1.28.4](https://github.com/CTravkin/Poise_Cursor/releases/tag/Future/1.28.4). Installation is the same for all editions.
 
 #### Linux
 

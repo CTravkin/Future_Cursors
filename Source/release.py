@@ -6,6 +6,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import tomllib
 from pathlib import Path
 from urllib.parse import quote
@@ -158,8 +159,15 @@ def draft(tag, version, build, product, root):
         print(f"Notes baseline: {base or 'first release'}", flush=True)
         subprocess.run(["gh", "release", "create", tag, "--repo", repo, "--verify-tag",
                         "--draft", "--title", title, *notes], check=True)
-        # A draft is not reliably addressable by the public releases/tags endpoint.
-        release = next(r for r in api("releases?per_page=100") if r["tag_name"] == tag)
+        # Newly created drafts can take a few seconds to appear in the authenticated list.
+        for delay in (0, 1, 2, 4, 8):
+            if delay:
+                time.sleep(delay)
+            release = next((r for r in api("releases?per_page=100") if r["tag_name"] == tag), None)
+            if release is not None:
+                break
+        else:
+            raise ValueError(f"Created draft {tag} is not visible yet. Check GitHub before retrying.")
     endpoint = f"releases/{release['id']}"
     missing = missing_assets(api(endpoint), tag, title, assets)
     if missing:

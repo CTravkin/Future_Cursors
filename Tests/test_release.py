@@ -221,6 +221,38 @@ class DraftTests(unittest.TestCase):
                     release.draft(tag, self.version, 101, product, self.root)
                     self.assertEqual(write.call_count, calls)
 
+    def test_new_draft_can_take_time_to_appear(self):
+        tag = "Poise/2.0.0"
+        assets = release.packages(self.root, self.version, "Poise")
+        record = published(tag, id=33, name="Poise Cursor 2.0.0 (build 101)", draft=True,
+                           assets=[dict(name=n, digest=digest, state="uploaded")
+                                   for n, (_, digest) in assets.items()])
+        with (
+            patch.object(release, "verify_tag"),
+            patch.object(release.subprocess, "check_output", return_value=b"[[]]"),
+            patch.object(release.subprocess, "run") as write,
+            patch.object(release, "api", side_effect=[
+                [], [published("Future/1.28.4")], [record], record | dict(assets=[]), record,
+            ]),
+            patch("time.sleep") as wait,
+        ):
+            release.draft(tag, self.version, 101, "Poise", self.root)
+            self.assertEqual(wait.call_count, 2)
+            self.assertEqual([call.args[0][:4] for call in write.call_args_list],
+                             [["gh", "release", "create", tag], ["gh", "release", "upload", tag]])
+
+    def test_missing_draft_stops_without_recreating_it(self):
+        with (
+            patch.object(release, "verify_tag"),
+            patch.object(release.subprocess, "check_output", return_value=b"[[]]"),
+            patch.object(release.subprocess, "run") as write,
+            patch.object(release, "api", return_value=[]),
+            patch("time.sleep"),
+            self.assertRaisesRegex(ValueError, "Poise/2.0.0"),
+        ):
+            release.draft("Poise/2.0.0", self.version, 101, "Poise", self.root)
+        self.assertEqual(write.call_count, 1)
+
     def test_never_overwrite_published_or_unexpected_assets(self):
         assets = release.packages(self.root, self.version, "Poise")
         tag = "Poise/2.0.0"
