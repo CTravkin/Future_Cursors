@@ -4,8 +4,8 @@ nominal_sizes = [24, 30, 36, 48]
 pixel_sizes = [32, 40, 48, 64]
 
 [release]
-version = "1.28.3"
-build = 99
+version = "1.28.4"
+build = 100
 repository = "https://github.com/CTravkin/Poise_Cursor"
 
 [future]

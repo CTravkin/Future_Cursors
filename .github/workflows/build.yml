@@ -1,9 +1,9 @@
-name: Build Future Cursors
+name: Build and verify cursor packages
 
 on:
   push:
     branches: [release]
-    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  # Recovery only. Dispatch on the original tag if the artifact has expired.
   workflow_dispatch:
 
 permissions:
@@ -14,42 +14,25 @@ jobs:
     if: github.ref == 'refs/heads/release' || github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     outputs:
-      version: ${{ steps.version.outputs.value }}
-      build_number: ${{ steps.version.outputs.build_number }}
+      version: ${{ steps.metadata.outputs.version }}
+      artifact_id: ${{ steps.packages.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the checked-out release commit
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor HEAD refs/remotes/origin/release
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
+          fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
-      - id: version
-        name: Verify the release ref and resolve the version
-        shell: bash
-        run: |
-          if [[ "$GITHUB_REF_TYPE" == tag ]] &&
-             ! git merge-base --is-ancestor HEAD refs/remotes/origin/release; then
-            echo "::error::Release tags must point to a commit on the release branch."
-            exit 1
-          fi
-          python - <<'PY'
-          import os
-          import re
-          import tomllib
-          from pathlib import Path
-
-          release = tomllib.loads(Path("Source/theme.toml").read_text(encoding="utf-8"))["release"]
-          version = release["version"]
-          build = release["build"]
-          if not re.fullmatch(r"(?:(?:0|[1-9][0-9]*)\.){2}(?:0|[1-9][0-9]*)", version):
-              raise SystemExit("Expected a version such as 1.2.3 in Source/theme.toml")
-          if type(build) is not int or build < 1:
-              raise SystemExit("Expected a positive integer build number in Source/theme.toml")
-          if os.environ["GITHUB_REF_TYPE"] == "tag" and os.environ["GITHUB_REF_NAME"] != version:
-              raise SystemExit(f"Release tag must match the version in Source/theme.toml ({version})")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              print(f"value={version}", f"build_number={build}", sep="\n", file=output)
-          PY
+      - id: metadata
+        run: python -m Source.release metadata
       - name: Install build and headless test dependencies
         run: |
           sudo apt-get update
@@ -60,7 +43,7 @@ jobs:
           test "$(git rev-parse HEAD:Upstream)" = "$(git rev-parse '587c14d2f5bd2dc34095a4efbb1a729eb72a1d36^{tree}')"
       - name: Unit tests and packages
         env:
-          VERSION: ${{ steps.version.outputs.value }}
+          VERSION: ${{ steps.metadata.outputs.version }}
         run: |
           python -m unittest discover -s Tests -v
           python -m Source.build --edition original --edition legacy --edition poise --version "$VERSION" --output Builds
@@ -68,7 +51,7 @@ jobs:
         run: python -m Tests.check_packages Builds
       - name: Load the Xcursor themes on an X11 server
         env:
-          VERSION: ${{ steps.version.outputs.value }}
+          VERSION: ${{ steps.metadata.outputs.version }}
         run: |
           for entry in 'original:Future Original' 'legacy:Future Legacy' 'poise:Poise'; do
             edition="${entry%%:*}"
@@ -78,9 +61,11 @@ jobs:
             tar -xzf "Builds/$name/${name// /_}_Linux_${VERSION}.tar.gz" -C "$path"
             xvfb-run -a python -m Tests.check_linux "$path" --edition "$edition"
           done
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - id: packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: future-packages
+          name: cursor-packages-${{ github.run_attempt }}
+          compression-level: 0
           path: Builds/
           if-no-files-found: error
 
@@ -94,7 +79,9 @@ jobs:
           python-version: '3.13'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: future-packages
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
+          digest-mismatch: error
           path: Builds
       - name: Check setup scripts and load all packaged Windows cursors
         shell: pwsh
@@ -108,7 +95,7 @@ jobs:
           foreach ($edition in $editions.GetEnumerator()) {
             $name = $edition.Value
             $prefix = $name.Replace(' ', '_')
-            $path = Join-Path $env:RUNNER_TEMP "future-windows-$($edition.Key)"
+            $path = Join-Path $env:RUNNER_TEMP "cursor-windows-$($edition.Key)"
             Expand-Archive -LiteralPath "Builds/$name/${prefix}_Windows_$env:VERSION.zip" -DestinationPath $path
             python -m Tests.check_windows $path --edition $edition.Key
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -120,7 +107,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: future-packages
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
+          digest-mismatch: error
           path: Builds
       - name: Check the Mousecape property lists
         env:
@@ -130,55 +119,3 @@ jobs:
             unzip -q "Builds/$name/${name// /_}_macOS_${VERSION}.zip" -d "$RUNNER_TEMP/capes/$name"
             plutil -lint -- "$RUNNER_TEMP/capes/$name/"*.cape
           done
-
-  release:
-    if: github.ref_type == 'tag'
-    runs-on: ubuntu-24.04
-    needs: [build, windows, macos]
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: future-packages
-          path: Builds
-      - name: Attach the packages to a draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build.outputs.version }}
-          BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
-        run: |
-          title="Future Cursors $VERSION (build $BUILD_NUMBER)"
-          assets=()
-          for edition in Original Legacy; do
-            for platform in Windows Linux macOS; do
-              ext=zip
-              if [[ "$platform" == Linux ]]; then ext=tar.gz; fi
-              path="Builds/Future $edition/Future_${edition}_${platform}_${VERSION}.$ext"
-              test -s "$path"
-              assets+=("$path#Future $edition for $platform")
-            done
-          done
-          check_draft() {
-            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft,tagName,name,assets |
-              python3 -c '
-          import json, os, sys
-          from pathlib import Path
-
-          phase, title, *files = sys.argv[1:]
-          release = json.load(sys.stdin)
-          if not release["isDraft"] or release["tagName"] != os.environ["GITHUB_REF_NAME"] or release["name"] != title:
-              sys.exit("Expected the Future Cursors draft for the current tag")
-          expected = {Path(f.split("#")[0]).name for f in files}
-          actual = {a["name"] for a in release["assets"]}
-          if actual - expected or (phase == "after" and actual != expected):
-              sys.exit(f"Unexpected release inventory ({phase} upload): {sorted(actual ^ expected)}")
-          ' "$1" "$title" "${assets[@]}"
-          }
-          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-              --verify-tag --draft --title "$title" --generate-notes
-          fi
-          check_draft before
-          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
-          check_draft after

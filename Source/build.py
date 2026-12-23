@@ -18,6 +18,7 @@ from typing import NamedTuple
 from PIL import Image, ImageChops, ImageDraw
 
 from Source.loader_colors import LOADER_GRAYS, loader_ramp
+from Source.release import archive_names
 from Source.Platforms import linux, macos, windows
 from Source.Poise.arrows import tip_cursor, tip_inset
 from Source.Poise.loader import animation_sources, animation_theme
@@ -66,15 +67,6 @@ def load_theme():
     ]
     theme["editions"]["poise"]["accents"] = colors["poise"]
     return theme
-
-
-def archive_names(version, edition):
-    if not re.fullmatch(r"(?:(?:0|[1-9][0-9]*)\.){2}(?:0|[1-9][0-9]*)", version):
-        raise ValueError("Expected a version such as 0.1.0")
-    return {
-        platform: f"{edition.replace(' ', '_')}_{platform}_{version}." + ("tar.gz" if platform == "Linux" else "zip")
-        for platform in PLATFORMS
-    }
 
 
 def edition_variants(theme, edition):

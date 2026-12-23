@@ -89,7 +89,7 @@ The figures below describe default builds from `main`. Counts are per theme. Lin
 
 ### Installation
 
-[Build Poise from source](#build). For Future, download the archive for the desired edition and platform from **Assets** in [Releases](https://github.com/CTravkin/Poise_Cursor/releases). Installation is the same for all editions.
+[Build Poise from source](#build). For Future, download the archive for the desired edition and platform from **Assets** in [Future Cursors 1.17.8](https://github.com/CTravkin/Poise_Cursor/releases/tag/1.17.8). Installation is the same for all editions.
 
 #### Linux
 
@@ -147,7 +147,9 @@ The [palettes](Source/palettes.toml) share the same [SVG artwork](Source/Artwork
 | `main` | Main development branch |
 | `release` | Release builds and platform checks |
 
-[GitHub Actions](.github/workflows/build.yml) runs the checks on pushes to `release`. A release tag `X.Y.Z` must point to a commit in `release` and match the version in [`Source/theme.toml`](Source/theme.toml). The same file holds the increasing build number `N`. After the checks pass, Actions attaches the six Original and Legacy archives to a draft titled **Future Cursors X.Y.Z (build N)**.
+Each push to `release` [builds and checks all nine archives](.github/workflows/build.yml). Both products share the version and build number in [`Source/theme.toml`](Source/theme.toml).
+
+After the checks pass, tag the verified commit with `Future/X.Y.Z` for Original and Legacy (six archives) or `Poise/X.Y.Z` for Poise (three archives). The version must match the manifest. The [draft workflow](.github/workflows/draft.yml) reuses the checked packages from that commit. Release notes, publication and the **Latest** designation require manual review.
 
 ## Credits
 
