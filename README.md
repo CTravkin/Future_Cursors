@@ -60,11 +60,13 @@ Three names reference Pantone [Peridot](https://www.pantone.com/na/en-us/color-f
 
 | Platform | Format | Per theme | Cursor sizes |
 | --- | --- | --- | --- |
-| Linux | Xcursor and KDE SVG | Poise has 47 cursors and 87 aliases per format. Original and Legacy have 47 cursors and 66 aliases each | Scalable SVG. Poise includes 14 Xcursor sizes (12, 18, 24, 30, 32, 36, 42, 48, 54, 60, 64, 66, 72 and 96). Original and Legacy include 24, 30, 36 and 48 |
+| Linux | Xcursor and KDE SVG | 47 cursors per format with 87 aliases for Poise and 90 for Original and Legacy. Each theme includes a Cinnamon thumbnail | Scalable SVG and 14 Xcursor sizes (12, 18, 24, 30, 32, 36, 42, 48, 54, 60, 64, 66, 72 and 96) |
 | Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px<br>13 sizes from 32 to 256 px for Poise's working-in-background cursor<br>9 sizes from 32 to 144 px for the other animations |
 | macOS | Mousecape `.cape` | Poise has 41 cursors and 51 mappings. Original and Legacy each have 36 cursors and 44 mappings | Poise includes 32, 64, 160 and 320 px (1×, 2×, 5× and 10×). Original and Legacy include 32 and 64 px |
 
-Poise uses the same upright pointer for Windows Alternate Select and the Linux names `center_ptr`, `up-arrow`, and `up_arrow`. Linux keeps separate edge and corner markers. When upgrading a Linux theme, replace its directory as a unit to avoid retaining obsolete arrow files.
+On Linux, `cursors/` contains Xcursor files and the Cinnamon preview `thumbnail.png`. `cursors_scalable/` contains SVG cursors for Plasma 6.2 or later on Wayland. Nominal Xcursor size 24 uses a 32 × 32 px frame. `index.theme` lists the author and version. Cursor files include copyright and license information.
+
+Poise uses the same upright pointer for Windows Alternate Select and the Linux names `center_ptr`, `up-arrow`, and `up_arrow`. Linux keeps separate edge and corner markers.
 
 On macOS, Poise marks window resizing with a dot and panel or table resizing with a bar. When only one direction is available, only the corresponding arrowhead remains. The marker and hotspot stay in place.
 
@@ -84,13 +86,17 @@ Build Poise using the [instructions below](#build). Published archives are avail
 
 #### Linux
 
-1. Extract `Poise_Linux_X.Y.Z.tar.gz`, `Future_Original_Linux_X.Y.Z.tar.gz`, or `Future_Legacy_Linux_X.Y.Z.tar.gz`.
-2. Copy the entire theme folder, such as `Poise-Amber-Dark`, `Future`, or `Future-Legacy`, into `~/.local/share/icons/`. Create the `icons` folder if needed.
-3. Select the cursor theme in your desktop settings. On GNOME, use GNOME Tweaks.
+1. Extract the `*_Linux_X.Y.Z.tar.gz` archive on Linux to preserve symbolic links.
+2. Copy the entire theme folder into `~/.icons/`. When upgrading, move the old folder out first. For Poise Amber Dark, run these commands from the directory containing the extracted themes.
 
-Each theme includes scalable SVG cursors for Plasma 6.2 or later on Wayland and Xcursor files for applications and desktops that use them. Extract the archive on Linux to preserve its symbolic links.
+   ```sh
+   mkdir -p ~/.icons
+   cp -a Poise-Amber-Dark ~/.icons/
+   ```
 
-Xcursor sizes are nominal. At size 24 the frame is 32 × 32 px. The other frames use the same ratio, rounded to the nearest pixel. Each Poise theme lists its author and version in `index.theme`. Individual Xcursor and SVG files include copyright, license and version information.
+3. Select the cursor theme in your desktop settings. In Cinnamon, open **System Settings → Themes**. In GNOME, use **GNOME Tweaks**.
+
+If the default pointer remains, check the path. In this example it should be `~/.icons/Poise-Amber-Dark/index.theme`. Some Xcursor builds skip `~/.local/share/icons/`.
 
 #### Windows
 

@@ -518,6 +518,18 @@ class DistributionTests(unittest.TestCase):
                     for frame in config["cursors"]["wait"]["frames"]:
                         self.assertEqual(plan[frame], sizes)
 
+    def test_linux_thumbnail_keeps_128px_arrow_with_custom_cursor_sizes(self):
+        manifest = build.load_theme()
+        manifest["linux"]["nominal_sizes"] = [36]
+        manifest["editions"]["poise"]["linux"]["nominal_sizes"] = [36]
+        for edition in manifest["editions"]:
+            with self.subTest(edition=edition):
+                config = build.edition_theme(manifest, edition, platform="Linux")
+                plan = build.render_plan(config, ["Linux"])
+                self.assertEqual(config["pixel_sizes"], [48])
+                self.assertEqual(plan["default.svg"], {48, 128})
+                self.assertEqual(plan["pointer.svg"], {48})
+
     def test_all_palettes_reach_static_and_animated_artwork(self):
         theme = build.load_theme()
         for edition in theme["editions"]:
@@ -557,7 +569,9 @@ class DistributionTests(unittest.TestCase):
         artwork = self.root / "Source" / "Artwork" / "Future Original"
 
         def render(_source, size):
-            return Image.new("RGBA", (size, size))
+            image = Image.new("RGBA", (size, size))
+            image.putpixel((0, 0), (0, 0, 0, 255))
+            return image
 
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)

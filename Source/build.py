@@ -246,6 +246,9 @@ def render_plan(theme, platforms):
             source_sizes = ((name, windows.cursor_sizes(theme, name)) for name in sources)
         elif platform == "Linux":
             source_sizes = ((name, theme["pixel_sizes"]) for name in cursors)
+            # Custom Xcursor sizes may omit the frame used by Cinnamon.
+            if "default" in cursors:
+                plan.setdefault(cursors["default"]["frames"][0], set()).add(linux.THUMBNAIL_SOURCE_SIZE)
         else:
             sources = set(theme["macos"]["roles"].values())
             source_sizes = ((name, theme["macos"]["pixel_sizes"]) for name in sources)

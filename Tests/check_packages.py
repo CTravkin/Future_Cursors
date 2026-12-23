@@ -127,6 +127,7 @@ def check_xcursor(data, config, cursor, path, poise, credits):
     sizes = list(zip(config["nominal_sizes"], config["pixel_sizes"], strict=True))
     require(count == len(sizes) * len(cursor["frames"]) + 3, path)
     offset = 16 + count * 12
+    preview_frame = None
     for i in range(count):
         kind, subtype, pos = struct.unpack_from("<3I", data, 16 + i * 12)
         require(pos == offset, path)
@@ -150,6 +151,8 @@ def check_xcursor(data, config, cursor, path, poise, credits):
             if step:
                 require(data[pos + 39 + 4 * (size * y + x)] >= 128, f"{path}: tip at {nominal}")
             offset += 36 + size * size * 4
+            if size == 128 and frame == 0 and path.endswith("/cursors/default"):
+                preview_frame = Image.frombytes("RGBa", (size, size), data[pos + 36:offset], "raw", "BGRa")
         else:
             require((kind, subtype) == (0xfffe0001, i - count + 4), path)
             require(struct.unpack_from("<4I", data, pos) == (20, kind, subtype, 1), path)
@@ -163,12 +166,15 @@ def check_xcursor(data, config, cursor, path, poise, credits):
             elif subtype == 3:
                 require(comment == "\n".join(credits), f"{path}: unexpected Future credits")
     require(offset == len(data), path)
+    return preview_frame
 
 
 def check_linux(archive, config, variants, docs, poise):
     folders = {v["name"].replace(" ", "-"): v for v in variants}
     expected = {}
+    arrows, thumbnails = {}, {}
     for folder in folders:
+        expected[f"{folder}/cursors/thumbnail.png"] = None
         for name in (*docs, "index.theme"):
             expected[f"{folder}/{name}"] = None
         for alias, target in config["aliases"].items():
@@ -200,11 +206,20 @@ def check_linux(archive, config, variants, docs, poise):
                 require(data.decode().splitlines() == [
                     "[Icon Theme]", f"Name={variant['name']}", f"Comment={description}", "Example=left_ptr", "Hidden=false",
                 ], path)
+            elif section == "cursors" and tail[0] == "thumbnail.png":
+                with Image.open(BytesIO(data)) as image:
+                    require((image.format, image.mode, image.size) == ("PNG", "RGBA", (96, 96)), path)
+                    require(image.getchannel("A").getextrema() == (0, 255), path)
+                    left, top, right, bottom = image.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()
+                    require(abs(left + right - 96) <= 1 and abs(top + bottom - 96) <= 1, path)
+                    thumbnails[folder] = image.convert("RGBa")
             elif section == "cursors":
                 release = config["release"]
                 title = f"{variant['name']} {release['version']} (build {release['build']})"
                 credits = [title, *docs["Credits.txt"][1:]]
-                check_xcursor(data, config, config["cursors"][tail[0]], path, poise, credits)
+                frame = check_xcursor(data, config, config["cursors"][tail[0]], path, poise, credits)
+                if tail[0] == "default":
+                    arrows[folder] = frame
             elif tail[1] == "metadata.json":
                 cursor = config["cursors"][tail[0]]
                 point = cursor.get("hotspot_32", cursor["hotspots"][0])
@@ -236,6 +251,11 @@ def check_linux(archive, config, variants, docs, poise):
                 license_url = item.find("{*}license").get("{http://www.w3.org/1999/02/22-rdf-syntax-ns#}resource")
                 require(license_url == "https://www.gnu.org/licenses/gpl-3.0.html", path)
     require(not expected, f"{archive}: missing {list(expected)[:3]}")
+    for folder in folders:
+        preview, arrow = thumbnails[folder], arrows[folder]
+        require(arrow is not None, f"{folder}: missing 128 px pointer")
+        require(preview.crop(preview.getbbox()) == arrow.crop(arrow.getbbox()),
+                f"{folder}: Cinnamon thumbnail differs from default")
 
 
 def main():

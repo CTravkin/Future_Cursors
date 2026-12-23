@@ -22,6 +22,8 @@ COMMENT_TYPE = 0xFFFE0001
 FILE_VERSION = 0x00010000
 IMAGE_VERSION = 1
 STATIC_DELAY = 50  # xcursorgen's default when the delay is omitted.
+THUMBNAIL_SOURCE_SIZE = 128
+THUMBNAIL_SIZE = 96  # Cinnamon displays the thumbnail at 32 logical pixels.
 
 RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 DC = "http://purl.org/dc/elements/1.1/"
@@ -29,6 +31,21 @@ TERMS = "http://purl.org/dc/terms/"
 OWL = "http://www.w3.org/2002/07/owl#"
 for prefix, uri in (("rdf", RDF), ("dc", DC), ("dcterms", TERMS), ("owl", OWL)):
     ET.register_namespace(prefix, uri)
+
+
+def _thumbnail(arrow: Image) -> Image:
+    # Center the solid silhouette, keeping the shadow and the original antialiasing.
+    alpha = arrow.getchannel("A")
+    bounds = alpha.point(lambda a: 255 if a >= 128 else 0).getbbox()
+    if not bounds:
+        raise ValueError("The Cinnamon thumbnail has no visible pointer")
+    left, top, right, bottom = bounds
+    x = (left + right - THUMBNAIL_SIZE) // 2
+    y = (top + bottom - THUMBNAIL_SIZE) // 2
+    preview = arrow.crop((x, y, x + THUMBNAIL_SIZE, y + THUMBNAIL_SIZE))
+    if preview.getchannel("A").histogram()[1:] != alpha.histogram()[1:]:
+        raise ValueError("The Cinnamon thumbnail would clip the pointer")
+    return preview
 
 
 def _write_cursor(
@@ -211,6 +228,9 @@ def build_variant(
 
     for name, cursor in theme["cursors"].items():
         _write_cursor(cursors / name, theme, cursor, artwork, render, comments)
+        if name == "default":
+            arrow = render(artwork / cursor["frames"][0], THUMBNAIL_SOURCE_SIZE)
+            _thumbnail(arrow).save(cursors / "thumbnail.png")
 
     archive_aliases = {}
     aliases = theme["aliases"]

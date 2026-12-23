@@ -15,7 +15,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from Source.build import ARTWORK, InkscapeFrames, build_distributions, edition_theme, edition_variants, load_theme, pack
-from Source.Platforms.linux import build_variant
+from Source.Platforms.linux import _thumbnail, build_variant
 from Source.Poise.outline import PoiseOutline
 
 
@@ -55,9 +55,17 @@ def author_theme():
 
 
 def author_raster(svg, pixel_size):
+    if pixel_size == 128:  # Upstream only provides up to 64 px. Supply the preview fixture separately.
+        return author_raster(svg, 64).resize((128, 128), Image.Resampling.NEAREST)
     png = svg.parent / PNG_DIRECTORIES[pixel_size] / svg.with_suffix(".png").name
     with Image.open(png) as image:
         return image.convert("RGBA")
+
+
+def sample_pointer(_path, size):
+    image = Image.new("RGBA", (size, size))
+    image.putpixel((0, 0), (0, 0, 0, 255))
+    return image
 
 
 class LinuxBuildTests(unittest.TestCase):
@@ -80,8 +88,12 @@ class LinuxBuildTests(unittest.TestCase):
         cursors = build_theme / "cursors"
         self.assertEqual(
             {path.name for path in cursors.iterdir()},
-            {path.name for path in ORIGINAL_CURSORS.iterdir()},
+            {path.name for path in ORIGINAL_CURSORS.iterdir()} | {"thumbnail.png"},
         )
+        with Image.open(cursors / "thumbnail.png") as preview:
+            self.assertEqual((preview.format, preview.mode, preview.size), ("PNG", "RGBA", (96, 96)))
+            arrow = author_raster(UPSTREAM / "src/default.svg", 128)
+            self.assertEqual(preview.crop(preview.getbbox()).tobytes(), arrow.crop(arrow.getbbox()).tobytes())
         for name in theme["cursors"]:
             with self.subTest(cursor=name):
                 self.assertEqual((cursors / name).read_bytes(), (ORIGINAL_CURSORS / name).read_bytes())
@@ -94,6 +106,17 @@ class LinuxBuildTests(unittest.TestCase):
                 self.assertEqual((cursors / alias).read_bytes(), (cursors / target).read_bytes())
                 if os.name != "nt":
                     self.assertEqual(os.readlink(cursors / alias), target)
+
+    def test_thumbnail_centers_solid_pointer_without_clipping_shadow(self):
+        arrow = Image.new("RGBA", (128, 128))
+        arrow.paste((1, 2, 3, 255), (4, 7, 54, 77))
+        arrow.putpixel((60, 84), (0, 0, 0, 40))
+        preview = _thumbnail(arrow)
+        self.assertEqual(preview.getbbox(), (23, 13, 80, 91))
+        self.assertEqual(preview.getpixel((79, 90)), (0, 0, 0, 40))
+        arrow.putpixel((60, 96), (0, 0, 0, 40))
+        with self.assertRaisesRegex(ValueError, "clip"):
+            _thumbnail(arrow)
 
     def test_poise_resolves_wayland_v2_and_desktop_aliases(self):
         theme = edition_theme(load_theme(), "poise", platform="Linux")
@@ -133,7 +156,7 @@ class LinuxBuildTests(unittest.TestCase):
             variant = edition_variants(manifest, edition)[0]
             subset = {**theme, "cursors": {"default": theme["cursors"]["default"]}, "aliases": {}}
             artwork = ARTWORK / "Future Original"
-            build_variant(subset, variant, artwork, self.staging, lambda path, n: Image.new("RGBA", (n, n)),
+            build_variant(subset, variant, artwork, self.staging, sample_pointer,
                           version_label="1.2.3 (build 42)", svg_sources={"default.svg": artwork / "default.svg"})
             root = self.staging / variant["name"].replace(" ", "-")
             index = ConfigParser()
@@ -196,7 +219,7 @@ class LinuxBuildTests(unittest.TestCase):
         variant = edition_variants(manifest, "poise")[0]
         subset = {**theme, "cursors": {"default": theme["cursors"]["default"]}, "aliases": {"left_ptr": "default"}}
         build_variant(subset, variant, ARTWORK / "Poise", self.staging,
-                      lambda path, n: Image.new("RGBA", (n, n)), version_label="1.2.3 (build 42)",
+                      sample_pointer, version_label="1.2.3 (build 42)",
                       svg_sources={"default.svg": ARTWORK / "Poise" / "default.svg"})
         root = self.staging / variant["name"].replace(" ", "-")
         index = ConfigParser()
