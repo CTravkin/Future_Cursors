@@ -86,10 +86,20 @@ def verified_build(repo, sha, tag):
     checked = {job["name"]: job for job in jobs if job["conclusion"] == "success"}
     if not {"build", "windows", "macos"} <= checked.keys():
         raise ValueError("Missing successful build, Windows or macOS check")
-    # A retry of only a failed platform job still uses the original build output.
-    attempt = checked["build"]["run_attempt"]
-    if any(checked[job]["run_attempt"] < attempt for job in ("windows", "macos")):
+    build = checked["build"]
+    attempt = build["run_attempt"]
+    if any(checked[job]["run_attempt"] < attempt or checked[job]["started_at"] < build["completed_at"]
+           for job in ("windows", "macos")):
         raise ValueError("Platform checks predate the selected build")
+    if attempt > 1:
+        # GitHub copies completed jobs into a retry with new IDs and attempt numbers,
+        # but preserves their execution times. Only the original job uploaded packages.
+        history = api(f"{path}/jobs?filter=all&per_page=100")
+        if history["total_count"] != len(history["jobs"]):
+            raise ValueError("Incomplete job history for the selected build")
+        attempt = min(job["run_attempt"] for job in history["jobs"]
+                      if job["name"] == "build" and job["conclusion"] == "success"
+                      and job["started_at"] == build["started_at"] and job["completed_at"] == build["completed_at"])
     name = f"cursor-packages-{attempt}"
     artifacts = api(f"{path}/artifacts?name={name}")["artifacts"]
     if len(artifacts) != 1 or artifacts[0]["name"] != name or artifacts[0]["expired"]:
