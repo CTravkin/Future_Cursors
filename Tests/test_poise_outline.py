@@ -14,10 +14,11 @@ from PIL import Image, ImageChops
 
 from Source import build
 from Source.Platforms.windows import cursor_hotspots, cursor_sizes
-from Source.Poise.outline import PoiseOutline, arrow_path, cell_path
+from Source.Poise.outline import PoiseOutline, arrow_path, camera_path, cell_path, crosshair_accent_path, resize_path
 
 
 SVG = "{http://www.w3.org/2000/svg}"
+COUNTING_POSES = ("counting-1", "counting-2", "counting-3", "counting-4")
 
 
 class PoiseOutlineTests(unittest.TestCase):
@@ -34,6 +35,366 @@ class PoiseOutlineTests(unittest.TestCase):
                 (target / source.name).write_text(svg, encoding="utf-8")
             cls.palettes.append(target)
 
+
+    def hotspot_tile(self, frame):
+        n = frame.width
+        pad = 1 - n % 2
+        left, top, right, bottom = frame.getbbox()
+        self.assertGreater(min(left, top, n - right, n - bottom), 0)
+        return frame.crop((pad, pad, n, n))
+
+    def test_upright_accent_meets_both_wing_joins(self):
+        source = (build.ARTWORK / "Poise" / "center_ptr.svg").read_text(encoding="utf-8")
+        tip = 16 - (1.7 + 6.45 * math.sqrt(3))
+        wing_y = 1.7 + 3.225 / math.tan(math.pi / 8)
+        join_y = wing_y + 1.7 * math.cos(math.pi / 6)
+        for width in (.5, .875, 1):
+            with self.subTest(width=width):
+                head = ET.fromstring(PoiseOutline(width).apply(source))[0]
+                self.assertEqual(head.get("transform"), f"translate(16 {tip:.12g})")
+                accent, outline, face = head
+                self.assertEqual(outline.get("d"), resize_path(0, upright=True))
+                self.assertEqual(face.get("d"), resize_path(width, upright=True))
+                self.assertEqual(accent.get("r"), "2.5")
+                self.assertEqual(accent.get("cx"), "0")
+                self.assertIsNone(accent.get("stroke"))
+                cy = float(accent.get("cy"))
+                self.assertLess(cy, join_y)
+                for x in (-2.375, 2.375):
+                    self.assertIn(f" {x} {join_y:.12g} ", outline.get("d"))
+                    self.assertAlmostEqual(math.hypot(x, join_y - cy), 2.5, places=9)
+
+    def test_resize_heads_and_accents(self):
+        theme = build.edition_theme(build.load_theme(), "poise")
+        angles = {"size_hor": 0, "size_ver": 90, "size_fdiag": 45, "size_bdiag": -45,
+                  "col-resize": 0, "row-resize": 90}
+        for role, angle in angles.items():
+            cursor = theme["cursors"][role]
+            self.assertEqual(cursor["hotspots"], [[n // 2] * 2 for n in theme["pixel_sizes"]])
+            source = (build.ARTWORK / "Poise" / cursor["frames"][0]).read_text(encoding="utf-8")
+            for width in (.5, .875, 1):
+                with self.subTest(role=role, width=width):
+                    root = ET.fromstring(PoiseOutline(width).apply(source))
+                    self.assertEqual(root.find(".//*[@id='outline']").get("d"), resize_path(0))
+                    self.assertEqual(root.find(".//*[@id='face']").get("d"), resize_path(width))
+                    pair = root.find("./*[@id='pair']")
+                    self.assertEqual(pair.get("transform"), f"rotate({angle} 16 16)")
+                    self.assertEqual(len(pair), 2)
+                    for head, sign in zip(pair, (-1, 1)):
+                        tip = 16 + sign * (1.7 + 6.45 * math.sqrt(3))
+                        self.assertEqual(head.get("transform"), f"translate({tip:.12g} 16) rotate({90 * sign})")
+                    accent = root.find("./*[@id='accent']")
+                    self.assertEqual(accent.get("fill"), "#ffb900")
+                    self.assertIsNone(accent.get("stroke"))
+                    if role.startswith("size_"):
+                        self.assertEqual([accent.get(k) for k in ("cx", "cy", "r")], ["16", "16", "2.5"])
+                    else:
+                        side = "right_side.svg" if role == "col-resize" else "top_side.svg"
+                        edge = ET.parse(build.ARTWORK / "Poise" / side).find("./*[@id='geometry']")
+                        bar = edge.find("./*[@id='accent']")
+                        self.assertEqual(accent.tag, bar.tag)
+                        expected = dict(bar.attrib)
+                        if edge.get("transform") != "rotate(0 16 16)":
+                            expected["transform"] = edge.get("transform")
+                        self.assertEqual(accent.attrib, expected)
+
+    def test_four_way_heads_and_centers(self):
+        theme = build.edition_theme(build.load_theme(), "poise")
+        for role in ("fleur", "all-scroll"):
+            cursor = theme["cursors"][role]
+            self.assertEqual(cursor["hotspots"], [[n // 2] * 2 for n in theme["pixel_sizes"]])
+            source = (build.ARTWORK / "Poise" / cursor["frames"][0]).read_text(encoding="utf-8")
+            for width in (.5, .875, 1):
+                with self.subTest(role=role, width=width):
+                    root = ET.fromstring(PoiseOutline(width).apply(source))
+                    body = root.find(f"{SVG}g")
+                    self.assertEqual(body.get("transform"), "translate(16 16)")
+                    for layer, inset in (("outline", 0), ("face", width)):
+                        self.assertEqual(root.find(f".//*[@id='{layer}']").get("d"), resize_path(inset))
+                        heads = [e for e in body.findall(f"{SVG}use")
+                                 if e.get("{http://www.w3.org/1999/xlink}href") == "#" + layer]
+                        self.assertEqual([e.get("transform") for e in heads],
+                                         [f"rotate({a}) translate(0 -14.5)" for a in range(0, 360, 90)])
+                    accent = body.find("./*[@id='accent']")
+                    if role == "fleur":
+                        self.assertEqual((accent.get("r"), accent.get("stroke-width")), ("3.25", "1.5"))
+                        self.assertEqual((accent.get("fill"), accent.get("stroke")), ("none", "#ffb900"))
+                    else:
+                        self.assertEqual((accent.get("r"), accent.get("fill")), ("2.5", "#ffb900"))
+                        for group, inset in zip(body.findall(f"{SVG}g"), (0, width), strict=True):
+                            self.assertEqual(float(group.find(f"{SVG}circle").get("r")), 4.875 - inset)
+                            self.assertEqual(float(group.find(f"{SVG}path").get("stroke-width")), 4 - 2 * inset)
+
+    def test_four_way_pixels(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for four-way raster verification")
+        base = build.ARTWORK / "Poise"
+        sizes = build.load_theme()["pixel_sizes"]
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "four-way",
+                                          dict.fromkeys(build.POISE_FOUR_WAY, sizes), outline=PoiseOutline(.875))
+            for n in sizes:
+                with self.subTest(size=n):
+                    move = render(base / "fleur.svg", n)
+                    scroll = render(base / "all-scroll.svg", n)
+                    for image in (move, scroll):
+                        tile = self.hotspot_tile(image)
+                        for op in (Image.Transpose.ROTATE_90, Image.Transpose.FLIP_LEFT_RIGHT):
+                            self.assertEqual(tile.tobytes(), tile.transpose(op).tobytes())
+                    center = n // 2
+                    self.assertEqual(move.getpixel((center, center))[3], 0)
+                    self.assertEqual(scroll.getpixel((center, center)), (255, 185, 0, 255))
+                    if n == 32:
+                        # The 8 px circle bisects the fourth pixel on the centerline.
+                        red, green, blue, alpha = move.getpixel((20, 16))
+                        self.assertEqual((red, blue), (255, 0))
+                        self.assertAlmostEqual(green, 185, delta=2)
+                        self.assertAlmostEqual(alpha, 124, delta=2)
+                        self.assertEqual(move.getpixel((21, 16))[3], 0)
+                    # Beyond the end of the stems, all four tips coincide.
+                    tip = (0, 0, n, n * 6 // 32)
+                    self.assertEqual(move.crop(tip).tobytes(), scroll.crop(tip).tobytes())
+
+    def test_crosshair_uses_inward_full_size_resize_heads(self):
+        source = (build.ARTWORK / "Poise" / "crosshair.svg").read_text(encoding="utf-8")
+        for width in (.5, .875, 1):
+            with self.subTest(width=width):
+                root = ET.fromstring(PoiseOutline(width).apply(source))
+                group = root.find(f"{SVG}g")
+                self.assertEqual(group.get("transform"), "translate(16 16)")
+                self.assertEqual(len(group), 12)
+                for layer, path in (("outline", resize_path(0)), ("face", resize_path(width)),
+                                    ("accent", crosshair_accent_path(width))):
+                    self.assertEqual(root.find(f".//*[@id='{layer}']").get("d"), path)
+                    heads = [e for e in group.findall(f"{SVG}use")
+                             if e.get("{http://www.w3.org/1999/xlink}href") == "#" + layer]
+                    self.assertEqual([e.get("transform") for e in heads],
+                                     [f"rotate({a}) translate(0 3.5)" for a in range(0, 360, 90)])
+
+    def test_crosshair_accent_uses_the_upright_disc_inside_the_face(self):
+        base = build.ARTWORK / "Poise"
+        disc = ET.parse(base / "center_ptr.svg").find(".//*[@id='accent']")
+        radius = float(disc.get("r"))
+        # The 60° T2 head has a shorter tip than the 45° upright pointer.
+        shortening = 3.225 * (1 / math.tan(math.pi / 8) - math.sqrt(3))
+        cy = float(disc.get("cy")) - shortening
+        source = (base / "crosshair.svg").read_text(encoding="utf-8")
+        for width in (.5, .875, 1):
+            with self.subTest(width=width):
+                svg = ET.fromstring(PoiseOutline(width).apply(source))
+                accent = svg.find(".//*[@id='accent']")
+                self.assertEqual(accent.get("fill"), "#ffb900")
+                self.assertIsNone(accent.get("stroke"))
+                path = accent.get("d").split()
+                x, y = map(float, path[9:11])
+                self.assertAlmostEqual(math.hypot(x, y - cy), radius, places=9)
+                self.assertAlmostEqual(math.hypot(x, y - (1.7 + 6.45 * math.sqrt(3))),
+                                       4.75 + width, places=9)
+                self.assertEqual(path[4:9], ["2.5", "2.5", "0", str(int(y > cy)), "1"])
+                self.assertEqual(path[12:17], [str(4.75 + width)] * 2 + ["0", "0", "0"])
+                self.assertEqual(path[1:3], path[17:19])
+                self.assertEqual(float(path[1]), -x)
+
+    def test_crosshair_hotspot_pixel_at_all_export_sizes(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for crosshair raster verification")
+        config = build.load_theme()
+        name = "crosshair.svg"
+        sizes = {33, 165}  # Odd canvases already have a central pixel.
+        for platform in build.PLATFORMS:
+            theme = build.edition_theme(config, "poise", platform=platform)
+            plan = sorted(build.render_plan(theme, (platform,))[name])
+            self.assertEqual(cursor_hotspots(theme, "crosshair", plan), [(n // 2, n // 2) for n in plan])
+            sizes.update(plan)
+        base = build.ARTWORK / "Poise"
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "crosshair",
+                                          {name: sizes}, outline=PoiseOutline(.875))
+            vector = ET.parse(render.svg_sources[name])
+            self.assertEqual(vector.find(f"{SVG}g").get("transform"), "translate(16 16)")
+            for n in sorted(sizes):
+                with self.subTest(size=n):
+                    frame = render(base / name, n)
+                    center = n // 2
+                    pad = 1 - n % 2
+                    self.assertEqual(frame.size, (n, n))
+                    self.assertEqual(frame.getpixel((center, center))[3], 0)
+                    self.assertGreater(frame.getbbox()[0], 0)
+                    self.assertGreater(frame.getbbox()[1], 0)
+                    tile = frame.crop((pad, pad, n, n))
+                    for op in (Image.Transpose.ROTATE_90, Image.Transpose.FLIP_LEFT_RIGHT):
+                        self.assertEqual(tile.tobytes(), tile.transpose(op).tobytes())
+                    # Each circular segment is inside the notch, with the outline still exposed.
+                    offset = round(9.75 * n / 32)
+                    pixel = frame.getpixel((center, center + offset))
+                    # On a small grid the sample can straddle the disc or notch.
+                    # Bound its color by the covered part of the centerline.
+                    axis = 3.5 + 1.7 + 6.45 * math.sqrt(3)
+                    disc = axis - 4.75 * math.sqrt(3) / 2 - math.sqrt(2.5**2 - 2.375**2)
+                    start = (disc - 2.5) * n / 32
+                    end = (axis - 4.75 - .875) * n / 32
+                    if start <= offset - .6 and end >= offset + .6:
+                        self.assertEqual(pixel, (255, 185, 0, 255))
+                    else:
+                        covered = min(offset + .5, end) - max(offset - .5, start)
+                        self.assertGreater(covered, .5)
+                        self.assertEqual(pixel[3], 255)
+                        for channel, accent in zip(pixel[:3], (255, 185, 0), strict=True):
+                            self.assertLessEqual(abs(channel - accent), 255 * (1 - covered) + 16)
+                    if n == 32:
+                        self.assertIsNone(frame.getchannel("A").crop((13, 13, 20, 20)).getbbox())
+                        self.assertGreaterEqual(frame.getpixel((16, 12))[3], 245)
+
+    def test_edge_and_corner_contact_geometry(self):
+        theme = build.edition_theme(build.load_theme(), "poise")
+        for family in (build.POISE_SIDES, build.POISE_CORNERS):
+            for name in family:
+                with self.subTest(name=name):
+                    cursor = theme["cursors"][Path(name).stem]
+                    self.assertEqual(cursor["hotspots"], [[n // 2] * 2 for n in theme["pixel_sizes"]])
+                    source = (build.ARTWORK / "Poise" / name).read_text(encoding="utf-8")
+                    root = ET.fromstring(PoiseOutline(.875).apply(source))
+                    self.assertEqual(root.find(".//*[@id='outline']").get("d"), resize_path(0))
+                    self.assertEqual(root.find(".//*[@id='face']").get("d"), resize_path(.875))
+                    head = root.find(".//{*}use")
+                    x, y, angle = map(float, re.findall(r"-?[0-9.]+", head.get("transform")))
+                    self.assertAlmostEqual(math.hypot(x - 16, y - 16), 4)
+                    accent = root.find(".//*[@id='accent']")
+                    if name.endswith("_side.svg"):
+                        self.assertEqual((x, y, angle), (16, 20, 0))
+                        self.assertEqual([accent.get(k) for k in ("x", "y", "width", "height", "rx")],
+                                         ["9", "14.75", "14", "2.5", "1.25"])
+                    else:
+                        self.assertEqual((x, angle), (y, -45))
+                        self.assertEqual(accent.get("stroke-width"), "2.5")
+                        self.assertEqual(accent.get("stroke-linecap"), "round")
+                        # The midline of the quarter circle passes through (16, 16).
+                        a = 16 + 5.75 / math.sqrt(2)
+                        b = a - 5.75
+                        c = b + 11.5 / math.sqrt(2)
+                        self.assertEqual(accent.get("d"), f"M {b:.10f} {c:.10f} V {a:.10f} "
+                                         f"A 5.75 5.75 0 0 1 {a:.10f} {b:.10f} H {c:.10f}")
+
+    def test_directional_pixels_and_hotspots(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for edge raster verification")
+        base = build.ARTWORK / "Poise"
+        sizes = build.load_theme()["pixel_sizes"]
+        plan = dict.fromkeys(build.POISE_EDGES, sizes)
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "edges", plan,
+                                          outline=PoiseOutline(.875))
+            for n in sizes:
+                for family in (build.POISE_SIDES, build.POISE_CORNERS):
+                    with self.subTest(size=n, family=family):
+                        frame = self.hotspot_tile(render(base / family[0], n))
+                        mirror = (Image.Transpose.FLIP_TOP_BOTTOM if family[0] == "right_side.svg"
+                                  else Image.Transpose.TRANSVERSE)
+                        self.assertEqual(frame.tobytes(), frame.transpose(mirror).tobytes())
+                        for name in family:
+                            actual = render(base / name, n)
+                            self.assertEqual(self.hotspot_tile(actual).tobytes(), frame.tobytes())
+                            r, g, b, alpha = actual.getpixel((n // 2, n // 2))
+                            self.assertEqual((r, g, b), (255, 185, 0))
+                            self.assertGreaterEqual(alpha, 248)
+                            frame = frame.transpose(Image.Transpose.ROTATE_90)
+
+    def test_resize_pixels_at_shared_sizes(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for resize raster verification")
+        base = build.ARTWORK / "Poise"
+        sizes = build.load_theme()["pixel_sizes"]
+        plan = dict.fromkeys(build.POISE_RESIZE, sizes)
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "pairs", plan,
+                                          outline=PoiseOutline(.875))
+            for n in sizes:
+                with self.subTest(size=n):
+                    frames = {name: self.hotspot_tile(render(base / name, n)) for name in plan}
+                    c = (n - 1) // 2
+                    for target, source in build.RESIZE_TURNS.items():
+                        turned = frames[source].transpose(Image.Transpose.ROTATE_90)
+                        self.assertEqual(turned.tobytes(), frames[target].tobytes())
+                    for frame in frames.values():
+                        self.assertEqual(frame.tobytes(), frame.transpose(Image.Transpose.ROTATE_180).tobytes())
+                    horizontal = frames["size_hor.svg"]
+                    diagonal = frames["size_fdiag.svg"]
+                    self.assertEqual(diagonal.tobytes(), diagonal.transpose(Image.Transpose.TRANSPOSE).tobytes())
+                    edge = (n - 1) * 27 // 64
+                    dot = (edge, edge, n - 1 - edge, n - 1 - edge)
+                    self.assertEqual(horizontal.crop(dot).tobytes(), diagonal.crop(dot).tobytes())
+                    for image in (horizontal, frames["col-resize.svg"]):
+                        self.assertEqual(image.getpixel((c, c)), (255, 185, 0, 255))
+                        self.assertEqual(image.getpixel((edge - 1, c))[3], 0)
+                    # Integrate the two antialiased edges across the bar at the hotspot.
+                    bar = frames["col-resize.svg"].getchannel("A")
+                    coverage = sum(bar.getpixel((x, c)) for x in range(edge, n - 1 - edge))
+                    self.assertAlmostEqual(coverage / 255, 2.5 * n / 32, delta=1 / 255)
+                    head = (0, 0, edge, n - 1)
+                    self.assertEqual(horizontal.crop(head).tobytes(), frames["col-resize.svg"].crop(head).tobytes())
+                    if n == 32:
+                        self.assertEqual([horizontal.getpixel((x, c))[3] for x in (11, 12)], [0, 0])
+
+    def test_diagonal_tip_contrast_at_centered_pixel(self):
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for diagonal pixel verification")
+        base = build.ARTWORK / "Poise"
+        plan = {"size_fdiag.svg": [32], "top_right_corner.svg": [32]}
+        for variant in (self.palettes[0], self.palettes[3]):
+            with self.subTest(palette=variant.name), tempfile.TemporaryDirectory() as directory:
+                render = build.InkscapeFrames(inkscape, variant, Path(directory) / "tips", plan,
+                                              outline=PoiseOutline(.875))
+                # The new apex spans two opaque outline pixels and a partly covered outer pixel.
+                for name, x, y, dx in (("size_fdiag.svg", 7, 7, 1), ("top_right_corner.svg", 13, 19, -1)):
+                    frame = render(base / name, 32)
+                    self.assertGreaterEqual(frame.getpixel((x, y))[3], 150)
+                    flank = frame.getpixel((x + dx, y))
+                    self.assertEqual(flank, frame.getpixel((x, y + 1)))
+                    self.assertEqual(flank[3], 255)
+                    self.assertGreater(abs(flank[0] - frame.getpixel((x + dx, y + 1))[0]), 150)
+
+    def test_logo_discs_and_x_gap_at_xcursor_sizes(self):
+        theme = build.edition_theme(build.load_theme(), "poise", platform="Linux")
+        sizes = theme["pixel_sizes"]
+        base = build.ARTWORK / "Poise"
+        plan = {}
+        for role in ("wayland-cursor", "x-cursor"):
+            cursor = theme["cursors"][role]
+            self.assertEqual(cursor["hotspots"], [[n // 2] * 2 for n in sizes])
+            name, = cursor["frames"]
+            face = ET.parse(base / name).find(".//*[@id='badge-face']")
+            self.assertEqual(tuple(float(face.get(k)) for k in ("cx", "cy", "r")), (16, 16, 11))
+            plan[name] = sizes
+
+        inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
+        if not inkscape:
+            self.skipTest("Inkscape is required for logo raster verification")
+        with tempfile.TemporaryDirectory() as directory:
+            render = build.InkscapeFrames(inkscape, base, Path(directory) / "logos", plan,
+                                          outline=PoiseOutline(.875))
+            for n in sizes:
+                with self.subTest(size=n):
+                    wayland, x = (render(base / name, n) for name in plan)
+                    alpha = x.getchannel("A")
+                    self.assertEqual(alpha.tobytes(), wayland.getchannel("A").tobytes())
+                    self.assertEqual(alpha.tobytes(), alpha.transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
+                    self.assertEqual(x.tobytes(), x.transpose(Image.Transpose.ROTATE_180).tobytes())
+                    # The amber disc has no blue, the white mark has 244. Check
+                    # the slit through the center and the solid stroke beside it.
+                    mid = n // 2
+                    # On odd canvases the gap runs through the center pixel.
+                    slit = x.getpixel((mid, mid if n % 2 else mid - 1))[2]
+                    self.assertLess(slit, 48 if n >= 32 else 122)
+                    stroke = 14 * n // 32
+                    if n >= 32:
+                        self.assertEqual(x.getpixel((stroke, stroke)), (248, 247, 244, 255))
+                    else:
+                        self.assertGreater(x.getpixel((stroke, stroke))[2], 220)
 
     def test_pirate_symmetry_and_tooth_gaps_at_xcursor_sizes(self):
         theme = build.edition_theme(build.load_theme(), "poise", platform="Linux")
@@ -52,15 +413,28 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertEqual(image.tobytes(), image.transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
                     margin = 6 * n // 32
                     self.assertEqual(image.getbbox(), (margin, margin, n - margin, n - margin))
-                    self.assertEqual(image.getpixel((n // 2, n // 2)), (217, 8, 19, 255))
-                    self.assertEqual(image.getpixel((n // 2, 20 * n // 32)), (248, 247, 244, 255))
+                    center = image.getpixel((n // 2, n // 2))
+                    nose = image.getpixel((n // 2, 20 * n // 32))
+                    if n >= 32:
+                        self.assertEqual(center, (230, 50, 47, 255))
+                        self.assertEqual(nose, (248, 247, 244, 255))
+                    else:
+                        # The eye and nose edges share pixels with the face below 32 px.
+                        self.assertLess(center[1], 110)
+                        self.assertGreater(nose[1], 170)
                     bottom = n - margin - 1
                     alpha = image.getchannel("A")
                     row = [alpha.getpixel((x, bottom)) for x in range(n)]
                     # At 40 px the jaw ends on a half pixel. Compare relative coverage.
                     threshold = max(row) * .6
-                    self.assertEqual(sum(a < threshold <= b for a, b in zip(row, row[1:])), 3)
-                    self.assertLess(row[14 * n // 32], 80)
+                    teeth = sum(a < threshold <= b for a, b in zip(row, row[1:]))
+                    if n == 16:
+                        # At half scale both gaps are subpixel and meet in the last row.
+                        self.assertEqual(teeth, 1)
+                        self.assertTrue(0 < row[n // 2] < 255)
+                    else:
+                        self.assertEqual(teeth, 3)
+                        self.assertLess(row[14 * n // 32], 80)
 
     def test_cell_outline_and_accent_anchors(self):
         theme = build.load_theme()
@@ -100,13 +474,22 @@ class PoiseOutlineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             render = build.InkscapeFrames(inkscape, base, Path(directory) / "cell",
                                           {"cell.svg": sizes}, outline=PoiseOutline(.875))
+            vector = ET.parse(render.svg_sources["cell.svg"])
+            self.assertEqual(vector.getroot().get("viewBox"), "0 0 32 32")
             for n in sizes:
                 with self.subTest(size=n):
                     image = render(base / "cell.svg", n)
                     alpha = image.getchannel("A")
-                    mirror = alpha.transpose(Image.Transpose.TRANSPOSE)
-                    self.assertLessEqual(ImageChops.difference(alpha, mirror).getextrema()[1], 2)
                     center = int(15.5 * n / 32)
+                    self.assertEqual(cursor_hotspots(theme, "cell", [n]), [(center, center)])
+                    left, top, right, bottom = alpha.getbbox()
+                    self.assertEqual(left + right, 2 * center + 1)
+                    self.assertEqual(top + bottom, 2 * center + 1)
+                    # Only the silhouette is symmetric. The accent follows the lower right arm.
+                    tile = alpha.crop((left, top, right, bottom))
+                    for op in (Image.Transpose.TRANSPOSE, Image.Transpose.FLIP_LEFT_RIGHT,
+                               Image.Transpose.FLIP_TOP_BOTTOM):
+                        self.assertLessEqual(ImageChops.difference(tile, tile.transpose(op)).getextrema()[1], 2)
                     self.assertEqual(image.getpixel((center, center)), (248, 247, 244, 255))
                     if n == 32:
                         self.assertEqual(alpha.getbbox(), (9, 9, 22, 22))
@@ -191,6 +574,38 @@ class PoiseOutlineTests(unittest.TestCase):
             for a, b in ((finger, wall), (wall, wrist)):
                 self.assertLess(abs((a[3] - a[0]) / a[1] - (b[2] - b[0]) / b[1]), 1e-7)
 
+    def test_counting_hands_preserve_raised_fingers_and_folded_knuckles(self):
+        def contour(role, part):
+            tree = ET.parse(build.ARTWORK / "Poise" / f"{role}.svg")
+            path = tree.find(f".//*[@id='{part}']").get("d")
+            return [cmd.split() for cmd in re.findall(r"[MLACZ][^MLACZ]*", path)]
+
+        palm = contour("openhand", "face")
+        fist = contour("dnd-move", "outline")
+        thumb = contour("counting-1", "face")[-6:]
+        for count, role in enumerate(COUNTING_POSES, 1):
+            with self.subTest(role=role):
+                face = contour(role, "face")
+                outline = contour(role, "outline")
+                # Each open finger has two sides and two cap arcs, followed by
+                # a crease. Only the last crease can meet a folded knuckle.
+                stop = 5 * count - 1
+                self.assertEqual(face[:stop], palm[:stop])
+                self.assertEqual(face[-6:], thumb)
+                # The closing edge of the raised index must be collinear
+                # with its open counterpart, even with the thumb tucked in.
+                tip = complex(*map(float, face[0][-2:]))
+                side = complex(*map(float, face[-2][-2:])) - tip
+                reference = complex(*map(float, palm[-2][-2:])) - tip
+                self.assertAlmostEqual((side / reference).imag, 0)
+                self.assertGreater((side / reference).real, 0)
+                if count < 4:
+                    # The remaining outer arcs and wrist belong to the fist.
+                    tail = fist[2 * count + 1:-1]
+                    self.assertEqual(outline[-len(tail)-2:-2], tail)
+                else:
+                    self.assertEqual(outline[:12], contour("openhand", "outline")[:12])
+
     def test_light_and_dark_hand_silhouettes_match_at_every_size(self):
         inkscape = shutil.which(os.environ.get("INKSCAPE", "inkscape"))
         if not inkscape:
@@ -198,13 +613,13 @@ class PoiseOutlineTests(unittest.TestCase):
         root = build.ARTWORK / "Poise"
         theme = build.load_theme()
         sizes = sorted(set(theme["windows"]["static_sizes"]) | set(theme["pixel_sizes"]))
-        roles = ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop")
+        roles = ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop", *COUNTING_POSES)
         plan = {f"{role}.svg": sizes for role in roles}
         outline = PoiseOutline(theme["editions"]["poise"]["outline_width"])
         with tempfile.TemporaryDirectory() as directory:
             light, dark = (
                 build.InkscapeFrames(inkscape, root, Path(directory) / variant["id"], plan, variant=variant, outline=outline)
-                for variant in (theme["variants"][0], theme["variants"][3])
+                for variant in build.edition_variants(theme, "poise")[:2]
             )
             for role in roles:
                 for size in sizes:
@@ -228,7 +643,7 @@ class PoiseOutlineTests(unittest.TestCase):
             base, _ = build.edition_artwork(theme, "poise")
             badge = ET.parse(base / "pointer-person.svg").find(".//*[@id='badge-face']")
             accent = variant.get("accent", badge.get("fill")).lower()
-            for role in ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop"):
+            for role in ("pointer", "openhand", "dnd-move", "pointer-pin", "pointer-person", "dnd-no-drop", *COUNTING_POSES):
                 with self.subTest(variant=variant["name"], role=role):
                     art = (base / f"{role}.svg").read_text(encoding="utf-8")
                     if "accent" in variant:
@@ -446,7 +861,7 @@ class PoiseOutlineTests(unittest.TestCase):
         theme = build.edition_theme(build.load_theme(), "poise")
         artwork = build.ARTWORK / "Poise"
         sizes = sorted(set(cursor_sizes(theme, "default")) | {32, 40, 48, 64, 96, 128})
-        roles = ("default", "right_ptr", "center_ptr", "help", "alias", "context-menu", "copy", "no-drop")
+        roles = ("default", "right_ptr", "center_ptr", "help", "alias", "context-menu", "copy", "no-drop", "poof")
         with tempfile.TemporaryDirectory() as directory:
             render = build.InkscapeFrames(inkscape, artwork, Path(directory) / "frames",
                                           {role + ".svg": sizes for role in roles}, outline=PoiseOutline(.875))
@@ -454,9 +869,13 @@ class PoiseOutlineTests(unittest.TestCase):
                 for size, (x, y) in zip(sizes, cursor_hotspots(theme, role, sizes), strict=True):
                     with self.subTest(role=role, size=size):
                         image = render(Path(role + ".svg"), size)
-                        self.assertEqual(image.getpixel((x, y))[3], 255)
                         if role == "center_ptr":
+                            self.assertEqual(x, size // 2)
+                            self.assertEqual(y, next(i for i in range(size) if image.getpixel((x, i))[3] >= 128))
+                            tile = self.hotspot_tile(image)
+                            self.assertEqual(tile.tobytes(), tile.transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes())
                             continue
+                        self.assertEqual(image.getpixel((x, y))[3], 255)
                         if role == "right_ptr":
                             image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
                         left, top, _, _ = image.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()
@@ -499,7 +918,7 @@ class PoiseOutlineTests(unittest.TestCase):
         if not inkscape:
             self.skipTest("Inkscape is required for SVG package verification")
         theme = build.load_theme()
-        amber = build.edition_variants(theme, "poise")[0]
+        amber = next(v for v in build.edition_variants(theme, "poise") if v["id"] == "poise_amber")
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             with patch.object(build, "edition_variants", return_value=[amber]):
@@ -507,12 +926,20 @@ class PoiseOutlineTests(unittest.TestCase):
                     build.build_distributions(
                         "0.0.0", output / str(width), ("Linux",), inkscape, ["poise"],
                         poise_outline_width=width,
+                        poise_linux_sizes=[24],
                     )
 
             def cursor(width, role):
                 archive = output / str(width) / "Poise" / "Poise_Linux_0.0.0.tar.gz"
                 with tarfile.open(archive, "r:gz") as package:
-                    root = f"Poise/Poise/cursors_scalable/{role}"
+                    credits = package.extractfile("Poise-Amber/Credits.txt").read().decode()
+                    self.assertEqual(credits.splitlines(), ["Poise Cursor 0.0.0", "by Constantine Travkin"])
+                    notice = package.extractfile("Poise-Amber/NOTICE").read().decode()
+                    self.assertIn("Inspired by Future Cursors by yeyushengfan258", notice)
+                    self.assertIn("Lucide", notice)
+                    self.assertNotIn("Capitaine", notice)
+                    self.assertNotIn("Derived", notice)
+                    root = f"Poise-Amber/cursors_scalable/{role}"
                     svg = package.extractfile(f"{root}/{role}.svg").read()
                     metadata = package.extractfile(f"{root}/metadata.json").read()
                 self.assertNotIn(b"data-poise-", svg)
@@ -529,7 +956,7 @@ class PoiseOutlineTests(unittest.TestCase):
                 accent, = pointer.iter(f"{SVG}circle")
                 self.assertEqual(accent.attrib,
                                  {"id": "accent-face", "cx": "0", "cy": "13.74270804611",
-                                  "r": "4", "fill": "#ffb900"})
+                                  "r": "4", "fill": amber["accent"]})
 
             original, original_metadata = cursor(1, "context-menu")
             narrower, narrower_metadata = cursor(0.875, "context-menu")
@@ -552,12 +979,14 @@ class PoiseOutlineTests(unittest.TestCase):
             original_crosshair, original_metadata = cursor(1, "crosshair")
             narrower_crosshair, narrower_metadata = cursor(0.875, "crosshair")
             self.assertEqual(original_metadata, narrower_metadata)
-            self.assertEqual(narrower_crosshair.find(".//*[@id='top-outline']").attrib,
-                             original_crosshair.find(".//*[@id='top-outline']").attrib)
-            face = narrower_crosshair.find(".//*[@id='top-face']")
-            self.assertEqual(face.get("d"), original_crosshair.find(".//*[@id='top-face']").get("d"))
-            self.assertIn("stroke:#f8f7f4", face.get("style", ""))
-            self.assertIn("stroke-width:0.25", face.get("style", ""))
+            entry, = json.loads(narrower_metadata)
+            self.assertEqual((entry["hotspot_x"], entry["hotspot_y"]), (16, 16))
+            for svg, width in ((original_crosshair, 1), (narrower_crosshair, .875)):
+                self.assertEqual(svg.find(f"{SVG}g").get("transform"), "translate(16 16)")
+                self.assertEqual(svg.find(".//*[@id='outline']").get("d"), resize_path(0))
+                self.assertEqual(svg.find(".//*[@id='face']").get("d"), resize_path(width))
+                self.assertEqual(svg.find(".//*[@id='accent']").get("d"), crosshair_accent_path(width))
+                self.assertEqual(svg.find(".//*[@id='face']").get("fill"), "#f8f7f4")
 
             for role in ("zoom-in", "zoom-out"):
                 for width in (1, 0.875):
@@ -640,6 +1069,32 @@ class PoiseOutlineTests(unittest.TestCase):
                         inner = float(root.find(".//*[@id='inner-edge']").get("stroke-width"))
                         self.assertEqual(outer, width)
                         self.assertAlmostEqual(1.25 * (outer + inner) / 2, width)
+
+    def test_poof_badge_keeps_alert_colors(self):
+        for art in self.palettes:
+            poof = ET.parse(art / "poof.svg")
+            self.assertEqual(poof.find(".//*[@id='badge-face']").get("fill"), "#e6322f")
+            self.assertEqual(poof.find(".//*[@id='cross']").get("stroke"), "#f8f7f4")
+
+    def test_camera_shoulder_flash_and_lens(self):
+        for art in self.palettes:
+            source = (art / "camera.svg").read_text(encoding="utf-8")
+            badge = ET.parse(art / "copy.svg").find(".//*[@id='badge-face']")
+            for inset in (0.5, 0.875, 1):
+                with self.subTest(palette=art.name, inset=inset):
+                    svg = ET.fromstring(PoiseOutline(inset).apply(source))
+                    body, face, rim, lens, accent, flash = svg
+                    self.assertEqual(body.get("d"), camera_path(0))
+                    self.assertEqual(face.get("d"), camera_path(inset))
+                    for circle, radius in ((rim, 8), (lens, 8 - inset), (accent, 5)):
+                        self.assertEqual((circle.get("cx"), circle.get("cy")), ("16", "16"))
+                        self.assertEqual(float(circle.get("r")), radius)
+                    self.assertEqual(flash.get("fill"), rim.get("fill"))
+                    self.assertEqual([flash.get(k) for k in ("width", "height", "rx")], ["2.5", "2.5", "1.25"])
+                    top = float(flash.get("y")) - 7
+                    right = 28 - float(flash.get("x")) - float(flash.get("width"))
+                    self.assertEqual((top, right), (2, 2))
+                    self.assertEqual(accent.get("fill"), badge.get("fill"))
 
     def test_magnifiers_share_the_handle_and_copy_sign(self):
         manifest = build.load_theme()
@@ -805,7 +1260,11 @@ class PoiseOutlineTests(unittest.TestCase):
                         alpha = frame.getchannel("A")
                         for mask in (alpha, alpha.point(lambda a: 255 if a >= 128 else 0)):
                             left, top, right, bottom = mask.getbbox()
-                            self.assertEqual((left + right, top + bottom), (n, n))
+                            if frame is plus or frame is minus:
+                                self.assertEqual(left + right, top + bottom)
+                                self.assertLessEqual(abs(left + right - n), 1)
+                            else:
+                                self.assertEqual((left + right, top + bottom), (n, n))
                             self.assertGreater(min(left, top), 0)
                     x, y = cursor_hotspots(theme, "pencil", [n])[0]
                     self.assertEqual(cursor_hotspots(theme, "draft", [n])[0], (x, y))
@@ -858,8 +1317,8 @@ class PoiseOutlineTests(unittest.TestCase):
                                  for i, (r, _, b, a) in enumerate(plus.get_flattened_data()))
                     self.assertGreater(moment, 0)
                     self.assertEqual(plus.getchannel("A").tobytes(), minus.getchannel("A").tobytes())
-                    # A fractional center need not bisect the integer bounding box of
-                    # the sign. Measure both axes by ink coverage inside the lens.
+                    # The sign should be centered in the active pixel at every density.
+                    center = int(center) + .5
                     for frame in (plus, minus):
                         mass = mx = my = 0
                         lo, hi = round(center - 4.9 * n / 32), round(center + 4.9 * n / 32)
@@ -892,19 +1351,24 @@ class PoiseOutlineTests(unittest.TestCase):
             reference = ET.fromstring(outline.apply((art / names[0]).read_text(encoding="utf-8")))
             mark = reference.find(".//*[@id='mark']")
             mark[:] = [mark[1], mark[2], mark[0]]
-            previous = build.InkscapeFrames(
-                inkscape, art, work / "previous", {names[0]: sizes},
-                generated={names[0]: ET.tostring(reference, encoding="unicode")},
-            )
+            masks = {}
+            for n in sizes:
+                offset = -16 / n
+                reference.set("viewBox", f"{offset} {offset} 32 32")
+                masks[f"prior-{n}.svg"] = ET.tostring(reference, encoding="unicode")
+            previous = build.InkscapeFrames(inkscape, art, work / "previous",
+                                             {f"prior-{n}.svg": [n] for n in sizes}, generated=masks)
             for n in sizes:
                 with self.subTest(size=n):
                     upright, sideways = (render(art / name, n) for name in names)
-                    self.assertEqual(upright.transpose(Image.Transpose.ROTATE_90).tobytes(), sideways.tobytes())
+                    tile = self.hotspot_tile(upright)
+                    self.assertEqual(tile.transpose(Image.Transpose.ROTATE_90).tobytes(),
+                                     self.hotspot_tile(sideways).tobytes())
                     for op in (Image.Transpose.FLIP_LEFT_RIGHT, Image.Transpose.FLIP_TOP_BOTTOM):
-                        self.assertEqual(upright.tobytes(), upright.transpose(op).tobytes())
+                        self.assertEqual(tile.tobytes(), tile.transpose(op).tobytes())
                     alpha = upright.getchannel("A")
-                    prior = previous(art / names[0], n)
-                    quadrant = (0, 0, n // 2, n // 2)
+                    prior = previous(art / f"prior-{n}.svg", n)
+                    quadrant = (1, 1, n // 2 + 1, n // 2 + 1)
                     self.assertEqual(alpha.crop(quadrant).tobytes(), prior.getchannel("A").crop(quadrant).tobytes())
                     diff = ImageChops.difference(upright, prior).crop(quadrant)
                     self.assertIsNotNone(diff.getbbox(alpha_only=False))
@@ -912,16 +1376,18 @@ class PoiseOutlineTests(unittest.TestCase):
                     self.assertIsNone(diff.getbbox(alpha_only=False))
                     self.assertIsNone(alpha.crop((0, n // 2 - 1, n, n // 2 + 1)).getbbox())
                     left, top, right, bottom = alpha.point(lambda a: 255 if a >= 128 else 0).getbbox()
-                    self.assertEqual((left + right, top + bottom), (n, n))
-                    self.assertLessEqual(abs(top - 4 * n / 32), 0.5)
-                    self.assertLessEqual(abs(right - left - 6.25 * n / 32), 1)
+                    self.assertEqual((left + right, top + bottom), (n + 1, n + 1))
+                    self.assertLessEqual(abs(top - .5 - 4 * n / 32), 0.5)
+                    # Measure the width by coverage to allow for fractional flanks.
+                    width = max(sum(alpha.crop((0, y, n, y + 1)).get_flattened_data()) / 255
+                                for y in range(top, n // 2))
+                    self.assertAlmostEqual(width, 6.25 * n / 32, delta=.2)
                     tip = alpha.crop((0, 0, n, n // 2)).point(lambda a: 255 if a >= 128 else 0).getbbox()[3]
-                    self.assertLessEqual(abs(tip - 11.5 * n / 32), 0.5)
-                    # Both tips partially cover the pixels bordering the 9 px opening.
+                    self.assertLessEqual(abs(tip - .5 - 11.5 * n / 32), 0.5)
                     if n == 32:
-                        self.assertTrue(0 < alpha.getpixel((16, 11)) < 128)
-                        self.assertIsNone(alpha.crop((0, 12, 32, 20)).getbbox())
-                    accent = upright.getpixel((n // 2, int(6.4 * n / 32)))
+                        self.assertGreaterEqual(alpha.getpixel((16, 11)), 245)
+                        self.assertIsNone(alpha.crop((0, 12, 32, 21)).getbbox())
+                    accent = upright.getpixel((n // 2, int(6.4 * n / 32 + .5)))
                     self.assertEqual(accent[3], 255)
                     for actual, channel in zip(accent[:3], (255, 185, 0)):
                         self.assertAlmostEqual(actual, channel, delta=3)

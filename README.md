@@ -1,90 +1,144 @@
-# Future Cursors
+# Poise Cursor
 
 **English** · [Русский](README.ru.md)
 
-Cursor themes for Linux, Windows, and macOS.
+Poise is a collection of **18 cursor themes** in nine accent colors, designed to cover the full set of standard pointers on each platform. Each theme includes **47 cursors on Linux, 17 on Windows and 41 on macOS**, with separate animations for background work and waiting.
 
-This edition is based on [yeyushengfan258's original repository](https://github.com/yeyushengfan258/Future-cursors).
+Raster sizes range from 16 to 128 px on Linux, 32 to 256 px on Windows and 32 to 320 px on macOS, depending on the cursor. The Linux package also includes scalable SVGs for KDE Plasma.
 
 <details open>
+<summary><strong>Poise</strong></summary>
+
+[Full previews](Assets/Previews/Poise/) · [Thumbnails](Assets/Previews/Poise/Thumbnails/)
+
+![Poise Amber cursor set and all nine light and dark pairs](Assets/Previews/Poise/Poise_Cursors.png)
+
+</details>
+
+Poise originally drew inspiration from [Future Cursors](https://github.com/yeyushengfan258/Future-cursors) by **yeyushengfan258**. The project also maintains Future Original and Future Legacy across all three platforms, preserving the original artist’s vision.
+
+<details>
 <summary><strong>Future Original</strong></summary>
 
-![Full Future Original preview above nine color cards in three rows](Assets/Previews/Future%20Original/Future_Cursors.png)
+[Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)
+
+![Future Original cursors with triangular direction markers and ten theme previews](Assets/Previews/Future%20Original/Future_Cursors.png)
 
 </details>
 
 <details>
 <summary><strong>Future Legacy</strong></summary>
 
-![Full Future Legacy preview with the historical cursor shapes above nine color cards in three rows](Assets/Previews/Future%20Legacy/Future_Cursors.png)
+[Full previews](Assets/Previews/Future%20Legacy/) · [Thumbnails](Assets/Previews/Future%20Legacy/Thumbnails/)
+
+![Future Legacy cursors with classic arrows and ten theme previews](Assets/Previews/Future%20Legacy/Future_Cursors.png)
 
 </details>
 
 ## Features
 
-- **Two editions.** Future Original uses triangular directional pointers with a dot. Future Legacy restores 23 earlier shapes, including classic arrows and I-beams. The editions can be installed side by side.
-- **Loading animations.** Future Original uses six lightness steps for its loading segments. Future Legacy uses a single accent color across its loading segments.
-- **Ten themes per edition.** The white pointer comes in Amber, Graphite, Cyan, Scarlet, and Violet. The black pointer comes in Gray, Amber, Cyan, Scarlet, and Violet.
-- **Sources.** Editable SVGs and build settings in [`Source/`](Source/), with upstream commit [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36) preserved in [`Upstream/`](Upstream/).
-- **Themes.** [Ten palettes](Source/palettes.toml) share the same [SVG geometry](Source/Artwork/) in each edition. Legacy stores only the shapes that differ from Original.
-- **Build scripts.** Scripts for [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py), and [macOS](Source/Platforms/macos.py).
-- **Previews**
-  - **Future Original** · [Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)
-  - **Future Legacy** · [Full previews](Assets/Previews/Future%20Legacy/) · [Thumbnails](Assets/Previews/Future%20Legacy/Thumbnails/)
+All three editions can be installed side by side. The standard set includes the arrow, help, link, precision selection, move, resize and unavailable cursors. The spinner appears beside the arrow during background work and replaces the arrow during a wait.
+
+| Task | Linux | Windows | macOS |
+| --- | --- | --- | --- |
+| Select and open | Reversed arrow, context menu | Alternate Select, Location Select, Person Select | Context menu |
+| Select text or cells | Horizontal and vertical text, cells | Horizontal text | Horizontal and vertical text, cells |
+| Draw and sample colors | Pencil, pen, eyedropper | Handwriting pen | — |
+| Drag items | Open and closed hands, copy, alias, rejected drop | Move, unavailable | Open and closed hands, copy, alias |
+| Resize windows | Edges, corners and axes | Horizontal, vertical and both diagonals | One-way and two-way resizing |
+| Adjust tables and panels | Row and column dividers | — | Row and column dividers |
+| Zoom and scroll | Zoom in and out, all-direction scrolling | — | Zoom in and out |
+| Capture the screen | — | — | Crosshair for area selection, camera for windows in Poise |
+
+A dash indicates no dedicated cursor in the theme. Applications can supply custom cursors.
+
+### Poise
+
+Each accent comes with a light and a dark pointer. For example, switching from `Poise Amber` to `Poise Amber Dark` changes the pointer color while keeping the amber accent.
+
+- **Windows** · Location Select and Person Select have distinct pointers.
+- **macOS** · Resize arrows show the available directions for windows and panels. Window captures and removal by dragging have dedicated cursors. Three hand animations count from zero to five, back down or both ways.
+
+### Future
+
+Each edition includes ten themes, five light and five dark. On Windows, the link, location and person roles share a single pointer.
+
+- **Original** uses triangular direction markers with a dot.
+- **Legacy** restores 23 classic shapes, including stem arrows and I-beams.
 
 ## Platforms
 
-| Platform | Format | Per theme | Cursor sizes |
-| --- | --- | --- | --- |
-| Linux | Xcursor in `cursors/` and KDE SVG in `cursors_scalable/` | 47 cursors, 66 aliases in each format | Scalable SVG. Xcursor nominal sizes 24, 30, 36, and 48 with frames at 32, 40, 48, and 64 px |
-| Windows | `.cur`, `.ani` | 17 cursors (15 static, 2 animated) | 20 static sizes from 32 to 256 px<br>12 sizes from 32 to 256 px for Future Original’s working-in-background cursor<br>9 sizes from 32 to 144 px for the other animations |
-| macOS | Mousecape `.cape` | 44 role mappings for 36 cursors | 32 px (1×) and 64 px (2×) |
+The figures below describe default builds from `main`. Counts are per theme. Linux aliases and repeated Mousecape mappings do not add to the cursor count.
 
-The busy cursor and the pointer with a busy indicator each use 23 frames. The [theme configuration](Source/theme.toml) lists the exact sizes and role mappings.
+| Format | Shared specifications | Poise | Each Future edition |
+| --- | --- | --- | --- |
+| Linux · Xcursor and SVG | 47 cursors, 2 animated. 14 nominal Xcursor sizes from 12 to 96. Scalable SVGs for KDE Plasma 6.2+ on Wayland | 87 aliases per format | 90 aliases per format |
+| Windows · `.cur` and `.ani` | 15 static cursors in 20 sizes (32–256 px). Wait in 9 sizes (32–144 px) | Working in Background in 13 sizes (32–256 px) | Working in Background in 12 sizes (32–256 px) |
+| macOS · Mousecape `.cape` | 32 pt canvas, fixed hotspot at 1×, 2×, 5× and 10× (32, 64, 160 and 320 px) | 41 cursors, 5 animated, 51 mappings | 36 cursors, 2 animated, 45 mappings |
+| Loading animations | Wait and Working in Background | 2.15 s per cycle, 129 frames on Linux and Windows, 24 on macOS | 23 frames per cycle on all platforms |
+
+<details>
+<summary>Package layout and metadata</summary>
+
+- **Linux** · `cursors/` contains Xcursor files and the Cinnamon preview `thumbnail.png`. Nominal size 24 uses a 32 × 32 px frame. `cursors_scalable/` contains SVGs. `index.theme` lists the author and version. Cursor files include copyright and license information.
+- **macOS** · Each theme has a stable identifier such as `poise_amber_dark`. `CapeVersion` stores the major and minor version. See `Credits.txt` for the full version and build number.
+
+</details>
 
 ## Operations
 
-### Installation from Releases
+### Installation
 
-In [Releases](https://github.com/CTravkin/Future_Cursors/releases), choose the archive for your edition and platform under **Assets**. The archive opens into a `Future Original` or `Future Legacy` folder. Installed Original themes are named `Future`, `Future Cyan`, and so on. Legacy themes use `Future Legacy` as the prefix.
+[Build Poise from source](#build). For Future, download the archive for the desired edition and platform from **Assets** in [Future Cursors 1.17.8](https://github.com/CTravkin/Poise_Cursor/releases/tag/1.17.8). Installation is the same for all editions.
 
 #### Linux
 
-1. Download and extract `Future_Original_Linux_X.Y.Z.tar.gz` or `Future_Legacy_Linux_X.Y.Z.tar.gz`.
-2. Copy the theme folder inside the edition folder, such as `Future` or `Future-Legacy`, into `~/.local/share/icons/`. Create the `icons` folder if needed.
-3. Select the cursor theme in your desktop settings. On GNOME, use GNOME Tweaks.
+1. Extract `*_Linux_X.Y.Z.tar.gz` on Linux to preserve symbolic links.
+2. Copy the entire folder containing `index.theme` to `~/.icons/` without `sudo`. Move any previous copy out first. Run the commands from the directory containing the extracted themes. Replace `Poise-Amber-Dark` with the desired folder name.
 
-Install the entire theme folder with both cursor directories. Plasma 6.2 or later on Wayland can use the scalable SVG cursors, and applications that use Xcursor can use the raster cursors from the same theme. Extract the archive on Linux to preserve its symbolic links.
+   ```sh
+   mkdir -p ~/.icons
+   cp -a Poise-Amber-Dark ~/.icons/
+   ```
+
+3. Choose the cursor theme in the desktop settings. In Cinnamon, open **System Settings → Themes → Mouse Pointer**. In GNOME, use **GNOME Tweaks**.
+
+If the default pointer remains, check the installed theme. For Poise Amber Dark, `~/.icons/Poise-Amber-Dark/index.theme` should exist and `cursors/left_ptr` inside the theme should link to `default`. Some Xcursor builds skip `~/.local/share/icons/`.
 
 #### Windows
 
-1. Download and extract `Future_Original_Windows_X.Y.Z.zip` or `Future_Legacy_Windows_X.Y.Z.zip`.
-2. Open the folder for the theme you want and run `install.cmd`. The script installs and applies the theme for your Windows account using standard user permissions.
+Extract `*_Windows_X.Y.Z.zip` and run `install.cmd` from the desired theme folder. The installer applies the scheme to the current account without administrator rights. Run `uninstall.cmd` to remove the scheme. Removing the active scheme restores the Windows defaults.
 
-If installation fails, the script restores the previous registration, active scheme, and any cursor files it changed.
+<details>
+<summary>Windows upgrades and recovery</summary>
 
-To remove a theme, run `uninstall.cmd` from its folder. The script restores the Windows default pointers if that theme is active. When removing a 1.0.1 installation, it unregisters the theme for your account and preserves the shared cursor files for other accounts.
+The installer rolls back changes to the registration, active scheme and cursor files on failure.
 
-Future Graphite is the white-pointer theme previously named Future Dark. Installing the current Future Dark replaces the scheme registered under that name.
+- **Poise** stores cursor files in `%LOCALAPPDATA%\Poise`. If Windows resets the location and person pointers at sign-in or after switching schemes, rerun `install.cmd` for the current session.
+- **Future** · The former white-pointer Future Dark is now Future Graphite. Installing the new Future Dark replaces the scheme registered under that name. Uninstalling a shared 1.0.1 scheme removes only the current account’s registration and preserves the files for other accounts.
+
+</details>
 
 #### macOS
 
-1. Install [Mousecape](https://github.com/alexzielenski/Mousecape/releases).
-2. Download and extract `Future_Original_macOS_X.Y.Z.zip` or `Future_Legacy_macOS_X.Y.Z.zip`, then open the `.cape` file for the theme you want.
-3. Right-click the imported theme in Mousecape and select **Apply**. To apply the theme at login, select **Mousecape → Install Helper Tool**.
+Install [Mousecape](https://github.com/alexzielenski/Mousecape/releases), extract `*_macOS_X.Y.Z.zip` and open the desired `.cape` file. Right-click the imported theme and choose **Apply**. For automatic activation at login, choose **Mousecape → Install Helper Tool**.
 
-macOS 26 may require a [compatible Mousecape build](https://github.com/alexzielenski/Mousecape/issues/287).
+macOS 26 may require a [compatible Mousecape build](https://github.com/alexzielenski/Mousecape/issues/287). If two copies appear after an update, apply the new version before removing the old copy.
 
 ### Build
 
-Requires Python 3.11 or later and Inkscape.
+Run from the repository root with Python 3.11+ and Inkscape. Use `--inkscape` to specify the executable if needed (`inkscape.com` on Windows).
 
 ```sh
 python -m pip install -r Source/requirements.txt
-python -m Source.build --output Builds
+python -m Source.build --edition poise --output Builds
 ```
 
-The default build produces all six archives. Use `--edition original` or `--edition legacy` to select one edition and `--platform Linux`, `--platform Windows`, or `--platform macOS` to select one platform. Pass the Inkscape path with `--inkscape` when needed. On Windows, use `inkscape.com`.
+- **All editions** · Select one platform with `--platform Linux`, `--platform Windows` or `--platform macOS`. Use `--linux-sizes 24 30 32 36 42 48 64 96` to limit Xcursor sizes without changing SVGs or animation timing. Nominal sizes can range from 12 to 240.
+- **Poise** · The command above builds three archives. Use `--poise-linux-sizes` to override Xcursor sizes for Poise alone.
+- **Future** · Replace `--edition poise` with `--edition original` or `--edition legacy`. Omit `--edition` to build both Future editions (six archives).
+
+The [palettes](Source/palettes.toml) share the same [SVG artwork](Source/Artwork/) within each edition. Legacy stores only the shapes that differ from Original. The [theme configuration](Source/theme.toml) defines sizes and role mappings for the [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py) and [macOS](Source/Platforms/macos.py) builders.
 
 ## Branches
 
@@ -93,4 +147,14 @@ The default build produces all six archives. Use `--edition original` or `--edit
 | `main` | Main development branch |
 | `release` | Release builds and platform checks |
 
-[GitHub Actions](.github/workflows/build.yml) runs the checks on pushes to `release`. A release tag `X.Y.Z` must point to a commit in `release` and match the version in [`Source/theme.toml`](Source/theme.toml). The same file holds the increasing build number `N`. After the checks pass, Actions attaches the six archives to a draft titled **Future Cursors X.Y.Z (build N)**.
+Each push to `release` [builds and checks all nine archives](.github/workflows/build.yml). Both products share the version and build number in [`Source/theme.toml`](Source/theme.toml).
+
+After the checks pass, tag the verified commit with `Future/X.Y.Z` for Original and Legacy (six archives) or `Poise/X.Y.Z` for Poise (three archives). The version must match the manifest. The [draft workflow](.github/workflows/draft.yml) reuses the checked packages from that commit. Release notes, publication and the **Latest** designation require manual review.
+
+## Credits
+
+- **Poise** · Designed and developed by Constantine Travkin.\
+  [NOTICE](Source/Artwork/Poise/NOTICE)
+- **Future** · Original cursors by yeyushengfan258. Constantine Travkin maintains the fork and created the Windows and macOS ports.\
+  [Upstream](Upstream/) preserves the original artwork at [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36).\
+  [NOTICE](NOTICE)

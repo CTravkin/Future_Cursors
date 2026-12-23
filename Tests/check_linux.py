@@ -5,7 +5,7 @@ import os
 from ctypes import CDLL, c_char_p, c_int, c_ulong, c_void_p
 from pathlib import Path
 
-from Source.build import edition_variants, load_theme
+from Source.build import edition_theme, edition_variants, load_theme
 
 
 def main() -> None:
@@ -16,6 +16,7 @@ def main() -> None:
     args = parser.parse_args()
     os.environ["XCURSOR_PATH"] = str(args.theme_root.resolve())
     themes = [variant["name"].replace(" ", "-") for variant in edition_variants(config, args.edition)]
+    config = edition_theme(config, args.edition, platform="Linux")
     if {path.name for path in args.theme_root.iterdir() if path.is_dir()} != set(themes):
         raise SystemExit(f"Unexpected themes in {args.theme_root}")
 
@@ -53,7 +54,7 @@ def main() -> None:
                         raise SystemExit(f"Cannot load {theme}/{name} at nominal size {size}")
                     xlib.XFreeCursor(display, cursor)
             xlib.XSync(display, 0)
-            print(f"Loaded {theme} at all four nominal sizes")
+            print(f"Loaded {theme} at all {len(config['nominal_sizes'])} nominal sizes")
     finally:
         xlib.XCloseDisplay(display)
 

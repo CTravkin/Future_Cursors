@@ -30,6 +30,7 @@ def make_theme():
             "wait": {**animation, "delays": [30] * 23},
         },
         "windows": {
+            "shared_registrations": ["Future Cyan"],
             "static_sizes": [32, 48, 64, 256],
             "animation_sizes": [32, 48, 64, 72],
             "roles": {
@@ -139,9 +140,14 @@ class WindowsBuildTests(unittest.TestCase):
         for index, (_, frame) in enumerate(frames, 1):
             self.assertEqual(read_cur(frame)[(32, 32)][1].getpixel((16, 16))[0], index)
 
-    def test_original_working_preserves_the_authored_hotspots_at_large_windows_sizes(self):
+    def test_future_working_preserves_the_authored_hotspots_at_large_windows_sizes(self):
+        for edition in ("original", "legacy"):
+            with self.subTest(edition=edition):
+                self.check_future_working(edition)
+
+    def check_future_working(self, edition):
         manifest = build.load_theme()
-        variant = build.edition_variants(manifest, "original")[0]
+        variant = build.edition_variants(manifest, edition)[0]
 
         def fixture_renderer(executable, artwork, working, plan, variant, overrides, ramp, **kwargs):
             def render(path, size):
@@ -152,12 +158,14 @@ class WindowsBuildTests(unittest.TestCase):
 
         with patch.object(build, "edition_variants", return_value=[variant]), \
                 patch.object(build, "InkscapeFrames", side_effect=fixture_renderer):
-            build.build_distributions(None, self.destination, ("Windows",), sys.executable, ("original",))
+            build.build_distributions(None, self.destination, ("Windows",), sys.executable, (edition,))
 
-        name = manifest["editions"]["original"]["name"]
+        name = manifest["editions"][edition]["name"]
         archive = self.destination / name / build.archive_names(manifest["release"]["version"], name)["Windows"]
         with ZipFile(archive) as package:
-            working_path = Path(package.extract(f"{name}/{variant['name']}/future_working.ani", self.destination))
+            for document in ("Credits.txt", "LICENSE", "NOTICE"):
+                self.assertTrue(package.read(f"{variant['name']}/{document}"))
+            working_path = Path(package.extract(f"{variant['name']}/future_working.ani", self.destination))
         [(_, riff)] = list(read_chunks(working_path.read_bytes()))
         chunks = dict(read_chunks(riff[4:]))
         frames = list(read_chunks(chunks[b"LIST"][4:]))
@@ -195,8 +203,17 @@ class WindowsBuildTests(unittest.TestCase):
 
         build_variant(theme, variant, artwork, self.destination, render)
         scheme = self.destination / variant["name"]
-        arrow_path = scheme / "future_arrow.cur"
-        working_path = scheme / "future_working.ani"
+        for action in ("install", "uninstall"):
+            script = (scheme / f"{action}.cmd").read_text(encoding="ascii")
+            self.assertNotIn("future", script.lower())
+            self.assertIn("Combine($localAppData, 'Poise', $scheme)", script)
+            for role in ROLE_ORDER:
+                suffix = "ani" if role in ("working", "busy") else "cur"
+                filename = f"poise_{role}.{suffix}"
+                self.assertTrue((scheme / filename).is_file())
+                self.assertIn(f"'{filename}'", script)
+        arrow_path = scheme / "poise_arrow.cur"
+        working_path = scheme / "poise_working.ani"
         arrow = read_cur(arrow_path.read_bytes())
         self.assertIn((256, 256), arrow)
         self.assertEqual(arrow[(256, 256)][0], (32, 32))
@@ -218,7 +235,7 @@ class WindowsBuildTests(unittest.TestCase):
                     self.assertEqual(load_native_cursor(working_path, size), (False, hotspot))
                     self.assertEqual(load_native_cursor(arrow_path, size), (False, hotspot))
 
-        [(_, busy_riff)] = list(read_chunks((scheme / "future_busy.ani").read_bytes()))
+        [(_, busy_riff)] = list(read_chunks((scheme / "poise_busy.ani").read_bytes()))
         busy_list = dict(read_chunks(busy_riff[4:]))[b"LIST"]
         _, busy_first_frame = next(read_chunks(busy_list[4:]))
         self.assertEqual(set(read_cur(busy_first_frame)), {(size, size) for size in (32, 48, 64, 72, 80, 96, 120, 128, 144)})
@@ -227,8 +244,15 @@ class WindowsBuildTests(unittest.TestCase):
     def test_setup_switches_and_removes_the_correct_scheme(self):
         installer = self.output / "install.cmd"
         self.assertTrue(installer.is_file(), "The Windows theme must contain install.cmd")
+        manifest = build.load_theme()
+        poise = build.edition_theme(manifest, "poise", platform="Windows")
+        variant = build.edition_variants(manifest, "poise")[5]
+        test_theme = make_theme()
+        test_theme["windows"].update({key: poise["windows"][key] for key in ("file_prefix", "install_folder")})
+        build_variant(test_theme, variant, Path("art"), self.destination, draw_fixture)
         env = {
             **os.environ,
+            "POISE_TEST_SETUP": str(self.destination / variant["name"] / "install.cmd"),
             "FUTURE_TEST_SETUP": str(installer),
             "FUTURE_TEST_RUNNER": str(Path(__file__).with_name("test_setup.ps1")),
             "FUTURE_TEST_PROFILES": str(self.destination / "profiles"),
