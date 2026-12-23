@@ -37,29 +37,36 @@ Poise originally drew inspiration from [Future Cursors](https://github.com/yeyus
 
 ## Features
 
-| Task | Linux | Windows | macOS |
-| --- | --- | --- | --- |
-| Select and open | Reversed arrow, context menu | Alternate Select, Location Select, Person Select | Context menu |
-| Select text or cells | Horizontal and vertical text, cells | Horizontal text | Horizontal and vertical text, cells |
-| Draw and sample colors | Pencil, pen, eyedropper | Handwriting pen | — |
-| Drag items | Open and closed hands, copy, alias, rejected drop | Move, unavailable | Open and closed hands, copy, alias |
-| Resize windows | Edges, corners and axes | Horizontal, vertical and both diagonals | One-way and two-way resizing |
-| Adjust tables and panels | Row and column dividers | — | Row and column dividers |
-| Zoom and scroll | Zoom in and out, all-direction scrolling | — | Zoom in and out |
-| Capture the screen | — | — | Crosshair for area selection, camera for windows in Poise |
+| Platforms | Cursors shared by Poise, Future Original and Future Legacy |
+| --- | --- |
+| Linux, Windows, macOS | Default arrow, help, link, crosshair, unavailable, horizontal text, wait and working in background |
+| Linux, Windows, macOS | Move, horizontal and vertical resizing, resizing along both diagonals |
+| Linux, Windows | Pencil for drawing and handwriting |
+| Linux, macOS | Context menu, open and closed hands, copy, alias |
+| Linux, macOS | Vertical text, cell selection, row and column dividers, zoom in and out |
+| Linux, macOS | Resize handles for all four window edges and corners |
+| Linux | Reversed and upright arrows, pen, eyedropper, rejected drop, all-direction scrolling, skull, X11 and Wayland symbols |
+| macOS | Crosshair for capturing a screen area |
 
-A dash indicates no dedicated cursor in the theme. Applications can supply custom cursors.
+| Platform | Action | Poise | Future Original and Legacy |
+| --- | --- | --- | --- |
+| Linux | Scroll left, right, up or down | Arrows with an accent dot | Triangles in Original, stem arrows in Legacy |
+| Windows | Alternate Select | Upright arrow | Triangle with a dot in Original, stem arrow in Legacy |
+| Windows | Location Select and Person Select | Pointing hand with a map pin or person badge | Both use the link pointer |
+| macOS | Resize a window or panel in one direction | Arrow with a dot for windows or a divider for panels | Edge, corner or directional pointer |
+| macOS | Capture a window | Camera | — |
+| macOS | Drag an item away to remove it | Arrow with a red cross badge | — |
+| macOS | Count on fingers | Three animations (0 → 5, 5 → 0, 0 → 5 → 0) | — |
+
+A dash means the theme leaves the system cursor unchanged for that action.
 
 ### Poise
 
-Each accent comes with a light and a dark pointer. For example, switching from `Poise Amber` to `Poise Amber Dark` changes the pointer color while keeping the amber accent.
-
-- **Windows** · Location Select and Person Select have distinct pointers.
-- **macOS** · Resize arrows show the available directions for windows and panels. Window captures and removal by dragging have dedicated cursors. Three hand animations count from zero to five, back down or both ways.
+Each of the nine accent colors comes in a light and a dark theme.
 
 ### Future
 
-Each edition includes ten themes, five light and five dark. On Windows, the link, location and person roles share a single pointer.
+Each edition includes ten themes, five light and five dark.
 
 - **Original** uses triangular direction markers with a dot.
 - **Legacy** restores 23 classic shapes, including stem arrows and I-beams.
