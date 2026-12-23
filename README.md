@@ -2,21 +2,25 @@
 
 **English** · [Русский](README.ru.md)
 
-Poise offers **18 HiDPI cursor themes** in nine accent colors, each with a light and a dark version. Each theme includes **47 cursors on Linux, 17 on Windows and 41 on macOS**, with separate animations for background work and waiting.
+Poise is a collection of **18 cursor themes** in nine accent colors, designed to cover the full set of standard pointers on each platform. Each theme includes **47 cursors on Linux, 17 on Windows and 41 on macOS**, with separate animations for background work and waiting.
 
 Raster sizes range from 16 to 128 px on Linux, 32 to 256 px on Windows and 32 to 320 px on macOS, depending on the cursor. The Linux package also includes scalable SVGs for KDE Plasma.
 
 <details open>
 <summary><strong>Poise</strong></summary>
 
+[Full previews](Assets/Previews/Poise/) · [Thumbnails](Assets/Previews/Poise/Thumbnails/)
+
 ![Poise Amber cursor set and all nine light and dark pairs](Assets/Previews/Poise/Poise_Cursors.png)
 
 </details>
 
-Poise originally drew inspiration from [Future Cursors](https://github.com/yeyushengfan258/Future-cursors) by **yeyushengfan258**. This repository also maintains Future for all three platforms, preserving the original artist’s design in two editions.
+Poise originally drew inspiration from [Future Cursors](https://github.com/yeyushengfan258/Future-cursors) by **yeyushengfan258**. The project also maintains Future Original and Future Legacy across all three platforms, preserving the original artist’s vision.
 
 <details>
 <summary><strong>Future Original</strong></summary>
+
+[Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)
 
 ![Future Original cursors with triangular direction markers and ten theme previews](Assets/Previews/Future%20Original/Future_Cursors.png)
 
@@ -25,13 +29,15 @@ Poise originally drew inspiration from [Future Cursors](https://github.com/yeyus
 <details>
 <summary><strong>Future Legacy</strong></summary>
 
+[Full previews](Assets/Previews/Future%20Legacy/) · [Thumbnails](Assets/Previews/Future%20Legacy/Thumbnails/)
+
 ![Future Legacy cursors with classic arrows and ten theme previews](Assets/Previews/Future%20Legacy/Future_Cursors.png)
 
 </details>
 
 ## Features
 
-All three editions can be installed side by side. Each includes the standard arrow, help, link, precision selection, move, resize and unavailable cursors. During background work the spinner appears beside the arrow. During a wait it replaces the arrow.
+All three editions can be installed side by side. The standard set includes the arrow, help, link, precision selection, move, resize and unavailable cursors. The spinner appears beside the arrow during background work and replaces the arrow during a wait.
 
 | Task | Linux | Windows | macOS |
 | --- | --- | --- | --- |
@@ -44,26 +50,21 @@ All three editions can be installed side by side. Each includes the standard arr
 | Zoom and scroll | Zoom in and out, all-direction scrolling | — | Zoom in and out |
 | Capture the screen | — | — | Crosshair for area selection, camera for windows in Poise |
 
-A dash means the theme supplies no dedicated cursor for that task. Applications can provide their own cursors.
+A dash indicates no dedicated cursor in the theme. Applications can supply custom cursors.
 
 ### Poise
 
-- Shadowless pointers and the five pulsing dots of the spinner share the same accent in both light and dark themes. Prohibition signs and the skull stay red and white across all themes.
-- **Linux** uses the upright arrow for `center_ptr`, `up-arrow` and `up_arrow`.
-- **Windows** uses the same arrow for Alternate Select. Location Select and Person Select each have a distinct badge on the pointing hand.
-- **macOS** distinguishes window resizing, divider movement and other system actions.
-  - A dot marks window resizing and a bar marks a divider. When only one direction is available, one arrowhead remains. The marker and hotspot stay fixed.
-  - Window captures use the center of the camera lens for both file and clipboard output. When an item disappears on drop, a white cross on a red badge appears beside the arrow.
-  - Three hand animations count from zero to five, back down or both ways. One finger moves every half second. The hotspot stays in the center of the palm.
+Each accent comes with a light and a dark pointer. For example, switching from `Poise Amber` to `Poise Amber Dark` changes the pointer color while keeping the amber accent.
 
-[Full previews](Assets/Previews/Poise/) · [Thumbnails](Assets/Previews/Poise/Thumbnails/)
+- **Windows** · Location Select and Person Select have distinct pointers.
+- **macOS** · Resize arrows show the available directions for windows and panels. Window captures and removal by dragging have dedicated cursors. Three hand animations count from zero to five, back down or both ways.
 
 ### Future
 
-Both editions include ten themes. On Windows, the link, location and person roles share the pointing hand.
+Each edition includes ten themes, five light and five dark. On Windows, the link, location and person roles share a single pointer.
 
-- **Original** pairs triangular direction markers with dots. Its colored spinners use six shades. [Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)
-- **Legacy** restores 23 earlier shapes, including stem arrows and I-beams. Its spinners use one accent throughout. [Full previews](Assets/Previews/Future%20Legacy/) · [Thumbnails](Assets/Previews/Future%20Legacy/Thumbnails/)
+- **Original** uses triangular direction markers with a dot.
+- **Legacy** restores 23 classic shapes, including stem arrows and I-beams.
 
 ## Platforms
 
@@ -88,33 +89,33 @@ The figures below describe default builds from `main`. Counts are per theme. Lin
 
 ### Installation
 
-[Build Poise from source](#build). For Future, download the archive for your edition and platform from **Assets** in [Releases](https://github.com/CTravkin/Poise_Cursor/releases). Installation is the same for all editions.
+[Build Poise from source](#build). For Future, download the archive for the desired edition and platform from **Assets** in [Releases](https://github.com/CTravkin/Poise_Cursor/releases). Installation is the same for all editions.
 
 #### Linux
 
 1. Extract `*_Linux_X.Y.Z.tar.gz` on Linux to preserve symbolic links.
-2. Copy the entire folder containing `index.theme` to `~/.icons/` without `sudo`. Move any previous copy out first. From the directory containing the extracted themes, run these commands with your theme folder in place of `Poise-Amber-Dark`.
+2. Copy the entire folder containing `index.theme` to `~/.icons/` without `sudo`. Move any previous copy out first. Run the commands from the directory containing the extracted themes. Replace `Poise-Amber-Dark` with the desired folder name.
 
    ```sh
    mkdir -p ~/.icons
    cp -a Poise-Amber-Dark ~/.icons/
    ```
 
-3. Choose the cursor theme in your desktop settings. In Cinnamon, open **System Settings → Themes → Mouse Pointer**. In GNOME, use **GNOME Tweaks**.
+3. Choose the cursor theme in the desktop settings. In Cinnamon, open **System Settings → Themes → Mouse Pointer**. In GNOME, use **GNOME Tweaks**.
 
-If the default pointer remains, check the installed theme. In this example, `~/.icons/Poise-Amber-Dark/index.theme` should exist and `cursors/left_ptr` inside the theme should link to `default`. Some Xcursor builds skip `~/.local/share/icons/`.
+If the default pointer remains, check the installed theme. For Poise Amber Dark, `~/.icons/Poise-Amber-Dark/index.theme` should exist and `cursors/left_ptr` inside the theme should link to `default`. Some Xcursor builds skip `~/.local/share/icons/`.
 
 #### Windows
 
-Extract `*_Windows_X.Y.Z.zip` and run `install.cmd` from the desired theme folder. It applies the scheme to your account without administrator rights. Run `uninstall.cmd` to remove it. Removing the active scheme restores the Windows defaults.
+Extract `*_Windows_X.Y.Z.zip` and run `install.cmd` from the desired theme folder. The installer applies the scheme to the current account without administrator rights. Run `uninstall.cmd` to remove the scheme. Removing the active scheme restores the Windows defaults.
 
 <details>
 <summary>Windows upgrades and recovery</summary>
 
 The installer rolls back changes to the registration, active scheme and cursor files on failure.
 
-- **Poise** stores its files in `%LOCALAPPDATA%\Poise`. If Windows resets the location and person pointers at sign-in or after switching schemes, rerun `install.cmd` for the current session.
-- **Future** · The former white-pointer Future Dark is now Future Graphite. Installing the new Future Dark replaces the scheme registered under that name. Uninstalling a shared 1.0.1 scheme removes only your registration and preserves the files for other accounts.
+- **Poise** stores cursor files in `%LOCALAPPDATA%\Poise`. If Windows resets the location and person pointers at sign-in or after switching schemes, rerun `install.cmd` for the current session.
+- **Future** · The former white-pointer Future Dark is now Future Graphite. Installing the new Future Dark replaces the scheme registered under that name. Uninstalling a shared 1.0.1 scheme removes only the current account’s registration and preserves the files for other accounts.
 
 </details>
 
@@ -122,7 +123,7 @@ The installer rolls back changes to the registration, active scheme and cursor f
 
 Install [Mousecape](https://github.com/alexzielenski/Mousecape/releases), extract `*_macOS_X.Y.Z.zip` and open the desired `.cape` file. Right-click the imported theme and choose **Apply**. For automatic activation at login, choose **Mousecape → Install Helper Tool**.
 
-macOS 26 may require a [compatible Mousecape build](https://github.com/alexzielenski/Mousecape/issues/287). If two copies appear after an update, apply the new one before removing the old one.
+macOS 26 may require a [compatible Mousecape build](https://github.com/alexzielenski/Mousecape/issues/287). If two copies appear after an update, apply the new version before removing the old copy.
 
 ### Build
 
@@ -137,12 +138,7 @@ python -m Source.build --edition poise --output Builds
 - **Poise** · The command above builds three archives. Use `--poise-linux-sizes` to override Xcursor sizes for Poise alone.
 - **Future** · Replace `--edition poise` with `--edition original` or `--edition legacy`. Omit `--edition` to build both Future editions (six archives).
 
-### Sources and credits
-
 The [palettes](Source/palettes.toml) share the same [SVG artwork](Source/Artwork/) within each edition. Legacy stores only the shapes that differ from Original. The [theme configuration](Source/theme.toml) defines sizes and role mappings for the [Linux](Source/Platforms/linux.py), [Windows](Source/Platforms/windows.py) and [macOS](Source/Platforms/macos.py) builders.
-
-- **Poise** · [Design credits and licenses](Source/Artwork/Poise/NOTICE)
-- **Future** · [Credits and licenses](NOTICE). [Upstream](Upstream/) preserves the original artwork at [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36).
 
 ## Branches
 
@@ -152,3 +148,8 @@ The [palettes](Source/palettes.toml) share the same [SVG artwork](Source/Artwork
 | `release` | Release builds and platform checks |
 
 [GitHub Actions](.github/workflows/build.yml) runs the checks on pushes to `release`. A release tag `X.Y.Z` must point to a commit in `release` and match the version in [`Source/theme.toml`](Source/theme.toml). The same file holds the increasing build number `N`. After the checks pass, Actions attaches the six Original and Legacy archives to a draft titled **Future Cursors X.Y.Z (build N)**.
+
+## Credits
+
+- **Poise** · Designed and developed by Constantine Travkin. [Design sources and licenses](Source/Artwork/Poise/NOTICE)
+- **Future** · Original cursors by yeyushengfan258. Constantine Travkin maintains the fork and created the Windows and macOS ports. [Upstream](Upstream/) preserves the original artwork at [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36). [Credits and licenses](NOTICE)
