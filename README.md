@@ -151,5 +151,8 @@ The [palettes](Source/palettes.toml) share the same [SVG artwork](Source/Artwork
 
 ## Credits
 
-- **Poise** · Designed and developed by Constantine Travkin. [Design sources and licenses](Source/Artwork/Poise/NOTICE)
-- **Future** · Original cursors by yeyushengfan258. Constantine Travkin maintains the fork and created the Windows and macOS ports. [Upstream](Upstream/) preserves the original artwork at [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36). [Credits and licenses](NOTICE)
+- **Poise** · Designed and developed by Constantine Travkin.\
+  [NOTICE](Source/Artwork/Poise/NOTICE)
+- **Future** · Original cursors by yeyushengfan258. Constantine Travkin maintains the fork and created the Windows and macOS ports.\
+  [Upstream](Upstream/) preserves the original artwork at [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36).\
+  [NOTICE](NOTICE)

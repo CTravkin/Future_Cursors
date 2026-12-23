@@ -151,5 +151,8 @@ python -m Source.build --edition poise --output Builds
 
 ## Авторы и лицензии
 
-- **Poise** · Дизайн и разработка — Constantine Travkin. [Источники вдохновения и лицензии](Source/Artwork/Poise/NOTICE)
-- **Future** · Автор оригинальных курсоров — yeyushengfan258. Поддержка форка и перенос на Windows и macOS — Constantine Travkin. В [Upstream](Upstream/) сохранен оригинал из коммита [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36). [Авторство и лицензии](NOTICE)
+- **Poise** · Дизайн и разработка — Constantine Travkin.\
+  [NOTICE](Source/Artwork/Poise/NOTICE)
+- **Future** · Автор оригинальных курсоров — yeyushengfan258. Поддержка форка и перенос на Windows и macOS — Constantine Travkin.\
+  В [Upstream](Upstream/) сохранен оригинал из коммита [`587c14d`](https://github.com/yeyushengfan258/Future-cursors/commit/587c14d2f5bd2dc34095a4efbb1a729eb72a1d36).\
+  [NOTICE](NOTICE)
