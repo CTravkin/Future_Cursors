@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-Poise is a collection of **18 cursor themes** in nine accent colors. The goal is to give each platform a complete set of standard pointers, all drawn from scratch in a consistent style. Each theme includes **47 cursors on Linux, 17 on Windows and 41 on macOS**, with separate animations for background work and waiting.
+Poise is a collection of **18 cursor themes** in nine accent colors. The goal is to give each platform a complete set of standard pointers, all drawn from scratch in a consistent style. Each theme includes **47 cursors on Linux, 17 on Windows and 41 on macOS**.
 
 Raster sizes range from 16 to 128 px on Linux, 32 to 256 px on Windows and 32 to 320 px on macOS, depending on the cursor. The Linux package also includes scalable SVGs for KDE Plasma.
 
@@ -55,7 +55,7 @@ Poise originally drew inspiration from [Future Cursors](https://github.com/yeyus
 | Window capture | — | — | 1 | **Poise only** · Camera for selecting a window |
 | Removal | — | — | 1 | **Poise only** · Arrow with a cross badge when dragging an item away to remove it |
 | Finger counting | — | — | 3 | **Poise only** · Animations for 0 → 5, 5 → 0 and 0 → 5 → 0 |
-| **Total** | **47** | **17** | **41 / 36** | macOS has 41 cursors in Poise and 36 in Future. Windows counts all 17 scheme roles |
+| **Total** | **47** | **17** | **41** | macOS has 41 cursors in Poise and 36 in Future. Windows counts all 17 scheme roles |
 
 ### Editions and colors
 
