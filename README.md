@@ -11,7 +11,7 @@ Raster sizes range from 16 to 128 px on Linux, 32 to 256 px on Windows and 32 to
 
 [Full previews](Assets/Previews/Poise/) · [Thumbnails](Assets/Previews/Poise/Thumbnails/)
 
-<img src="Assets/Previews/Poise/Loading.webp" width="40%" alt="Poise Amber Dark — wait and working in background"><img src="Assets/Previews/Poise/Counting.webp" width="60%" alt="Poise Amber — counting up, down and both ways on macOS">
+<img src="Assets/Previews/Poise/Loading.webp" width="40%" alt="Poise Amber Dark — working in background and wait cursors"><img src="Assets/Previews/Poise/Counting.webp" width="60%" alt="Poise Amber — counting up, down and both ways on macOS">
 
 ![Poise Amber cursor set and all nine light and dark pairs](Assets/Previews/Poise/Poise_Cursors.png)
 
@@ -24,7 +24,7 @@ Poise originally drew inspiration from [Future Cursors](https://github.com/yeyus
 
 [Full previews](Assets/Previews/Future%20Original/) · [Thumbnails](Assets/Previews/Future%20Original/Thumbnails/)
 
-![Future Original — Dark Amber wait cursor and light background activity cursor](Assets/Previews/Future%20Original/Loading.webp)
+![Future Original — Dark Amber arrow with a loading indicator and light theme wait cursor](Assets/Previews/Future%20Original/Loading.webp)
 
 ![Future Original cursors with triangular direction markers and ten theme previews](Assets/Previews/Future%20Original/Future_Cursors.png)
 
@@ -35,7 +35,7 @@ Poise originally drew inspiration from [Future Cursors](https://github.com/yeyus
 
 [Full previews](Assets/Previews/Future%20Legacy/) · [Thumbnails](Assets/Previews/Future%20Legacy/Thumbnails/)
 
-![Future Legacy — Dark Amber wait cursor and light background activity cursor](Assets/Previews/Future%20Legacy/Loading.webp)
+![Future Legacy — Dark Amber arrow with a loading indicator and light theme wait cursor](Assets/Previews/Future%20Legacy/Loading.webp)
 
 ![Future Legacy cursors with classic arrows and ten theme previews](Assets/Previews/Future%20Legacy/Future_Cursors.png)
 

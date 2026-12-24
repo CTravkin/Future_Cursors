@@ -11,7 +11,7 @@ Poise — **18 тем курсоров** в девяти акцентных цв
 
 [Полные превью](Assets/Previews/Poise/) · [Миниатюры](Assets/Previews/Poise/Thumbnails/)
 
-<img src="Assets/Previews/Poise/Loading.webp" width="40%" alt="Poise Amber Dark — ожидание и фоновая работа"><img src="Assets/Previews/Poise/Counting.webp" width="60%" alt="Poise Amber — счет на пальцах вперед, назад и в обе стороны в macOS">
+<img src="Assets/Previews/Poise/Loading.webp" width="40%" alt="Poise Amber Dark — фоновая работа и ожидание"><img src="Assets/Previews/Poise/Counting.webp" width="60%" alt="Poise Amber — счет на пальцах вперед, назад и в обе стороны в macOS">
 
 ![Набор указателей Poise Amber и девять пар светлых и темных тем](Assets/Previews/Poise/Poise_Cursors.png)
 
@@ -24,7 +24,7 @@ Poise — **18 тем курсоров** в девяти акцентных цв
 
 [Полные превью](Assets/Previews/Future%20Original/) · [Миниатюры](Assets/Previews/Future%20Original/Thumbnails/)
 
-![Future Original — ожидание в теме Future Dark Amber и фоновая работа в светлой теме](Assets/Previews/Future%20Original/Loading.webp)
+![Future Original — фоновая работа в теме Future Dark Amber и ожидание в светлой теме](Assets/Previews/Future%20Original/Loading.webp)
 
 ![Указатели Future Original с треугольными маркерами направления и превью десяти тем](Assets/Previews/Future%20Original/Future_Cursors.png)
 
@@ -35,7 +35,7 @@ Poise — **18 тем курсоров** в девяти акцентных цв
 
 [Полные превью](Assets/Previews/Future%20Legacy/) · [Миниатюры](Assets/Previews/Future%20Legacy/Thumbnails/)
 
-![Future Legacy — ожидание в теме Dark Amber и фоновая работа в светлой теме](Assets/Previews/Future%20Legacy/Loading.webp)
+![Future Legacy — фоновая работа в теме Dark Amber и ожидание в светлой теме](Assets/Previews/Future%20Legacy/Loading.webp)
 
 ![Указатели Future Legacy с классическими стрелками и превью десяти тем](Assets/Previews/Future%20Legacy/Future_Cursors.png)
 
