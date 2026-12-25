@@ -94,7 +94,7 @@ Poise — **18 тем курсоров** в девяти акцентных цв
 
 ### Установка
 
-Poise пока нужно [собрать из исходников](#сборка). Для Future скачайте архив нужной серии и платформы из раздела **Assets** на странице [Future Cursors 1.28.4](https://github.com/CTravkin/Poise_Cursor/releases/tag/Future/1.28.4). Установка одинакова для всех серий.
+Скачайте архив для нужной серии и платформы из раздела **Assets** на странице релиза [Poise Cursor 2.0.0](https://github.com/CTravkin/Poise_Cursor/releases/tag/Poise/2.0.0) или [Future Cursors 1.28.4](https://github.com/CTravkin/Poise_Cursor/releases/tag/Future/1.28.4). Установка одинакова для всех серий.
 
 #### Linux
 
