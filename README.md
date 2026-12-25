@@ -94,7 +94,7 @@ The figures below describe default builds from `main`. Counts are per theme. Lin
 
 ### Installation
 
-Download the archive for your edition and platform from **Assets** on the [Poise Cursor 2.0.0](https://github.com/CTravkin/Poise_Cursor/releases/tag/Poise/2.0.0) or [Future Cursors 1.28.4](https://github.com/CTravkin/Poise_Cursor/releases/tag/Future/1.28.4) release page. Installation is the same for all editions.
+In [Releases](https://github.com/CTravkin/Poise_Cursor/releases), choose Poise Cursor or Future Cursors. Under **Assets**, download the archive for your edition and platform. Installation is the same for all editions.
 
 #### Linux
 
